@@ -38,6 +38,7 @@
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
+typedef StaticTask_t osStaticThreadDef_t;
 /* USER CODE BEGIN PTD */
 
 /* USER CODE END PTD */
@@ -109,11 +110,9 @@ extern I2C_HandleTypeDef hi2c1;
 extern I2C_HandleTypeDef hi2c2;
 extern I2C_HandleTypeDef hi2c3;
 
-extern UART_HandleTypeDef huart1; // left motor
-extern UART_HandleTypeDef huart6; // right motor
+
 extern UART_HandleTypeDef huart5; // LCD display - IHM
 
-extern DAC_HandleTypeDef hdac1;   // DAC for alternative motors controller
 
 extern TIM_HandleTypeDef htim7;   // Periodic timer to start the sensors reading
 extern TIM_HandleTypeDef htim2;   // Start left encoder timer
@@ -194,9 +193,14 @@ const osThreadAttr_t SystemControllerTask_attributes = {
 };
 /* Definitions for MotorControllerTask */
 osThreadId_t MotorControllerTaskHandle;
+uint32_t MotorControllerTaskBuffer[ 4096 ];
+osStaticThreadDef_t MotorControllerTaskControlBlock;
 const osThreadAttr_t MotorControllerTask_attributes = {
   .name = "MotorControllerTask",
-  .stack_size = 4096 * 4,
+  .cb_mem = &MotorControllerTaskControlBlock,
+  .cb_size = sizeof(MotorControllerTaskControlBlock),
+  .stack_mem = &MotorControllerTaskBuffer[0],
+  .stack_size = sizeof(MotorControllerTaskBuffer),
   .priority = (osPriority_t) osPriorityRealtime,
 };
 /* Definitions for SensorsReadingTask */
@@ -309,7 +313,7 @@ void InitializeSystem(void *argument);
 void ButtonsController(void *argument);
 void LcdAndLedController(void *argument);
 void SystemController(void *argument);
-void MotorController(void *argument);
+extern void motors_controller_task(void *argument);
 void SensorsReading(void *argument);
 void StartJoystick(void *argument);
 void sensorAcquistionTimerCallback(void *argument);
@@ -405,7 +409,7 @@ void MX_FREERTOS_Init(void) {
   SystemControllerTaskHandle = osThreadNew(SystemController, NULL, &SystemControllerTask_attributes);
 
   /* creation of MotorControllerTask */
-  MotorControllerTaskHandle = osThreadNew(MotorController, NULL, &MotorControllerTask_attributes);
+  MotorControllerTaskHandle = osThreadNew(motors_controller_task, NULL, &MotorControllerTask_attributes);
 
   /* creation of SensorsReadingTask */
   SensorsReadingTaskHandle = osThreadNew(SensorsReading, NULL, &SensorsReadingTask_attributes);
@@ -1527,84 +1531,6 @@ void SystemController(void *argument)
 
 	}
   /* USER CODE END SystemController */
-}
-
-/* USER CODE BEGIN Header_MotorController */
-/**
- * @brief Function implementing the MotorControllerTask thread.
- * @param argument: Not used
- * @retval None
- */
-/* USER CODE END Header_MotorController */
-void MotorController(void *argument)
-{
-  /* USER CODE BEGIN MotorController */
-	// Stores the thread flags
-	uint32_t threadFlags;
-
-	unsigned int uiMotorHisteresys = 0;
-
-	// Wait for wakeUpEventFlag set by InitializeSystem task
-	osEventFlagsWait(wakeUpEventFlagHandle, WAKE_UP_EVENT_FLAG, osFlagsNoClear, osWaitForever);
-
-	// Enable motors voltage
-	HAL_GPIO_WritePin(ARM_ENABLE_M1_GPIO_Port,ARM_ENABLE_M1_Pin,1);//Acione Rele 01 do motor 01
-	osDelay(500);// aguarde 500 ms para acionamento do motor 02 "Evitar picos de corrente simultanea"
-	HAL_GPIO_WritePin(ARM_ENABLE_M2_GPIO_Port,ARM_ENABLE_M2_Pin,1);// Acione o Rele 02 do motor 02
-	osDelay(500);// Aguarde 500 ms para estabilização da tensão no motor 02
-
-	// Initialize the motors communication
-	motorsInit (&huart6, &huart1, &hdac1,
-			MOTOR1_EN_GPIO_Port, MOTOR1_EN_Pin, MOTOR1_DIR_GPIO_Port, MOTOR1_DIR_Pin,
-			MOTOR2_EN_GPIO_Port, MOTOR2_EN_Pin, MOTOR2_DIR_GPIO_Port, MOTOR2_DIR_Pin);
-
-	/* Infinite loop */
-	for(;;)
-	{
-		// Wait for a motor command for 5*PUBLISHER_PERIOD_MS
-		threadFlags = osThreadFlagsWait(MOTOR_CONTROLLER_NEW_COMMAND, osFlagsWaitAny, TICKS_MOTORS_COMMAND_TIMEOUT);
-
-		// If a command is received before timeout send this command to the motors
-		if(threadFlags == MOTOR_CONTROLLER_NEW_COMMAND)
-		{
-			if(motor_cmd.leftWheel==0 && motor_cmd.rightWheel==0)
-			{
-				if(++uiMotorHisteresys > MOTOR_MUSIC_HISTERESYS_TIEMOUT)
-				{
-					uiMotorHisteresys = 0;
-					HAL_GPIO_WritePin(RELE_AUX_1_GPIO_Port, RELE_AUX_1_Pin, 0);
-				}
-			}
-			else
-			{
-				//if(system_mode_status.mode == ROS)
-				{
-				    uiMotorHisteresys = 0;
-					HAL_GPIO_WritePin(RELE_AUX_1_GPIO_Port, RELE_AUX_1_Pin, 1);
-				}
-			}
-
-
-			motor_cmd.read = READ;
-			motorsControl(motor_cmd.leftWheel, motor_cmd.rightWheel, motor_cmd.cmd);
-		}
-		// If a command is not received before timeout stop the motors immediately
-		else if(threadFlags == MOTOR_CONTROLLER_FLAG_TIMEOUT)
-		{
-			//HAL_GPIO_WritePin(RELE_AUX_1_GPIO_Port, RELE_AUX_1_Pin, 0);
-
-			motorsControl(0, 0, STOP_CMD);
-		}
-		// If an unknown error occurs
-		else
-		{
-			printf("Error putting cmd_vel in the queue (line %d)\n", __LINE__);
-			Error_Handler();
-		}
-
-
-	}
-  /* USER CODE END MotorController */
 }
 
 /* USER CODE BEGIN Header_SensorsReading */
