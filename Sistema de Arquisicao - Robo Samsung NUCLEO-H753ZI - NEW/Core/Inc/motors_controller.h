@@ -9,6 +9,7 @@
 #define INC_MOTORS_CONTROLLER_H_
 
 #include "main.h"
+#include "shared_data.h"
 
 char motorsInit (UART_HandleTypeDef *UARTLeftMotor, UART_HandleTypeDef *UARTRightMotor, DAC_HandleTypeDef *hdac,
 				GPIO_TypeDef *leftMotorEN_GPIO, uint16_t leftMotorEN_Pin, GPIO_TypeDef *leftMotorDIR_GPIO, uint16_t leftMotorDIR_Pin,

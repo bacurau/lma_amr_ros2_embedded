@@ -1,19 +1,25 @@
 // Private includes.
+// RTOS
 #include "FreeRTOS.h"
 #include "cmsis_os2.h"
-#include "main.h"
 
-#include "motors_controller.h"
-
+// stdlib
 #include <stdio.h>
 
-extern osEventFlagsId_t wakeUpEventFlagHandle;
+// STM32
+#include "dac.h"
+#include "main.h"
+#include "usart.h"
 
-extern commandStruct motor_cmd;
+// Own code
+#include "os_flags.h"
+#include "motors_controller.h"
+#include "shared_data.h"
 
-extern UART_HandleTypeDef huart1; // left motor
-extern UART_HandleTypeDef huart6; // right motor
-extern DAC_HandleTypeDef hdac1;   // DAC for alternative motors controller
+// TODO change this to defines rename this
+// extern UART_HandleTypeDef huart1; // left motor
+// extern UART_HandleTypeDef huart6; // right motor
+// extern DAC_HandleTypeDef hdac1; // DAC for alternative motors controller
 
 /**
  * @brief Function implementing the MotorControllerTask thread.

@@ -10,6 +10,7 @@
 #include "cmsis_os.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "shared_data.h"
 
 #include <stdio.h>
 #include <unistd.h>

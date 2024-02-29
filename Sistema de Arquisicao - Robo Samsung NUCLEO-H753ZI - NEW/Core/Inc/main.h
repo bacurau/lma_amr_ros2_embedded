@@ -426,9 +426,6 @@ void Error_Handler(void);
 #define NOT_SENT 	0
 #define SENT 	 	1
 
-// Definitions for connection
-#define DISCONECTED 0
-#define CONECTED 	1
 
 // Definitions for ON/OFF
 #define OFF			0
@@ -440,12 +437,6 @@ typedef struct modeStausStruct
   char emergency_status;
   int emergency_cause;
 } modeStausStruct;
-
-typedef struct jetsonStateStruct
-{
-  char on_off;
-  char connection;
-} jetsonStateStruct;
 
 typedef struct joystickStruct
 {
@@ -470,14 +461,6 @@ typedef struct joystickStruct
   char fBt_LB;
 } joystickStruct;
 
-typedef struct commandStruct
-{
-  char read;
-  double leftWheel;
-  double rightWheel;
-  unsigned int cmd;
-} commandStruct;
-
 typedef struct lcdLedBuzzerDataStruct
 {
   char leds[3];
@@ -488,16 +471,6 @@ typedef struct lcdLedBuzzerDataStruct
   char msgDisplayLine4[20];
 } lcdLedBuzzerDataStruct;
 
-// Struct to store the encoder
-typedef struct encoderStruct
-{
-  char sent;
-  double velocityLeft;
-  double velocityRight;
-  double positionLeft;
-  double positionRight;
-} encoderStruct;
-
 // Struct to store the odometry
 typedef struct odometryStruct
 {
@@ -507,28 +480,6 @@ typedef struct odometryStruct
   double velocityPosition[3];
   double velocityOrientation[3];
 } odometryStruct;
-
-
-typedef struct tempSensorsStruct
-{
-  char sent;
-  double tempLeftMotor;
-  double tempRightMotor;
-  double tempBattery;
-  double tempAir;
-} tempSensorsStruct;
-
-typedef struct ultrassonicSensorsStruct
-{
-  char sent;
-  double ultrassonicSensors[4];
-} ultrassonicSensorsStruct;
-
-typedef struct laserSensorsStruct
-{
-  char sent;
-  double laserSensors[8];
-} laserSensorsStruct;
 
 typedef struct imuStruct
 {
@@ -541,16 +492,6 @@ typedef struct imuStruct
   //double orientationCovariance[4];
 } imuStruct;
 
-typedef struct batteryStruct
-{
-  char sent;
-  double dVoltage;
-  double dCurrent;
-  double dCharge;
-  double dPercentage;
-  double dConsumedPower;
-} batteryStruct;
-
 typedef struct voltageCurrentStruct
 {
   char sent;
@@ -559,25 +500,6 @@ typedef struct voltageCurrentStruct
   double dPower;
 } voltageCurrentStruct;
 
-typedef struct motorsCurrentStruct
-{
-  char sent;
-  double dleftMotor;
-  double drightMotor;
-} motorsCurrentStruct;
-
-typedef struct EmergencySensorsStruct
-{
-  char read;
-  char status;
-  char stopButton;
-  char bumper;
-  char floorSensor;
-  char motorsOvercurrent[2];
-  char temperature[3];
-  char ultrassound[4];
-  char mini_lidar[8];
-} EmergencySensorsStruct;
 
 typedef struct statusMessageStruct
 {
