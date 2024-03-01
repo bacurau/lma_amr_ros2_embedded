@@ -3,9 +3,17 @@
 #include "cmsis_os2.h"
 
 extern osThreadId_t SystemControllerTaskHandle;
+extern osThreadId_t JoystickHandle;
+extern osThreadId_t MotorControllerTaskHandle;
+extern osThreadId_t SensorsReadingTaskHandle;
+
+extern osTimerId_t sensorAcquisitionTimerHandle;
 
 extern osMutexId_t statusMutexHandle;
 extern osMutexId_t batteryStatusMutexHandle;
 extern osMutexId_t ultrassonicMutexHandle;
 extern osMutexId_t laserMutexHandle;
 extern osMutexId_t encoderMutexHandle;
+extern osMutexId_t LCDDataMutexHandle;
+
+extern osEventFlagsId_t wakeUpEventFlagHandle;

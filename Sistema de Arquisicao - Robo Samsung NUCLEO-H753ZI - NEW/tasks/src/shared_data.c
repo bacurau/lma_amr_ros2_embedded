@@ -22,3 +22,23 @@ unsigned int uiJetsonConnectionCount = 0;
 unsigned char ucJetsonConnectedFlag = DISCONECTED;
 
 float TEST_LEFT_MOTOR_CURRENT, TEST_RIGHT_MOTOR_CURRENT;
+
+/* Global variable used to store, temporarily the Mode (rreceived by buttons or
+ * IHM)*/
+char cMode;
+
+statusMessageStruct status_message[4];
+commandStruct ROS_cmd;
+lcdLedBuzzerDataStruct LCD_LED_buzzer_data;
+callibrationVariables callibration_variables;
+
+odometryStruct odometry_struct;
+imuStruct imu_struct;
+voltageCurrentStruct voltage_current_sctruct[12];
+
+char EMERGENCY_ENABLE = 1;
+
+joystickStruct joystick_state;
+
+// System mode and state
+modeStausStruct system_mode_status;

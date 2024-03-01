@@ -11,13 +11,10 @@
 
 // Own code
 #include "LIDAR-Lite_v3.h"
+#include "motors_controller.h"
 #include "os_flags.h"
 #include "os_handles.h"
-#include "motors_controller.h"
 #include "shared_data.h"
-
-// extern "private" variables
-extern osTimerId_t sensorAcquistionTimerHandle;
 
 // private functions
 static void checkEmergencySensors(void);
@@ -137,7 +134,7 @@ lidar_getI2CID(id);*/
   // (Sensors Reading) with interrupts
   // HAL_TIM_Base_Start_IT(&htim7);
   // Software timer option
-  osTimerStart(sensorAcquistionTimerHandle, SENSORS_TIMER_PERIOD);
+  osTimerStart(sensorAcquisitionTimerHandle, SENSORS_TIMER_PERIOD);
 
   /* Infinite loop */
   for (;;) {
@@ -547,4 +544,10 @@ static void checkEmergencySensors(void) {
   }
   // Release mutex
   osMutexRelease(statusMutexHandle);
+}
+
+/* sensorAcquisitionTimerCallback function */
+void sensorAcquisitionTimerCallback(void *argument) {
+  // Thread flag to start the task sensorsReading
+  osThreadFlagsSet(SensorsReadingTaskHandle, SENSORS_READING_TIMER_INTERRUPT);
 }
