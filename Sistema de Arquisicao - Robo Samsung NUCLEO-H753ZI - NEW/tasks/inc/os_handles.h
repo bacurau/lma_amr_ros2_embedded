@@ -7,6 +7,7 @@ extern osThreadId_t JoystickTaskHandle;
 extern osThreadId_t MotorControllerTaskHandle;
 extern osThreadId_t SensorsReadingTaskHandle;
 extern osThreadId_t ButtonsControllerTaskHandle;
+extern osThreadId_t LcdAndLedControllerTaskHandle;
 
 extern osTimerId_t sensorAcquisitionTimerHandle;
 

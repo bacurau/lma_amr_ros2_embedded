@@ -42,3 +42,7 @@ joystickStruct joystick_state;
 
 // System mode and state
 modeStausStruct system_mode_status;
+
+unsigned char ucNewCommand;
+unsigned char ucIHMReceivBuff[16];
+unsigned char ucRXBuff;

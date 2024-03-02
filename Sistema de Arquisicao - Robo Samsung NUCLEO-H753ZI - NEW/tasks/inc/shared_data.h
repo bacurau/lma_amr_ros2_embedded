@@ -216,3 +216,7 @@ extern char EMERGENCY_ENABLE;
 extern joystickStruct joystick_state;
 
 extern modeStausStruct system_mode_status;
+
+extern unsigned char ucNewCommand;
+extern unsigned char ucIHMReceivBuff[16];
+extern unsigned char ucRXBuff;
