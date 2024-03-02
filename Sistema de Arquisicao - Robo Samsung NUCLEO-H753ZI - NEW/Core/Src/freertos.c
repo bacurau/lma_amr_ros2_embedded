@@ -307,7 +307,7 @@ extern void MX_USB_HOST_Init(void);
 
 void default_task(void *argument);
 extern void ros_communication_task(void *argument);
-void InitializeSystem(void *argument);
+extern void initialize_system_task(void *argument);
 extern void buttons_controller_task(void *argument);
 extern void lcd_and_led_controller_task(void *argument);
 extern void SystemController(void *argument);
@@ -398,7 +398,7 @@ void MX_FREERTOS_Init(void) {
   ROSCommunicationTaskHandle = osThreadNew(ros_communication_task, NULL, &ROSCommunicationTask_attributes);
 
   /* creation of InitializeSystemTask */
-  InitializeSystemTaskHandle = osThreadNew(InitializeSystem, NULL, &InitializeSystemTask_attributes);
+  InitializeSystemTaskHandle = osThreadNew(initialize_system_task, NULL, &InitializeSystemTask_attributes);
 
   /* creation of ButtonsControllerTask */
   ButtonsControllerTaskHandle = osThreadNew(buttons_controller_task, NULL, &ButtonsControllerTask_attributes);
@@ -448,43 +448,6 @@ void default_task(void *argument)
     osDelay(1);
   }
   /* USER CODE END default_task */
-}
-
-/* USER CODE BEGIN Header_InitializeSystem */
-/**
- * @brief Function implementing the InitializeSystemTask thread.
- * @param argument: Not used
- * @retval None
- */
-/* USER CODE END Header_InitializeSystem */
-void InitializeSystem(void *argument)
-{
-  /* USER CODE BEGIN InitializeSystem */
-
-	// TODO: Initialize additional hardware, e.g. micro_sd_card
-
-	// TODO: Load calibration data
-
-	osMutexAcquire(callibrationVariablesMutexHandle, osWaitForever);
-	// TODO: Send calibration data to Sensors Reading and Filtering Task
-	//Write
-	//callibration_variables
-	osMutexRelease(callibrationVariablesMutexHandle);
-
-	// Set initial Jetson status
-	jetson_status.on_off = OFF;
-	jetson_status.connection = DISCONECTED;
-
-	// Communicate to the Jetson that ARM is on
-	HAL_GPIO_WritePin(JETSON_POWER_GPIO_Port, JETSON_POWER_Pin, 1);
-
-	// Weak up the other tasks using an Event Flag
-	osEventFlagsSet(wakeUpEventFlagHandle, WAKE_UP_EVENT_FLAG);
-
-	// This tasks finalizes after system initialization
-	vTaskDelete( NULL );
-
-  /* USER CODE END InitializeSystem */
 }
 
 /* Private application code --------------------------------------------------*/

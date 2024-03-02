@@ -8,6 +8,7 @@ extern osThreadId_t MotorControllerTaskHandle;
 extern osThreadId_t SensorsReadingTaskHandle;
 extern osThreadId_t ButtonsControllerTaskHandle;
 extern osThreadId_t LcdAndLedControllerTaskHandle;
+extern osMutexId_t callibrationVariablesMutexHandle;
 
 extern osTimerId_t sensorAcquisitionTimerHandle;
 
