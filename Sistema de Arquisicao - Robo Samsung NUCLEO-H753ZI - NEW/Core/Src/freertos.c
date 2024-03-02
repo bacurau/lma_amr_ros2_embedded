@@ -26,91 +26,23 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <stdio.h>
-#include <string.h>
-#include "microros.h"
-#include "motors_controller.h"
-#include "INA219.h"
-#include "LM75.h"
-#include "lcd_hd44780_i2c.h"
-#include "usbh_hid.h"
-#include "shared_data.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 typedef StaticTask_t osStaticThreadDef_t;
 /* USER CODE BEGIN PTD */
-
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-
-// Code to solve the problem of DMA in STM32H7 - NOT USED
-/*#if defined( __ICCARM__ )
-  #define DMA_BUFFER \
-      _Pragma("location=\".dma_buffer\"")
-#else
-  #define DMA_BUFFER \
-      __attribute__((section(".dma_buffer")))
-#endif*/
-
-//#define ADC1_BUFFER_SIZE 32*5 //ADC1 It was used 5 passageway ,  save 32 Group ,  Easy to do average
-//#define ADC2_BUFFER_SIZE 32*4 //ADC1 It was used 4 passageway ,  save 32 Group ,  Easy to do average
-//#define ADC3_BUFFER_SIZE 32*5 //ADC3 It was used 5 passageway ,  save 32 Group ,  Easy to do average
-
-//32 Byte alignment ( Address + size )
-//sADC1 and sADC2 Assign to  AXI SRAM  Of 0x24000000
-//sADC3 Assign to  SRAM4  Of 0x38000000
-//ALIGN_32BYTES (uint16_t sADC1[ADC1_BUFFER_SIZE]) __attribute__((section(".ARM.__at_0x24000000")));
-//ALIGN_32BYTES (uint16_t sADC2[ADC2_BUFFER_SIZE]) __attribute__((section(".ARM.__at_0x24000000")));
-//ALIGN_32BYTES (uint16_t sADC3[ADC3_BUFFER_SIZE]) __attribute__((section(".ARM.__at_0x38000000")));
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
-extern ADC_HandleTypeDef hadc1; //I2C 12x INA219
-extern ADC_HandleTypeDef hadc2; //I2C 8x  Mini Lidar
-extern ADC_HandleTypeDef hadc3; //I2C 4x  LM75 and a LCD Display
-unsigned char ucCurrentConversion = 0;
-
-extern I2C_HandleTypeDef hi2c1;
-extern I2C_HandleTypeDef hi2c2;
-extern I2C_HandleTypeDef hi2c3;
-
-
-extern UART_HandleTypeDef huart5; // LCD display - IHM
-
-
-extern TIM_HandleTypeDef htim7;   // Periodic timer to start the sensors reading
-extern TIM_HandleTypeDef htim2;   // Start left encoder timer
-extern TIM_HandleTypeDef htim1;   // Start right encoder timer
-extern TIM_HandleTypeDef htim3;   // Start timer used by wheel speed calculation
-
-
-
-
-
-
-// INA219 variables
-INA219Struct INA219Readings[NUMBER_INA219];
-
-// LM75 variables
-float fTemperatures[NUMBER_LM75];
-
-
-
-
-
-
-
-
-
 /* USER CODE END Variables */
 /* Definitions for DefaultTask */
 osThreadId_t DefaultTaskHandle;
@@ -298,11 +230,6 @@ const osEventFlagsAttr_t wakeUpEventFlag_attributes = {
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
-extern void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart);
-void checkfSensors(void);
-
-// External function used by the USB Host
-extern void MX_USB_HOST_Init(void);
 /* USER CODE END FunctionPrototypes */
 
 void default_task(void *argument);
@@ -325,7 +252,6 @@ void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
   */
 void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN Init */
-
   /* USER CODE END Init */
   /* Create the mutex(es) */
   /* creation of statusMutex */
@@ -427,32 +353,23 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_EVENTS */
 	/* add events, ... */
-
   /* USER CODE END RTOS_EVENTS */
 
 }
 
 /* USER CODE BEGIN Header_default_task */
-/**
-  * @brief  Function implementing the DefaultTask thread.
-  * @param  argument: Not used
-  * @retval None
-  */
+// This function only exists since the default task of the FreeRTOS STM
+// implementation can't be declared as extern, this task literary does nothing
+// and delets itself.
 /* USER CODE END Header_default_task */
 void default_task(void *argument)
 {
   /* USER CODE BEGIN default_task */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
+  vTaskDelete(NULL);
   /* USER CODE END default_task */
 }
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
-
-
 /* USER CODE END Application */
 

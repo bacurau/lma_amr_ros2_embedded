@@ -46,3 +46,12 @@ modeStausStruct system_mode_status;
 unsigned char ucNewCommand;
 unsigned char ucIHMReceivBuff[16];
 unsigned char ucRXBuff;
+
+// This variables weren't being used in the code, so they are being kept just
+// in case as comments.
+
+// // INA219 variables
+// INA219Struct INA219Readings[NUMBER_INA219];
+
+// // LM75 variables
+// float fTemperatures[NUMBER_LM75];
