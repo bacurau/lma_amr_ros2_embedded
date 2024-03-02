@@ -110,8 +110,8 @@ lidar_getI2CID(id);*/
   lidar_init(&hi2c2, 7, LIDAR_DEFAULT_ADDR);
   // Set an specific addres to each mini lidar
   // The number of mini-lidars is defined in the file, LIDAR-Lite_v3_.h, in the
-  // variable NUMBER_LIDAR_LITE The addresses of mini lidares are defined in the
-  // file, LIDAR-Lite_v3_.c, in the variable LIDAR_LITE_UNIT_ID
+  // variable NUMBER_LIDAR_LITE The addresses of mini lidares are defined in
+  // the file, LIDAR-Lite_v3_.c, in the variable LIDAR_LITE_UNIT_ID
   lidar_setI2Caddr_all(0);
 
   // 12x INA219 (voltage and current)
@@ -160,21 +160,21 @@ lidar_getI2CID(id);*/
     osMutexAcquire(laserMutexHandle, osWaitForever);
     laser_sensors_struct.sent = NO;
     laser_sensors_struct.laserSensors[0] =
-        ((float)iDists[0] / 100); // range_front_left_msg
+        ((float)iDists[0] / 100);  // range_front_left_msg
     laser_sensors_struct.laserSensors[1] =
-        ((float)iDists[1] / 100); // range_front_right_msg
+        ((float)iDists[1] / 100);  // range_front_right_msg
     laser_sensors_struct.laserSensors[2] =
-        ((float)iDists[2] / 100); // range_left_left_msg
+        ((float)iDists[2] / 100);  // range_left_left_msg
     laser_sensors_struct.laserSensors[3] =
-        ((float)iDists[3] / 100); // range_left_right_msg
+        ((float)iDists[3] / 100);  // range_left_right_msg
     laser_sensors_struct.laserSensors[4] =
-        ((float)iDists[4] / 100); // range_right_left_msg
+        ((float)iDists[4] / 100);  // range_right_left_msg
     laser_sensors_struct.laserSensors[5] =
-        ((float)iDists[5] / 100); // range_right_right_msg
+        ((float)iDists[5] / 100);  // range_right_right_msg
     laser_sensors_struct.laserSensors[6] =
-        ((float)iDists[6] / 100); // range_back_left_msg
+        ((float)iDists[6] / 100);  // range_back_left_msg
     laser_sensors_struct.laserSensors[7] =
-        ((float)iDists[7] / 100); // range_back_right_msg
+        ((float)iDists[7] / 100);  // range_back_right_msg
     // Release the mutex
     osMutexRelease(laserMutexHandle);
 
@@ -287,21 +287,21 @@ osMutexRelease(temperatureMutexHandle);*/
           dVolAvg * BATTERY_VOLTAGE_ANGULAR_COEF + BATTERY_VOLTAGE_LINEAR_COEF;
       battery_sctruct.dCurrent =
           dCurAvg * BATTERY_CURRENT_ANGULAR_COEF + BATTERY_CURRENT_LINEAR_COEF;
-      // Check if there was any voltage sample of when the vehicle was stopped
-      // (uiContAvgStopped != 0)
+      // Check if there was any voltage sample of when the vehicle was
+      // stopped (uiContAvgStopped != 0)
       if (uiContAvgStopped) {
         // Calculate the battery voltage when stoped
         dVolAvgStopped =
             (dVolAvgStopped / uiContAvgStopped) * BATTERY_VOLTAGE_ANGULAR_COEF +
             BATTERY_VOLTAGE_LINEAR_COEF;
-        // Estimate the battery charge based on battery when vehicle is stopped
+        // Estimate the battery charge based on battery when vehicle is
+        // stopped
         battery_sctruct.dPercentage =
             (100 * (dVolAvgStopped - BATTERY_MIN_VOLTAGE)) /
             (BATTERY_MAX_VOLTAGE - BATTERY_MIN_VOLTAGE);
         if (battery_sctruct.dPercentage > 100)
           battery_sctruct.dPercentage = 100;
-        if (battery_sctruct.dPercentage < 0)
-          battery_sctruct.dPercentage = 0;
+        if (battery_sctruct.dPercentage < 0) battery_sctruct.dPercentage = 0;
         battery_sctruct.dCharge =
             battery_sctruct.dPercentage * BATTERY_CAPACITY / 100;
       }
@@ -341,8 +341,8 @@ osMutexRelease(temperatureMutexHandle);*/
     // Check if the system is in emergency state
     checkEmergencySensors();
 
-    // TODO: Reading the other sensors and uptate the sensors scructs using the
-    // mutexes
+    // TODO: Reading the other sensors and uptate the sensors scructs using
+    // the mutexes
   }
   /* USER CODE END SensorsReading */
 }

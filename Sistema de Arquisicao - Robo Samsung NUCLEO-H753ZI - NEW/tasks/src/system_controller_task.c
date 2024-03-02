@@ -29,7 +29,7 @@ void SystemController(void *argument) {
   double motorLeftCmd, motorRightCmd;
   char cMotorCmd;
 
-  char cEnteredInEmergency = 0; //,cOldMode = INIT_MODE;
+  char cEnteredInEmergency = 0;  //,cOldMode = INIT_MODE;
 
   // thread flags which signalizes: new ROS command, new button command, new
   // sensor data, and emergency.
@@ -49,7 +49,6 @@ void SystemController(void *argument) {
 
   /* Infinite loop */
   for (;;) {
-
     // Wait for thread flags (the thread flags are defined in main.h)
     if (system_mode_status.mode == LOCAL)
       threadFlags =
@@ -211,8 +210,7 @@ MOTOR_CONTROLLER_NEW_COMMAND);*/
       // Update the system state
       system_mode_status.emergency_status = EMERGENCY;
 
-      if (system_mode_status.mode == ROS)
-        system_mode_status.mode = FREE;
+      if (system_mode_status.mode == ROS) system_mode_status.mode = FREE;
 
       // Change the mode to LOCAL
       // cMode = LOCAL;//cMode = LOCAL;
@@ -410,7 +408,7 @@ local_cmd.rightWheel = 0;*/
       // Make sure this message was not processed before
       if (local_cmd.read == NOT_READ) {
         local_cmd.read = READ;
-        cMotorCmd = RUN_CMD; // STOP_CMD;
+        cMotorCmd = RUN_CMD;  // STOP_CMD;
         motorLeftCmd = 0;
         motorRightCmd = 0;
       }

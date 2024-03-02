@@ -31,7 +31,7 @@ void ros_communication_task(void *argument) {
 
   /* Infinite loop */
   for (;;) {
-    osDelay(1024); // ERROR
+    osDelay(1024);  // ERROR
   }
   /* USER CODE END ROSCommunication */
 }

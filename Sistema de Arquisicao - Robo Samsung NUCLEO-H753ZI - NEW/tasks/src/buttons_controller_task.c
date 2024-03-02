@@ -70,10 +70,8 @@ void buttons_controller_task(void *argument) {
           fMaxSpeed -= SPEED_INCREMENT;
         }
         // Guarantee that the speed do not exceeds the maximum and minimum
-        if (fMaxSpeed > MAXIMUM_SPEED)
-          fMaxSpeed = MAXIMUM_SPEED;
-        if (fMaxSpeed < MINIMUM_SPEED)
-          fMaxSpeed = MINIMUM_SPEED;
+        if (fMaxSpeed > MAXIMUM_SPEED) fMaxSpeed = MAXIMUM_SPEED;
+        if (fMaxSpeed < MINIMUM_SPEED) fMaxSpeed = MINIMUM_SPEED;
       }
       // Store the old status of RB and LB to verify if the button was released
       // in next iteration
@@ -115,10 +113,9 @@ void buttons_controller_task(void *argument) {
         // interpolated
         fLateral_Speed =
             1 * fAbsAnalog_R_X * fMaxSpeed *
-            (1 - 0.8 * fAbsAnalog_R_Y); // * (1 - 1.1 * fAbsAnalog_R_Y);
+            (1 - 0.8 * fAbsAnalog_R_Y);  // * (1 - 1.1 * fAbsAnalog_R_Y);
         // Corrects the signal of the lateral speed
-        if (joystick_state.fAnalog_R_X < 0)
-          fLateral_Speed = -fLateral_Speed;
+        if (joystick_state.fAnalog_R_X < 0) fLateral_Speed = -fLateral_Speed;
       }
       // If the x position is inside the deadzone the lateral speed is zero
       else {
@@ -134,17 +131,17 @@ void buttons_controller_task(void *argument) {
         //{
         fLeftSpeed =
             fLateral_Speed +
-            fLongitudinalSpeed; //(1+0.6*fAbsAnalog_R_X)*fLongitudinalSpeed;
+            fLongitudinalSpeed;  //(1+0.6*fAbsAnalog_R_X)*fLongitudinalSpeed;
         fRightSpeed =
             -fLateral_Speed +
-            fLongitudinalSpeed; //(1+0.6*fAbsAnalog_R_X)*fLongitudinalSpeed;
-                                /*}
-                                // If the robot os going backwards, the lateral speed reverses
-                                else
-                                {
-                                        fLeftSpeed = -fLateral_Speed + fLongitudinalSpeed;
-                                        fRightSpeed = fLateral_Speed + fLongitudinalSpeed;
-                                }*/
+            fLongitudinalSpeed;  //(1+0.6*fAbsAnalog_R_X)*fLongitudinalSpeed;
+                                 /*}
+                                 // If the robot os going backwards, the lateral speed reverses
+                                 else
+                                 {
+                                         fLeftSpeed = -fLateral_Speed + fLongitudinalSpeed;
+                                         fRightSpeed = fLateral_Speed + fLongitudinalSpeed;
+                                 }*/
       }
 
       // Correct radius difference
@@ -236,7 +233,7 @@ void buttons_controller_task(void *argument) {
       ucNewCommand = 0;
 
       if (!strcmp((const char *)ucIHMReceivBuff,
-                  (const char *)"FT1")) //"N_ON_"))
+                  (const char *)"FT1"))  //"N_ON_"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 1;
@@ -245,7 +242,7 @@ void buttons_controller_task(void *argument) {
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"FT0")) //"N_OFF"))
+                         (const char *)"FT0"))  //"N_OFF"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -253,7 +250,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"BA1")) //"S_ON_"))
+                         (const char *)"BA1"))  //"S_ON_"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = -1;
@@ -262,7 +259,7 @@ void buttons_controller_task(void *argument) {
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"BA0")) //"S_OFF"))
+                         (const char *)"BA0"))  //"S_OFF"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -270,7 +267,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"LE1")) //"W_ON_"))
+                         (const char *)"LE1"))  //"W_ON_"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = -0.5;
@@ -279,7 +276,7 @@ void buttons_controller_task(void *argument) {
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"LE0")) //"W_OFF"))
+                         (const char *)"LE0"))  //"W_OFF"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -287,7 +284,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"RI1")) //"E_ON_"))
+                         (const char *)"RI1"))  //"E_ON_"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0.5;
@@ -296,7 +293,7 @@ void buttons_controller_task(void *argument) {
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"RI0")) //"E_OFF"))
+                         (const char *)"RI0"))  //"E_OFF"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -304,7 +301,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"FL1")) //"NWON_"))
+                         (const char *)"FL1"))  //"NWON_"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -313,7 +310,7 @@ void buttons_controller_task(void *argument) {
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"FL0")) //"NWOFF"))
+                         (const char *)"FL0"))  //"NWOFF"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -321,7 +318,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"BL1")) //"SWON_"))
+                         (const char *)"BL1"))  //"SWON_"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -330,7 +327,7 @@ void buttons_controller_task(void *argument) {
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"BL0")) //"SWOFF"))
+                         (const char *)"BL0"))  //"SWOFF"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -338,7 +335,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"FR1")) //"NEON_"))
+                         (const char *)"FR1"))  //"NEON_"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 1;
@@ -347,7 +344,7 @@ void buttons_controller_task(void *argument) {
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"FR0")) //"NEOFF"))
+                         (const char *)"FR0"))  //"NEOFF"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -355,7 +352,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"BR1")) //"SEON_"))
+                         (const char *)"BR1"))  //"SEON_"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = -1;
@@ -363,7 +360,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"BR0")) //"SEOFF"))
+                         (const char *)"BR0"))  //"SEOFF"))
       {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
@@ -401,7 +398,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_MODE);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"SE1")) // Emergency/secure on
+                         (const char *)"SE1"))  // Emergency/secure on
       {
         EMERGENCY_ENABLE = 1;
         // Send a ThreadFlag to System controller to signal that the mode has
@@ -409,7 +406,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(LcdAndLedControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_MODE);
       } else if (!strcmp((const char *)ucIHMReceivBuff,
-                         (const char *)"SE0")) // Emergency/secure off
+                         (const char *)"SE0"))  // Emergency/secure off
       {
         EMERGENCY_ENABLE = 0;
         // Send a ThreadFlag to System controller to signal that the mode has

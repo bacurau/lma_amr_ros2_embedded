@@ -12,8 +12,8 @@
 #include "usart.h"
 
 // Own code
-#include "os_flags.h"
 #include "motors_controller.h"
+#include "os_flags.h"
 #include "shared_data.h"
 
 // TODO change this to defines rename this
@@ -38,12 +38,12 @@ void motors_controller_task(void *argument) {
 
   // Enable motors voltage
   HAL_GPIO_WritePin(ARM_ENABLE_M1_GPIO_Port, ARM_ENABLE_M1_Pin,
-                    1); // Acione Rele 01 do motor 01
-  osDelay(500); // aguarde 500 ms para acionamento do motor 02 "Evitar picos de
-                // corrente simultanea"
+                    1);  // Acione Rele 01 do motor 01
+  osDelay(500);  // aguarde 500 ms para acionamento do motor 02 "Evitar picos de
+                 // corrente simultanea"
   HAL_GPIO_WritePin(ARM_ENABLE_M2_GPIO_Port, ARM_ENABLE_M2_Pin,
-                    1); // Acione o Rele 02 do motor 02
-  osDelay(500); // Aguarde 500 ms para estabilização da tensão no motor 02
+                    1);  // Acione o Rele 02 do motor 02
+  osDelay(500);  // Aguarde 500 ms para estabilização da tensão no motor 02
 
   // Initialize the motors communication
   motorsInit(&huart6, &huart1, &hdac1, MOTOR1_EN_GPIO_Port, MOTOR1_EN_Pin,

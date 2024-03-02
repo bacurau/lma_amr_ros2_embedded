@@ -38,7 +38,6 @@ void joystick_task(void *argument) {
 
   /* Infinite loop */
   for (;;) {
-
     if (USBH_HID_GetDeviceType(&hUsbHostFS) == HID_JOYSTICK) {
       // se chegou um novo dado
       if (USBH_HID_GetJoyInfo(&hUsbHostFS) != NULL) {
