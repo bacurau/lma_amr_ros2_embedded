@@ -66,7 +66,7 @@ void SystemController(void *argument) {
         if (system_mode_status.emergency_status != EMERGENCY) {
           system_mode_status.mode = ROS;
 
-          osThreadSuspend(JoystickHandle);
+          osThreadSuspend(JoystickTaskHandle);
 
           // Send a ThreadFlag to System controller to sinalize that a new ROS
           // command is available
@@ -79,7 +79,7 @@ void SystemController(void *argument) {
         } else {
           system_mode_status.mode = LOCAL;
 
-          osThreadResume(JoystickHandle);
+          osThreadResume(JoystickTaskHandle);
 
           /*local_cmd.read = NOT_READ;
   local_cmd.leftWheel = 0;
@@ -88,7 +88,7 @@ void SystemController(void *argument) {
       } else if (cMode == LOCAL) {
         system_mode_status.mode = LOCAL;
 
-        osThreadResume(JoystickHandle);
+        osThreadResume(JoystickTaskHandle);
 
         /*local_cmd.read = NOT_READ;
 local_cmd.leftWheel = 0;
