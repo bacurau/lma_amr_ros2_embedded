@@ -112,11 +112,28 @@ float fTemperatures[NUMBER_LM75];
 
 
 /* USER CODE END Variables */
+/* Definitions for DefaultTask */
+osThreadId_t DefaultTaskHandle;
+uint32_t DefaultTaskBuffer[ 64 ];
+osStaticThreadDef_t DefaultTaskControlBlock;
+const osThreadAttr_t DefaultTask_attributes = {
+  .name = "DefaultTask",
+  .cb_mem = &DefaultTaskControlBlock,
+  .cb_size = sizeof(DefaultTaskControlBlock),
+  .stack_mem = &DefaultTaskBuffer[0],
+  .stack_size = sizeof(DefaultTaskBuffer),
+  .priority = (osPriority_t) osPriorityLow,
+};
 /* Definitions for ROSCommunicationTask */
 osThreadId_t ROSCommunicationTaskHandle;
+uint32_t ROSCommunicationTaskBuffer[ 32000 ];
+osStaticThreadDef_t ROSCommunicationTaskControlBlock;
 const osThreadAttr_t ROSCommunicationTask_attributes = {
   .name = "ROSCommunicationTask",
-  .stack_size = 32000 * 4,
+  .cb_mem = &ROSCommunicationTaskControlBlock,
+  .cb_size = sizeof(ROSCommunicationTaskControlBlock),
+  .stack_mem = &ROSCommunicationTaskBuffer[0],
+  .stack_size = sizeof(ROSCommunicationTaskBuffer),
   .priority = (osPriority_t) osPriorityAboveNormal5,
 };
 /* Definitions for InitializeSystemTask */
@@ -288,7 +305,8 @@ void checkfSensors(void);
 extern void MX_USB_HOST_Init(void);
 /* USER CODE END FunctionPrototypes */
 
-void ROSCommunication(void *argument);
+void default_task(void *argument);
+extern void ros_communication_task(void *argument);
 void InitializeSystem(void *argument);
 extern void buttons_controller_task(void *argument);
 extern void lcd_and_led_controller_task(void *argument);
@@ -373,8 +391,11 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
+  /* creation of DefaultTask */
+  DefaultTaskHandle = osThreadNew(default_task, NULL, &DefaultTask_attributes);
+
   /* creation of ROSCommunicationTask */
-  ROSCommunicationTaskHandle = osThreadNew(ROSCommunication, NULL, &ROSCommunicationTask_attributes);
+  ROSCommunicationTaskHandle = osThreadNew(ros_communication_task, NULL, &ROSCommunicationTask_attributes);
 
   /* creation of InitializeSystemTask */
   InitializeSystemTaskHandle = osThreadNew(InitializeSystem, NULL, &InitializeSystemTask_attributes);
@@ -411,29 +432,22 @@ void MX_FREERTOS_Init(void) {
 
 }
 
-/* USER CODE BEGIN Header_ROSCommunication */
+/* USER CODE BEGIN Header_default_task */
 /**
- * @brief  Function implementing the ROSCommunicationTask thread.
- * @param  argument: Not used
- * @retval None
- */
-/* USER CODE END Header_ROSCommunication */
-void ROSCommunication(void *argument)
+  * @brief  Function implementing the DefaultTask thread.
+  * @param  argument: Not used
+  * @retval None
+  */
+/* USER CODE END Header_default_task */
+void default_task(void *argument)
 {
-  /* USER CODE BEGIN ROSCommunication */
-
-	// Wait for wakeUpEventFlag set by InitializeSystem task
-	osEventFlagsWait(wakeUpEventFlagHandle, WAKE_UP_EVENT_FLAG, osFlagsNoClear, osWaitForever);
-
-	//micro-ros configuration and operation. This function must never exits
-	microrosInit();
-
-	/* Infinite loop */
-	for(;;)
-	{
-		osDelay(1024);// ERROR
-	}
-  /* USER CODE END ROSCommunication */
+  /* USER CODE BEGIN default_task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END default_task */
 }
 
 /* USER CODE BEGIN Header_InitializeSystem */
