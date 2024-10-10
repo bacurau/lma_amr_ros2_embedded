@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/PoseArray.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/pose_array.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__POSE_ARRAY__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__POSE_ARRAY__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,7 +25,10 @@ extern "C"
 // Member 'poses'
 #include "geometry_msgs/msg/detail/pose__struct.h"
 
-// Struct defined in msg/PoseArray in the package geometry_msgs.
+/// Struct defined in msg/PoseArray in the package geometry_msgs.
+/**
+  * An array of poses with a header for global reference.
+ */
 typedef struct geometry_msgs__msg__PoseArray
 {
   std_msgs__msg__Header header;

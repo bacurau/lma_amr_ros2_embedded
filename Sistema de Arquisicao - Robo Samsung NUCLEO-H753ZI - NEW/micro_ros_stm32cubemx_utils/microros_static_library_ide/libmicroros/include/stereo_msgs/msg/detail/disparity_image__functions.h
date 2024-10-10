@@ -2,6 +2,9 @@
 // with input from stereo_msgs:msg/DisparityImage.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "stereo_msgs/msg/disparity_image.h"
+
+
 #ifndef STEREO_MSGS__MSG__DETAIL__DISPARITY_IMAGE__FUNCTIONS_H_
 #define STEREO_MSGS__MSG__DETAIL__DISPARITY_IMAGE__FUNCTIONS_H_
 
@@ -13,6 +16,12 @@ extern "C"
 #include <stdbool.h>
 #include <stdlib.h>
 
+#include "rosidl_runtime_c/action_type_support_struct.h"
+#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "rosidl_runtime_c/service_type_support_struct.h"
+#include "rosidl_runtime_c/type_description/type_description__struct.h"
+#include "rosidl_runtime_c/type_description/type_source__struct.h"
+#include "rosidl_runtime_c/type_hash.h"
 #include "rosidl_runtime_c/visibility_control.h"
 #include "stereo_msgs/msg/rosidl_generator_c__visibility_control.h"
 
@@ -53,7 +62,7 @@ stereo_msgs__msg__DisparityImage__fini(stereo_msgs__msg__DisparityImage * msg);
  */
 ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
 stereo_msgs__msg__DisparityImage *
-stereo_msgs__msg__DisparityImage__create();
+stereo_msgs__msg__DisparityImage__create(void);
 
 /// Destroy msg/DisparityImage message.
 /**
@@ -66,6 +75,56 @@ ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
 void
 stereo_msgs__msg__DisparityImage__destroy(stereo_msgs__msg__DisparityImage * msg);
 
+/// Check for msg/DisparityImage message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
+bool
+stereo_msgs__msg__DisparityImage__are_equal(const stereo_msgs__msg__DisparityImage * lhs, const stereo_msgs__msg__DisparityImage * rhs);
+
+/// Copy a msg/DisparityImage message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
+bool
+stereo_msgs__msg__DisparityImage__copy(
+  const stereo_msgs__msg__DisparityImage * input,
+  stereo_msgs__msg__DisparityImage * output);
+
+/// Retrieve pointer to the hash of the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
+const rosidl_type_hash_t *
+stereo_msgs__msg__DisparityImage__get_type_hash(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
+const rosidl_runtime_c__type_description__TypeDescription *
+stereo_msgs__msg__DisparityImage__get_type_description(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the single raw source text that defined this type.
+ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
+const rosidl_runtime_c__type_description__TypeSource *
+stereo_msgs__msg__DisparityImage__get_individual_type_description_source(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the recursive raw sources that defined the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
+const rosidl_runtime_c__type_description__TypeSource__Sequence *
+stereo_msgs__msg__DisparityImage__get_type_description_sources(
+  const rosidl_message_type_support_t * type_support);
 
 /// Initialize array of msg/DisparityImage messages.
 /**
@@ -116,6 +175,33 @@ stereo_msgs__msg__DisparityImage__Sequence__create(size_t size);
 ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
 void
 stereo_msgs__msg__DisparityImage__Sequence__destroy(stereo_msgs__msg__DisparityImage__Sequence * array);
+
+/// Check for msg/DisparityImage message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
+bool
+stereo_msgs__msg__DisparityImage__Sequence__are_equal(const stereo_msgs__msg__DisparityImage__Sequence * lhs, const stereo_msgs__msg__DisparityImage__Sequence * rhs);
+
+/// Copy an array of msg/DisparityImage messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_stereo_msgs
+bool
+stereo_msgs__msg__DisparityImage__Sequence__copy(
+  const stereo_msgs__msg__DisparityImage__Sequence * input,
+  stereo_msgs__msg__DisparityImage__Sequence * output);
 
 #ifdef __cplusplus
 }

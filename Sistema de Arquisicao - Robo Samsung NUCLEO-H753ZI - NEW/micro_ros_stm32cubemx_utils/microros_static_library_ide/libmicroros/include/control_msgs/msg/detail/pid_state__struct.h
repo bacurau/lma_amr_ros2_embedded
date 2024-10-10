@@ -2,6 +2,9 @@
 // with input from control_msgs:msg/PidState.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "control_msgs/msg/pid_state.h"
+
+
 #ifndef CONTROL_MSGS__MSG__DETAIL__PID_STATE__STRUCT_H_
 #define CONTROL_MSGS__MSG__DETAIL__PID_STATE__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,7 +25,7 @@ extern "C"
 // Member 'timestep'
 #include "builtin_interfaces/msg/detail/duration__struct.h"
 
-// Struct defined in msg/PidState in the package control_msgs.
+/// Struct defined in msg/PidState in the package control_msgs.
 typedef struct control_msgs__msg__PidState
 {
   std_msgs__msg__Header header;

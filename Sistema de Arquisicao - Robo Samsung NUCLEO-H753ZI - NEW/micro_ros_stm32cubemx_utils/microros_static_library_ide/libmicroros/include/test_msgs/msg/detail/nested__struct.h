@@ -2,6 +2,9 @@
 // with input from test_msgs:msg/Nested.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "test_msgs/msg/nested.h"
+
+
 #ifndef TEST_MSGS__MSG__DETAIL__NESTED__STRUCT_H_
 #define TEST_MSGS__MSG__DETAIL__NESTED__STRUCT_H_
 
@@ -14,14 +17,13 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
 // Member 'basic_types_value'
 #include "test_msgs/msg/detail/basic_types__struct.h"
 
-// Struct defined in msg/Nested in the package test_msgs.
+/// Struct defined in msg/Nested in the package test_msgs.
 typedef struct test_msgs__msg__Nested
 {
   test_msgs__msg__BasicTypes basic_types_value;

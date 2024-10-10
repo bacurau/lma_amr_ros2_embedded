@@ -19,51 +19,68 @@
 #include <functional>
 
 #include "tracetools/config.h"
-#include "tracetools/visibility_control.hpp"
-
-/// Default symbol, used when address resolution fails.
-#define SYMBOL_UNKNOWN "UNKNOWN"
 
 #ifndef TRACETOOLS_DISABLED
 
-TRACETOOLS_PUBLIC const char * _demangle_symbol(const char * mangled);
+namespace tracetools
+{
 
-TRACETOOLS_PUBLIC const char * _get_symbol_funcptr(void * funcptr);
+namespace detail
+{
 
-/// Get symbol from an std::function object.
+/// Demangle symbol string.
 /**
- * If function address resolution or symbol demangling fails,
- * this will return a string that starts with \ref SYMBOL_UNKNOWN.
- *
+ * \param[in] mangled the pointer to the mangled symbol string
+ * \return the demangled symbol, or nullptr if demangling failed. The caller is responsible for
+ * deallocating this memory using free.
+ */
+char * demangle_symbol(const char * mangled);
+
+/// Get demangled symbol string from function pointer.
+/**
+ * \param[in] funcptr the function pointer
+ * \return the demangled symbol, or nullptr if the pointer could not be matched to a shared object
+ * or if demangling failed. The caller is responsible for deallocating this memory using free.
+ */
+char * get_symbol_funcptr(const void * funcptr);
+
+}  // namespace detail
+
+/// Get demangled symbol from an std::function object.
+/**
  * \param[in] f the std::function object
- * \return the symbol, or a placeholder
+ * \return the symbol, or nullptr if the symbol could not be retrieved or if demangling failed. The
+ * caller is responsible for deallocating this memory using free.
  */
 template<typename T, typename ... U>
-const char * get_symbol(std::function<T(U...)> f)
+char * get_symbol(std::function<T(U...)> f)
 {
   typedef T (fnType)(U...);
   fnType ** fnPointer = f.template target<fnType *>();
   // If we get an actual address
   if (fnPointer != nullptr) {
     void * funcptr = reinterpret_cast<void *>(*fnPointer);
-    return _get_symbol_funcptr(funcptr);
+    return detail::get_symbol_funcptr(funcptr);
   }
   // Otherwise we have to go through target_type()
-  return _demangle_symbol(f.target_type().name());
+  return detail::demangle_symbol(f.target_type().name());
 }
 
-/// Get symbol from a function-related object.
+/// Get demangled symbol from a function-related object.
 /**
  * Fallback meant for lambdas with captures.
  *
  * \param[in] l a generic object
- * \return the symbol
+ * \return the symbol, or nullptr if demangling failed. The caller is responsible for deallocating
+ * this memory using free.
  */
 template<typename L>
-const char * get_symbol(L && l)
+char * get_symbol(L && l)
 {
-  return _demangle_symbol(typeid(l).name());
+  return detail::demangle_symbol(typeid(l).name());
 }
+
+}  // namespace tracetools
 
 #endif  // TRACETOOLS_DISABLED
 

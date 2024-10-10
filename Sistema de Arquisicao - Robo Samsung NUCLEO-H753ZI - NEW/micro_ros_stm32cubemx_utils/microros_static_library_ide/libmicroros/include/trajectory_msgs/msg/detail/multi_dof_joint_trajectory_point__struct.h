@@ -2,6 +2,9 @@
 // with input from trajectory_msgs:msg/MultiDOFJointTrajectoryPoint.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "trajectory_msgs/msg/multi_dof_joint_trajectory_point.h"
+
+
 #ifndef TRAJECTORY_MSGS__MSG__DETAIL__MULTI_DOF_JOINT_TRAJECTORY_POINT__STRUCT_H_
 #define TRAJECTORY_MSGS__MSG__DETAIL__MULTI_DOF_JOINT_TRAJECTORY_POINT__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -26,12 +28,18 @@ extern "C"
 // Member 'time_from_start'
 #include "builtin_interfaces/msg/detail/duration__struct.h"
 
-// Struct defined in msg/MultiDOFJointTrajectoryPoint in the package trajectory_msgs.
+/// Struct defined in msg/MultiDOFJointTrajectoryPoint in the package trajectory_msgs.
+/**
+  * Each multi-dof joint can specify a transform (up to 6 DOF).
+ */
 typedef struct trajectory_msgs__msg__MultiDOFJointTrajectoryPoint
 {
   geometry_msgs__msg__Transform__Sequence transforms;
+  /// There can be a velocity specified for the origin of the joint.
   geometry_msgs__msg__Twist__Sequence velocities;
+  /// There can be an acceleration specified for the origin of the joint.
   geometry_msgs__msg__Twist__Sequence accelerations;
+  /// Desired time from the trajectory start to arrive at this trajectory point.
   builtin_interfaces__msg__Duration time_from_start;
 } trajectory_msgs__msg__MultiDOFJointTrajectoryPoint;
 

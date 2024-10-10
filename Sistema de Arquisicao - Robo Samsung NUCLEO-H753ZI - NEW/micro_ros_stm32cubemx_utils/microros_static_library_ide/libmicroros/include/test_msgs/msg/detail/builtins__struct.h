@@ -2,6 +2,9 @@
 // with input from test_msgs:msg/Builtins.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "test_msgs/msg/builtins.h"
+
+
 #ifndef TEST_MSGS__MSG__DETAIL__BUILTINS__STRUCT_H_
 #define TEST_MSGS__MSG__DETAIL__BUILTINS__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,7 +25,7 @@ extern "C"
 // Member 'time_value'
 #include "builtin_interfaces/msg/detail/time__struct.h"
 
-// Struct defined in msg/Builtins in the package test_msgs.
+/// Struct defined in msg/Builtins in the package test_msgs.
 typedef struct test_msgs__msg__Builtins
 {
   builtin_interfaces__msg__Duration duration_value;

@@ -2,6 +2,9 @@
 // with input from test_msgs:msg/BasicTypes.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "test_msgs/msg/basic_types.h"
+
+
 #ifndef TEST_MSGS__MSG__DETAIL__BASIC_TYPES__FUNCTIONS_H_
 #define TEST_MSGS__MSG__DETAIL__BASIC_TYPES__FUNCTIONS_H_
 
@@ -13,6 +16,12 @@ extern "C"
 #include <stdbool.h>
 #include <stdlib.h>
 
+#include "rosidl_runtime_c/action_type_support_struct.h"
+#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "rosidl_runtime_c/service_type_support_struct.h"
+#include "rosidl_runtime_c/type_description/type_description__struct.h"
+#include "rosidl_runtime_c/type_description/type_source__struct.h"
+#include "rosidl_runtime_c/type_hash.h"
 #include "rosidl_runtime_c/visibility_control.h"
 #include "test_msgs/msg/rosidl_generator_c__visibility_control.h"
 
@@ -53,7 +62,7 @@ test_msgs__msg__BasicTypes__fini(test_msgs__msg__BasicTypes * msg);
  */
 ROSIDL_GENERATOR_C_PUBLIC_test_msgs
 test_msgs__msg__BasicTypes *
-test_msgs__msg__BasicTypes__create();
+test_msgs__msg__BasicTypes__create(void);
 
 /// Destroy msg/BasicTypes message.
 /**
@@ -66,6 +75,56 @@ ROSIDL_GENERATOR_C_PUBLIC_test_msgs
 void
 test_msgs__msg__BasicTypes__destroy(test_msgs__msg__BasicTypes * msg);
 
+/// Check for msg/BasicTypes message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_test_msgs
+bool
+test_msgs__msg__BasicTypes__are_equal(const test_msgs__msg__BasicTypes * lhs, const test_msgs__msg__BasicTypes * rhs);
+
+/// Copy a msg/BasicTypes message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_test_msgs
+bool
+test_msgs__msg__BasicTypes__copy(
+  const test_msgs__msg__BasicTypes * input,
+  test_msgs__msg__BasicTypes * output);
+
+/// Retrieve pointer to the hash of the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_test_msgs
+const rosidl_type_hash_t *
+test_msgs__msg__BasicTypes__get_type_hash(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_test_msgs
+const rosidl_runtime_c__type_description__TypeDescription *
+test_msgs__msg__BasicTypes__get_type_description(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the single raw source text that defined this type.
+ROSIDL_GENERATOR_C_PUBLIC_test_msgs
+const rosidl_runtime_c__type_description__TypeSource *
+test_msgs__msg__BasicTypes__get_individual_type_description_source(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the recursive raw sources that defined the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_test_msgs
+const rosidl_runtime_c__type_description__TypeSource__Sequence *
+test_msgs__msg__BasicTypes__get_type_description_sources(
+  const rosidl_message_type_support_t * type_support);
 
 /// Initialize array of msg/BasicTypes messages.
 /**
@@ -116,6 +175,33 @@ test_msgs__msg__BasicTypes__Sequence__create(size_t size);
 ROSIDL_GENERATOR_C_PUBLIC_test_msgs
 void
 test_msgs__msg__BasicTypes__Sequence__destroy(test_msgs__msg__BasicTypes__Sequence * array);
+
+/// Check for msg/BasicTypes message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_test_msgs
+bool
+test_msgs__msg__BasicTypes__Sequence__are_equal(const test_msgs__msg__BasicTypes__Sequence * lhs, const test_msgs__msg__BasicTypes__Sequence * rhs);
+
+/// Copy an array of msg/BasicTypes messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_test_msgs
+bool
+test_msgs__msg__BasicTypes__Sequence__copy(
+  const test_msgs__msg__BasicTypes__Sequence * input,
+  test_msgs__msg__BasicTypes__Sequence * output);
 
 #ifdef __cplusplus
 }

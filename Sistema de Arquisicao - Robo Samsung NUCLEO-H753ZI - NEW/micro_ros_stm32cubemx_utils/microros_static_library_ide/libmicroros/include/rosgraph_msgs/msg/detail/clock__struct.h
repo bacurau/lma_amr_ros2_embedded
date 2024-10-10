@@ -2,6 +2,9 @@
 // with input from rosgraph_msgs:msg/Clock.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "rosgraph_msgs/msg/clock.h"
+
+
 #ifndef ROSGRAPH_MSGS__MSG__DETAIL__CLOCK__STRUCT_H_
 #define ROSGRAPH_MSGS__MSG__DETAIL__CLOCK__STRUCT_H_
 
@@ -14,14 +17,18 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
 // Member 'clock'
 #include "builtin_interfaces/msg/detail/time__struct.h"
 
-// Struct defined in msg/Clock in the package rosgraph_msgs.
+/// Struct defined in msg/Clock in the package rosgraph_msgs.
+/**
+  * This message communicates the current time.
+  *
+  * For more information, see https://design.ros2.org/articles/clock_and_time.html.
+ */
 typedef struct rosgraph_msgs__msg__Clock
 {
   builtin_interfaces__msg__Time clock;

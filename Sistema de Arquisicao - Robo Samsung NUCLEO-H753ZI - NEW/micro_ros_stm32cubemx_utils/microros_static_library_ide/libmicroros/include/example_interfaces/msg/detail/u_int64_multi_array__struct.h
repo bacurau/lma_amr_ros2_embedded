@@ -2,6 +2,9 @@
 // with input from example_interfaces:msg/UInt64MultiArray.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "example_interfaces/msg/u_int64_multi_array.h"
+
+
 #ifndef EXAMPLE_INTERFACES__MSG__DETAIL__U_INT64_MULTI_ARRAY__STRUCT_H_
 #define EXAMPLE_INTERFACES__MSG__DETAIL__U_INT64_MULTI_ARRAY__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,10 +25,19 @@ extern "C"
 // Member 'data'
 #include "rosidl_runtime_c/primitives_sequence.h"
 
-// Struct defined in msg/UInt64MultiArray in the package example_interfaces.
+/// Struct defined in msg/UInt64MultiArray in the package example_interfaces.
+/**
+  * This is an example of using complex datatypes.
+  * It is not recommended to use directly.
+  * To use a similar datastruct please define a custom message with appropriate semantic meaning.
+ */
 typedef struct example_interfaces__msg__UInt64MultiArray
 {
+  /// Please look at the MultiArrayLayout message definition for
+  /// documentation on all multiarrays.
+  /// specification of data layout
   example_interfaces__msg__MultiArrayLayout layout;
+  /// array of data
   rosidl_runtime_c__uint64__Sequence data;
 } example_interfaces__msg__UInt64MultiArray;
 

@@ -2,6 +2,9 @@
 // with input from test_msgs:msg/Strings.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "test_msgs/msg/strings.h"
+
+
 #ifndef TEST_MSGS__MSG__DETAIL__STRINGS__STRUCT_H_
 #define TEST_MSGS__MSG__DETAIL__STRINGS__STRUCT_H_
 
@@ -13,7 +16,6 @@ extern "C"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-
 
 // Constants defined in the message
 
@@ -67,7 +69,7 @@ enum
   test_msgs__msg__Strings__bounded_string_value_default5__MAX_STRING_SIZE = 22
 };
 
-// Struct defined in msg/Strings in the package test_msgs.
+/// Struct defined in msg/Strings in the package test_msgs.
 typedef struct test_msgs__msg__Strings
 {
   rosidl_runtime_c__String string_value;

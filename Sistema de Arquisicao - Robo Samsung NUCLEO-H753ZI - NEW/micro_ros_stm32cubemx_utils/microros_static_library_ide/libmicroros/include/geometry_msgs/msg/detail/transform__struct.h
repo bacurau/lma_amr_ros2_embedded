@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/Transform.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/transform.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__TRANSFORM__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__TRANSFORM__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,7 +25,10 @@ extern "C"
 // Member 'rotation'
 #include "geometry_msgs/msg/detail/quaternion__struct.h"
 
-// Struct defined in msg/Transform in the package geometry_msgs.
+/// Struct defined in msg/Transform in the package geometry_msgs.
+/**
+  * This represents the transform between two coordinate frames in free space.
+ */
 typedef struct geometry_msgs__msg__Transform
 {
   geometry_msgs__msg__Vector3 translation;

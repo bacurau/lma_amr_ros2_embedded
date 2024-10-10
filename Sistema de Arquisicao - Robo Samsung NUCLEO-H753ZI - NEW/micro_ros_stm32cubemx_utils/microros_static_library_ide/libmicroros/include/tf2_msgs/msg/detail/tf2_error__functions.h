@@ -2,6 +2,9 @@
 // with input from tf2_msgs:msg/TF2Error.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "tf2_msgs/msg/tf2_error.h"
+
+
 #ifndef TF2_MSGS__MSG__DETAIL__TF2_ERROR__FUNCTIONS_H_
 #define TF2_MSGS__MSG__DETAIL__TF2_ERROR__FUNCTIONS_H_
 
@@ -13,6 +16,12 @@ extern "C"
 #include <stdbool.h>
 #include <stdlib.h>
 
+#include "rosidl_runtime_c/action_type_support_struct.h"
+#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "rosidl_runtime_c/service_type_support_struct.h"
+#include "rosidl_runtime_c/type_description/type_description__struct.h"
+#include "rosidl_runtime_c/type_description/type_source__struct.h"
+#include "rosidl_runtime_c/type_hash.h"
 #include "rosidl_runtime_c/visibility_control.h"
 #include "tf2_msgs/msg/rosidl_generator_c__visibility_control.h"
 
@@ -53,7 +62,7 @@ tf2_msgs__msg__TF2Error__fini(tf2_msgs__msg__TF2Error * msg);
  */
 ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
 tf2_msgs__msg__TF2Error *
-tf2_msgs__msg__TF2Error__create();
+tf2_msgs__msg__TF2Error__create(void);
 
 /// Destroy msg/TF2Error message.
 /**
@@ -66,6 +75,56 @@ ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
 void
 tf2_msgs__msg__TF2Error__destroy(tf2_msgs__msg__TF2Error * msg);
 
+/// Check for msg/TF2Error message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
+bool
+tf2_msgs__msg__TF2Error__are_equal(const tf2_msgs__msg__TF2Error * lhs, const tf2_msgs__msg__TF2Error * rhs);
+
+/// Copy a msg/TF2Error message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
+bool
+tf2_msgs__msg__TF2Error__copy(
+  const tf2_msgs__msg__TF2Error * input,
+  tf2_msgs__msg__TF2Error * output);
+
+/// Retrieve pointer to the hash of the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
+const rosidl_type_hash_t *
+tf2_msgs__msg__TF2Error__get_type_hash(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
+const rosidl_runtime_c__type_description__TypeDescription *
+tf2_msgs__msg__TF2Error__get_type_description(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the single raw source text that defined this type.
+ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
+const rosidl_runtime_c__type_description__TypeSource *
+tf2_msgs__msg__TF2Error__get_individual_type_description_source(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the recursive raw sources that defined the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
+const rosidl_runtime_c__type_description__TypeSource__Sequence *
+tf2_msgs__msg__TF2Error__get_type_description_sources(
+  const rosidl_message_type_support_t * type_support);
 
 /// Initialize array of msg/TF2Error messages.
 /**
@@ -116,6 +175,33 @@ tf2_msgs__msg__TF2Error__Sequence__create(size_t size);
 ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
 void
 tf2_msgs__msg__TF2Error__Sequence__destroy(tf2_msgs__msg__TF2Error__Sequence * array);
+
+/// Check for msg/TF2Error message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
+bool
+tf2_msgs__msg__TF2Error__Sequence__are_equal(const tf2_msgs__msg__TF2Error__Sequence * lhs, const tf2_msgs__msg__TF2Error__Sequence * rhs);
+
+/// Copy an array of msg/TF2Error messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_tf2_msgs
+bool
+tf2_msgs__msg__TF2Error__Sequence__copy(
+  const tf2_msgs__msg__TF2Error__Sequence * input,
+  tf2_msgs__msg__TF2Error__Sequence * output);
 
 #ifdef __cplusplus
 }

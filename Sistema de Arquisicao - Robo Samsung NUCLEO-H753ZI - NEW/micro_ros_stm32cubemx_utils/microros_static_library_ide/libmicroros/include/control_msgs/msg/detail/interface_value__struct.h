@@ -2,6 +2,9 @@
 // with input from control_msgs:msg/InterfaceValue.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "control_msgs/msg/interface_value.h"
+
+
 #ifndef CONTROL_MSGS__MSG__DETAIL__INTERFACE_VALUE__STRUCT_H_
 #define CONTROL_MSGS__MSG__DETAIL__INTERFACE_VALUE__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,10 +25,14 @@ extern "C"
 // Member 'values'
 #include "rosidl_runtime_c/primitives_sequence.h"
 
-// Struct defined in msg/InterfaceValue in the package control_msgs.
+/// Struct defined in msg/InterfaceValue in the package control_msgs.
+/**
+  * List of resource interface names
+ */
 typedef struct control_msgs__msg__InterfaceValue
 {
   rosidl_runtime_c__String__Sequence interface_names;
+  /// Values corresponding to the list of interfaces in `interface_names`, [1.0, 0.0] for example
   rosidl_runtime_c__double__Sequence values;
 } control_msgs__msg__InterfaceValue;
 

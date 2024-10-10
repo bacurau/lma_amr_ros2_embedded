@@ -2,6 +2,9 @@
 // with input from action_msgs:msg/GoalInfo.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "action_msgs/msg/goal_info.h"
+
+
 #ifndef ACTION_MSGS__MSG__DETAIL__GOAL_INFO__STRUCT_H_
 #define ACTION_MSGS__MSG__DETAIL__GOAL_INFO__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,10 +25,14 @@ extern "C"
 // Member 'stamp'
 #include "builtin_interfaces/msg/detail/time__struct.h"
 
-// Struct defined in msg/GoalInfo in the package action_msgs.
+/// Struct defined in msg/GoalInfo in the package action_msgs.
+/**
+  * Goal ID
+ */
 typedef struct action_msgs__msg__GoalInfo
 {
   unique_identifier_msgs__msg__UUID goal_id;
+  /// Time when the goal was accepted
   builtin_interfaces__msg__Time stamp;
 } action_msgs__msg__GoalInfo;
 

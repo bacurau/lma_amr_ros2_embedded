@@ -2,6 +2,9 @@
 // with input from action_msgs:msg/GoalStatusArray.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "action_msgs/msg/goal_status_array.h"
+
+
 #ifndef ACTION_MSGS__MSG__DETAIL__GOAL_STATUS_ARRAY__STRUCT_H_
 #define ACTION_MSGS__MSG__DETAIL__GOAL_STATUS_ARRAY__STRUCT_H_
 
@@ -14,14 +17,16 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
 // Member 'status_list'
 #include "action_msgs/msg/detail/goal_status__struct.h"
 
-// Struct defined in msg/GoalStatusArray in the package action_msgs.
+/// Struct defined in msg/GoalStatusArray in the package action_msgs.
+/**
+  * An array of goal statuses.
+ */
 typedef struct action_msgs__msg__GoalStatusArray
 {
   action_msgs__msg__GoalStatus__Sequence status_list;

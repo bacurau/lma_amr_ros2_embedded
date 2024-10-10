@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+/// @file
+
 #ifndef RCL__GRAPH_H_
 #define RCL__GRAPH_H_
 
@@ -24,6 +26,7 @@ extern "C"
 #include <rmw/get_topic_names_and_types.h>
 #include <rmw/topic_endpoint_info_array.h>
 
+#include "rcutils/time.h"
 #include "rcutils/types.h"
 
 #include "rosidl_runtime_c/service_type_support_struct.h"
@@ -33,13 +36,25 @@ extern "C"
 #include "rcl/node.h"
 #include "rcl/visibility_control.h"
 
+/// A structure that contains topic names and types.
 typedef rmw_names_and_types_t rcl_names_and_types_t;
+
+/// A structure that encapsulates the node name, node namespace,
+/// topic type, gid, and qos_profile or publishers and subscriptions
+/// for a topic.
 typedef rmw_topic_endpoint_info_t rcl_topic_endpoint_info_t;
+
+/// An array of topic endpoint information.
 typedef rmw_topic_endpoint_info_array_t rcl_topic_endpoint_info_array_t;
 
+/// Return a zero-initialized rcl_names_and_types_t structure.
 #define rcl_get_zero_initialized_names_and_types rmw_get_zero_initialized_names_and_types
+
+/// Return a zero-initialized rcl_topic_endpoint_info_t structure.
 #define rcl_get_zero_initialized_topic_endpoint_info_array \
   rmw_get_zero_initialized_topic_endpoint_info_array
+
+/// Finalize a topic_endpoint_info_array_t structure.
 #define rcl_topic_endpoint_info_array_fini rmw_topic_endpoint_info_array_fini
 
 /// Return a list of topic names and types for publishers associated with a node.
@@ -78,13 +93,13 @@ typedef rmw_topic_endpoint_info_array_t rcl_topic_endpoint_info_array_t;
  * \param[in] node_name the node name of the topics to return
  * \param[in] node_namespace the node namespace of the topics to return
  * \param[out] topic_names_and_types list of topic names and their types
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_NODE_INVALID_NAME` if the node name is invalid, or
- * \return `RCL_RET_NODE_INVALID_NAMESPACE` if the node namespace is invalid, or
- * \return `RCL_RET_NODE_NAME_NON_EXISTENT` if the node name wasn't found, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAME if the node name is invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAMESPACE if the node namespace is invalid, or
+ * \return #RCL_RET_NODE_NAME_NON_EXISTENT if the node name wasn't found, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -128,13 +143,13 @@ rcl_get_publisher_names_and_types_by_node(
  * \param[in] node_name the node name of the topics to return
  * \param[in] node_namespace the node namespace of the topics to return
  * \param[out] topic_names_and_types list of topic names and their types
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_NODE_INVALID_NAME` if the node name is invalid, or
- * \return `RCL_RET_NODE_INVALID_NAMESPACE` if the node namespace is invalid, or
- * \return `RCL_RET_NODE_NAME_NON_EXISTENT` if the node name wasn't found, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAME if the node name is invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAMESPACE if the node namespace is invalid, or
+ * \return #RCL_RET_NODE_NAME_NON_EXISTENT if the node name wasn't found, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -177,13 +192,13 @@ rcl_get_subscriber_names_and_types_by_node(
  * \param[in] node_name the node name of the services to return
  * \param[in] node_namespace the node namespace of the services to return
  * \param[out] service_names_and_types list of service names and their types
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_NODE_INVALID_NAME` if the node name is invalid, or
- * \return `RCL_RET_NODE_INVALID_NAMESPACE` if the node namespace is invalid, or
- * \return `RCL_RET_NODE_NAME_NON_EXISTENT` if the node name wasn't found, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAME if the node name is invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAMESPACE if the node namespace is invalid, or
+ * \return #RCL_RET_NODE_NAME_NON_EXISTENT if the node name wasn't found, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -225,13 +240,13 @@ rcl_get_service_names_and_types_by_node(
  * \param[in] node_name the node name of the services to return
  * \param[in] node_namespace the node namespace of the services to return
  * \param[out] service_names_and_types list of service client names and their types
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_NODE_INVALID_NAME` if the node name is invalid, or
- * \return `RCL_RET_NODE_INVALID_NAMESPACE` if the node namespace is invalid, or
- * \return `RCL_RET_NODE_NAME_NON_EXISTENT` if the node name wasn't found, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAME if the node name is invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAMESPACE if the node namespace is invalid, or
+ * \return #RCL_RET_NODE_NAME_NON_EXISTENT if the node name wasn't found, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -272,12 +287,12 @@ rcl_get_client_names_and_types_by_node(
  * \param[in] allocator allocator to be used when allocating space for strings
  * \param[in] no_demangle if true, list all topics without any demangling
  * \param[out] topic_names_and_types list of topic names and their types
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_NODE_INVALID_NAME` if the node name is invalid, or
- * \return `RCL_RET_NODE_INVALID_NAMESPACE` if the node namespace is invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAME if the node name is invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAMESPACE if the node namespace is invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -314,10 +329,10 @@ rcl_get_topic_names_and_types(
  * \param[in] node the handle to the node being used to query the ROS graph
  * \param[in] allocator allocator to be used when allocating space for strings
  * \param[out] service_names_and_types list of service names and their types
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -345,10 +360,10 @@ rcl_get_service_names_and_types(
  * \param[inout] names_and_types object to be initialized
  * \param[in] size the number of names and sets of types to be stored
  * \param[in] allocator to be used to allocate and deallocate memory
- * \returns `RCL_RET_OK` on success, or
- * \returns `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \returns `RCL_BAD_ALLOC` if memory allocation fails, or
- * \returns `RCL_RET_ERROR` when an unspecified error occurs.
+ * \return #RCL_RET_OK on success, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_BAD_ALLOC if memory allocation fails, or
+ * \return #RCL_RET_ERROR when an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -377,26 +392,26 @@ rcl_names_and_types_init(
  * Lock-Free          | Yes
  *
  * \param[inout] names_and_types struct to be finalized
- * \return `RCL_RET_OK` if successful, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if successful, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
 rcl_ret_t
 rcl_names_and_types_fini(rcl_names_and_types_t * names_and_types);
 
-/// Return a list of available nodes in the ROS graph.
+/// Return a list of node names and their associated namespaces in the ROS graph.
 /**
  * The `node` parameter must point to a valid node.
  *
- * The `node_names` parameter must be allocated and zero initialized.
- * `node_names` is the output for this function, and contains allocated memory.
- * Note that entries in the array might contain `NULL` values.
+ * The `node_names` and `node_namespaces` parameters must be allocated and zero initialized.
+ * `node_names` and `node_namespaces` are the output for this function,
+ * and contain allocated memory.
  * Use rcutils_get_zero_initialized_string_array() for initializing an empty
  * rcutils_string_array_t struct.
- * This `node_names` struct should therefore be passed to rcutils_string_array_fini()
- * when it is no longer needed.
+ * These `node_names` and `node_namespaces` structs should therefore be passed
+ * to rcutils_string_array_fini() when they are no longer needed.
  * Failing to do so will result in leaked memory.
  *
  * Example:
@@ -404,12 +419,18 @@ rcl_names_and_types_fini(rcl_names_and_types_t * names_and_types);
  * ```c
  * rcutils_string_array_t node_names =
  *   rcutils_get_zero_initialized_string_array();
- * rcl_ret_t ret = rcl_get_node_names(node, &node_names);
+ * rcutils_string_array_t node_namespaces =
+ *   rcutils_get_zero_initialized_string_array();
+ * rcl_ret_t ret = rcl_get_node_names(node, &node_names, &node_namespaces);
  * if (ret != RCL_RET_OK) {
  *   // ... error handling
  * }
  * // ... use the node_names struct, and when done:
  * rcutils_ret_t rcutils_ret = rcutils_string_array_fini(&node_names);
+ * if (rcutils_ret != RCUTILS_RET_OK) {
+ *   // ... error handling
+ * }
+ * rcutils_ret_t rcutils_ret = rcutils_string_array_fini(&node_namespaces);
  * if (rcutils_ret != RCUTILS_RET_OK) {
  *   // ... error handling
  * }
@@ -428,10 +449,12 @@ rcl_names_and_types_fini(rcl_names_and_types_t * names_and_types);
  * \param[in] allocator used to control allocation and deallocation of names
  * \param[out] node_names struct storing discovered node names
  * \param[out] node_namespaces struct storing discovered node namespaces
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_BAD_ALLOC` if an error occurred while allocating memory, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_BAD_ALLOC if an error occurred while allocating memory, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAME if a node with an invalid name is detected, or
+ * \return #RCL_RET_NODE_INVALID_NAMESPACE if a node with an invalid namespace is detected, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -442,9 +465,9 @@ rcl_get_node_names(
   rcutils_string_array_t * node_names,
   rcutils_string_array_t * node_namespaces);
 
-/// Return a list of available nodes in the ROS graph, including their enclave names.
+/// Return a list of node names and their associated namespaces and enclaves in the ROS graph.
 /**
- * An \ref rcl_get_node_names equivalent, but including in its output the enclave
+ * An rcl_get_node_names() equivalent, but including in its output the enclave
  * name the node is using.
  *
  * <hr>
@@ -461,10 +484,10 @@ rcl_get_node_names(
  * \param[out] node_names struct storing discovered node names
  * \param[out] node_namespaces struct storing discovered node namespaces
  * \param[out] enclaves struct storing discovered node enclaves
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_BAD_ALLOC` if an error occurred while allocating memory, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_BAD_ALLOC if an error occurred while allocating memory, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -482,7 +505,8 @@ rcl_get_node_names_with_enclaves(
  *
  * The `topic_name` parameter must not be `NULL`, and must not be an empty string.
  * It should also follow the topic name rules.
- * \todo TODO(wjwwood): link to the topic name rules.
+ *
+ * See: https://design.ros2.org/articles/topic_and_service_names.html
  *
  * The `count` parameter must point to a valid bool.
  * The `count` parameter is the output for this function and will be set.
@@ -508,10 +532,10 @@ rcl_get_node_names_with_enclaves(
  * \param[in] node the handle to the node being used to query the ROS graph
  * \param[in] topic_name the name of the topic in question
  * \param[out] count number of publishers on the given topic
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -527,7 +551,8 @@ rcl_count_publishers(
  *
  * The `topic_name` parameter must not be `NULL`, and must not be an empty string.
  * It should also follow the topic name rules.
- * \todo TODO(wjwwood): link to the topic name rules.
+ *
+ * See: https://design.ros2.org/articles/topic_and_service_names.html
  *
  * The `count` parameter must point to a valid bool.
  * The `count` parameter is the output for this function and will be set.
@@ -553,10 +578,10 @@ rcl_count_publishers(
  * \param[in] node the handle to the node being used to query the ROS graph
  * \param[in] topic_name the name of the topic in question
  * \param[out] count number of subscriptions on the given topic
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -565,6 +590,190 @@ rcl_count_subscribers(
   const rcl_node_t * node,
   const char * topic_name,
   size_t * count);
+
+/// Return the number of clients on a given service.
+/**
+ * The `node` parameter must point to a valid node.
+ *
+ * The `service_name` parameter must not be `NULL`, and must not be an empty string.
+ * It should also follow the service name rules.
+ *
+ * See: https://design.ros2.org/articles/topic_and_service_names.html
+ *
+ * The `count` parameter must point to a valid size_t.
+ * The `count` parameter is the output for this function and will be set.
+ *
+ * In the event that error handling needs to allocate memory, this function
+ * will try to use the node's allocator.
+ *
+ * The service name is not automatically remapped by this function.
+ * If there is a client created with service name `foo` and remap rule `foo:=bar` then calling
+ * this with `service_name` set to `bar` will return a count of 1, and with `service_name` set to `foo`
+ * will return a count of 0.
+ * /sa rcl_remap_service_name()
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | Yes
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Maybe [1]
+ * <i>[1] implementation may need to protect the data structure with a lock</i>
+ *
+ * \param[in] node the handle to the node being used to query the ROS graph
+ * \param[in] service_name the name of the service in question
+ * \param[out] count number of clients on the given service
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
+ */
+RCL_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_count_clients(
+  const rcl_node_t * node,
+  const char * service_name,
+  size_t * count);
+
+/// Return the number of servers on a given service.
+/**
+ * The `node` parameter must point to a valid node.
+ *
+ * The `service_name` parameter must not be `NULL`, and must not be an empty string.
+ * It should also follow the service name rules.
+ *
+ * See: https://design.ros2.org/articles/topic_and_service_names.html
+ *
+ * The `count` parameter must point to a valid size_t.
+ * The `count` parameter is the output for this function and will be set.
+ *
+ * In the event that error handling needs to allocate memory, this function
+ * will try to use the node's allocator.
+ *
+ * The service name is not automatically remapped by this function.
+ * If there is a server created with service name `foo` and remap rule `foo:=bar` then calling
+ * this with `service_name` set to `bar` will return a count of 1, and with `service_name` set to `foo`
+ * will return a count of 0.
+ * /sa rcl_remap_service_name()
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | Yes
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Maybe [1]
+ * <i>[1] implementation may need to protect the data structure with a lock</i>
+ *
+ * \param[in] node the handle to the node being used to query the ROS graph
+ * \param[in] service_name the name of the service in question
+ * \param[out] count number of services on the given service
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
+ */
+RCL_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_count_services(
+  const rcl_node_t * node,
+  const char * service_name,
+  size_t * count);
+
+/// Wait for there to be a specified number of publishers on a given topic.
+/**
+ * The `node` parameter must point to a valid node.
+ * The nodes graph guard condition is used by this function, and therefore the caller should
+ * take care not to use the guard condition concurrently in any other wait sets.
+ *
+ * The `allocator` parameter must point to a valid allocator.
+ *
+ * The `topic_name` parameter must not be `NULL`, and must not be an empty string.
+ * It should also follow the topic name rules.
+ *
+ * This function blocks and will return when the number of publishers for `topic_name`
+ * is greater than or equal to the `count` parameter, or the specified `timeout` is reached.
+ *
+ * The `timeout` parameter is in nanoseconds.
+ * The timeout is based on system time elapsed.
+ * A negative value disables the timeout (i.e. this function blocks until the number of
+ * publishers is greater than or equals to `count`).
+ *
+ * The `success` parameter must point to a valid bool.
+ * The `success` parameter is the output for this function and will be set.
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | Yes
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Maybe [1]
+ * <i>[1] implementation may need to protect the data structure with a lock</i>
+ *
+ * \param[in] node the handle to the node being used to query the ROS graph
+ * \param[in] allocator to allocate space for the rcl_wait_set_t used to wait for graph events
+ * \param[in] topic_name the name of the topic in question
+ * \param[in] count number of publishers to wait for
+ * \param[in] timeout maximum duration to wait for publishers
+ * \param[out] success `true` if the number of publishers is equal to or greater than count, or
+ *   `false` if a timeout occurred waiting for publishers.
+ * \return #RCL_RET_OK if there was no errors, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_TIMEOUT if a timeout occurs before the number of publishers is detected, or
+ * \return #RCL_RET_ERROR if an unspecified error occurred.
+ */
+RCL_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_wait_for_publishers(
+  const rcl_node_t * node,
+  rcl_allocator_t * allocator,
+  const char * topic_name,
+  const size_t count,
+  rcutils_duration_value_t timeout,
+  bool * success);
+
+/// Wait for there to be a specified number of subscribers on a given topic.
+/**
+ * \see rcl_wait_for_publishers
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | Yes
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Maybe [1]
+ * <i>[1] implementation may need to protect the data structure with a lock</i>
+ *
+ * \param[in] node the handle to the node being used to query the ROS graph
+ * \param[in] allocator to allocate space for the rcl_wait_set_t used to wait for graph events
+ * \param[in] topic_name the name of the topic in question
+ * \param[in] count number of subscribers to wait for
+ * \param[in] timeout maximum duration to wait for subscribers
+ * \param[out] success `true` if the number of subscribers is equal to or greater than count, or
+ *   `false` if a timeout occurred waiting for subscribers.
+ * \return #RCL_RET_OK if there was no errors, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_TIMEOUT if a timeout occurs before the number of subscribers is detected, or
+ * \return #RCL_RET_ERROR if an unspecified error occurred.
+ */
+RCL_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_wait_for_subscribers(
+  const rcl_node_t * node,
+  rcl_allocator_t * allocator,
+  const char * topic_name,
+  const size_t count,
+  rcutils_duration_value_t timeout,
+  bool * success);
 
 /// Return a list of all publishers to a topic.
 /**
@@ -611,11 +820,11 @@ rcl_count_subscribers(
  * \param[in] no_mangle if `true`, `topic_name` needs to be a valid middleware topic name,
  *            otherwise it should be a valid ROS topic name
  * \param[out] publishers_info a struct representing a list of publisher information
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_BAD_ALLOC` if memory allocation fails, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_BAD_ALLOC if memory allocation fails, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -672,11 +881,11 @@ rcl_get_publishers_info_by_topic(
  * \param[in] no_mangle if `true`, `topic_name` needs to be a valid middleware topic name,
  *            otherwise it should be a valid ROS topic name
  * \param[out] subscriptions_info a struct representing a list of subscriptions information
- * \return `RCL_RET_OK` if the query was successful, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_BAD_ALLOC` if memory allocation fails, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the query was successful, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_BAD_ALLOC if memory allocation fails, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -718,10 +927,10 @@ rcl_get_subscriptions_info_by_topic(
  * \param[in] node the handle to the node being used to query the ROS graph
  * \param[in] client the handle to the service client being queried
  * \param[out] is_available set to true if there is a service server available, else false
- * \return `RCL_RET_OK` if the check was made successfully (regardless of the service readiness), or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the check was made successfully (regardless of the service readiness), or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED

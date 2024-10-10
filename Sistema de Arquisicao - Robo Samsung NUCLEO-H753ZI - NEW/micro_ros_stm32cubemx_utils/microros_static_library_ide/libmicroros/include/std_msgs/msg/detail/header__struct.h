@@ -2,6 +2,9 @@
 // with input from std_msgs:msg/Header.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "std_msgs/msg/header.h"
+
+
 #ifndef STD_MSGS__MSG__DETAIL__HEADER__STRUCT_H_
 #define STD_MSGS__MSG__DETAIL__HEADER__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,10 +25,17 @@ extern "C"
 // Member 'frame_id'
 #include "rosidl_runtime_c/string.h"
 
-// Struct defined in msg/Header in the package std_msgs.
+/// Struct defined in msg/Header in the package std_msgs.
+/**
+  * Standard metadata for higher-level stamped data types.
+  * This is generally used to communicate timestamped data
+  * in a particular coordinate frame.
+ */
 typedef struct std_msgs__msg__Header
 {
+  /// Two-integer timestamp that is expressed as seconds and nanoseconds.
   builtin_interfaces__msg__Time stamp;
+  /// Transform frame with which this data is associated.
   rosidl_runtime_c__String frame_id;
 } std_msgs__msg__Header;
 

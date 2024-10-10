@@ -2,6 +2,9 @@
 // with input from test_msgs:action/NestedMessage.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "test_msgs/action/nested_message.h"
+
+
 #ifndef TEST_MSGS__ACTION__DETAIL__NESTED_MESSAGE__STRUCT_H_
 #define TEST_MSGS__ACTION__DETAIL__NESTED_MESSAGE__STRUCT_H_
 
@@ -25,7 +28,7 @@ extern "C"
 // Member 'nested_different_pkg'
 #include "builtin_interfaces/msg/detail/time__struct.h"
 
-// Struct defined in action/NestedMessage in the package test_msgs.
+/// Struct defined in action/NestedMessage in the package test_msgs.
 typedef struct test_msgs__action__NestedMessage_Goal
 {
   test_msgs__msg__Builtins nested_field_no_pkg;
@@ -43,7 +46,6 @@ typedef struct test_msgs__action__NestedMessage_Goal__Sequence
   size_t capacity;
 } test_msgs__action__NestedMessage_Goal__Sequence;
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -57,7 +59,7 @@ typedef struct test_msgs__action__NestedMessage_Goal__Sequence
 // already included above
 // #include "builtin_interfaces/msg/detail/time__struct.h"
 
-// Struct defined in action/NestedMessage in the package test_msgs.
+/// Struct defined in action/NestedMessage in the package test_msgs.
 typedef struct test_msgs__action__NestedMessage_Result
 {
   test_msgs__msg__Builtins nested_field_no_pkg;
@@ -75,7 +77,6 @@ typedef struct test_msgs__action__NestedMessage_Result__Sequence
   size_t capacity;
 } test_msgs__action__NestedMessage_Result__Sequence;
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -89,7 +90,7 @@ typedef struct test_msgs__action__NestedMessage_Result__Sequence
 // already included above
 // #include "builtin_interfaces/msg/detail/time__struct.h"
 
-// Struct defined in action/NestedMessage in the package test_msgs.
+/// Struct defined in action/NestedMessage in the package test_msgs.
 typedef struct test_msgs__action__NestedMessage_Feedback
 {
   test_msgs__msg__Builtins nested_field_no_pkg;
@@ -107,7 +108,6 @@ typedef struct test_msgs__action__NestedMessage_Feedback__Sequence
   size_t capacity;
 } test_msgs__action__NestedMessage_Feedback__Sequence;
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -116,7 +116,7 @@ typedef struct test_msgs__action__NestedMessage_Feedback__Sequence
 // Member 'goal'
 #include "test_msgs/action/detail/nested_message__struct.h"
 
-// Struct defined in action/NestedMessage in the package test_msgs.
+/// Struct defined in action/NestedMessage in the package test_msgs.
 typedef struct test_msgs__action__NestedMessage_SendGoal_Request
 {
   unique_identifier_msgs__msg__UUID goal_id;
@@ -133,7 +133,6 @@ typedef struct test_msgs__action__NestedMessage_SendGoal_Request__Sequence
   size_t capacity;
 } test_msgs__action__NestedMessage_SendGoal_Request__Sequence;
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -141,7 +140,7 @@ typedef struct test_msgs__action__NestedMessage_SendGoal_Request__Sequence
 // already included above
 // #include "builtin_interfaces/msg/detail/time__struct.h"
 
-// Struct defined in action/NestedMessage in the package test_msgs.
+/// Struct defined in action/NestedMessage in the package test_msgs.
 typedef struct test_msgs__action__NestedMessage_SendGoal_Response
 {
   bool accepted;
@@ -158,6 +157,41 @@ typedef struct test_msgs__action__NestedMessage_SendGoal_Response__Sequence
   size_t capacity;
 } test_msgs__action__NestedMessage_SendGoal_Response__Sequence;
 
+// Constants defined in the message
+
+// Include directives for member types
+// Member 'info'
+#include "service_msgs/msg/detail/service_event_info__struct.h"
+
+// constants for array fields with an upper bound
+// request
+enum
+{
+  test_msgs__action__NestedMessage_SendGoal_Event__request__MAX_SIZE = 1
+};
+// response
+enum
+{
+  test_msgs__action__NestedMessage_SendGoal_Event__response__MAX_SIZE = 1
+};
+
+/// Struct defined in action/NestedMessage in the package test_msgs.
+typedef struct test_msgs__action__NestedMessage_SendGoal_Event
+{
+  service_msgs__msg__ServiceEventInfo info;
+  test_msgs__action__NestedMessage_SendGoal_Request__Sequence request;
+  test_msgs__action__NestedMessage_SendGoal_Response__Sequence response;
+} test_msgs__action__NestedMessage_SendGoal_Event;
+
+// Struct for a sequence of test_msgs__action__NestedMessage_SendGoal_Event.
+typedef struct test_msgs__action__NestedMessage_SendGoal_Event__Sequence
+{
+  test_msgs__action__NestedMessage_SendGoal_Event * data;
+  /// The number of valid items in data
+  size_t size;
+  /// The number of allocated items in data
+  size_t capacity;
+} test_msgs__action__NestedMessage_SendGoal_Event__Sequence;
 
 // Constants defined in the message
 
@@ -166,7 +200,7 @@ typedef struct test_msgs__action__NestedMessage_SendGoal_Response__Sequence
 // already included above
 // #include "unique_identifier_msgs/msg/detail/uuid__struct.h"
 
-// Struct defined in action/NestedMessage in the package test_msgs.
+/// Struct defined in action/NestedMessage in the package test_msgs.
 typedef struct test_msgs__action__NestedMessage_GetResult_Request
 {
   unique_identifier_msgs__msg__UUID goal_id;
@@ -182,7 +216,6 @@ typedef struct test_msgs__action__NestedMessage_GetResult_Request__Sequence
   size_t capacity;
 } test_msgs__action__NestedMessage_GetResult_Request__Sequence;
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -190,7 +223,7 @@ typedef struct test_msgs__action__NestedMessage_GetResult_Request__Sequence
 // already included above
 // #include "test_msgs/action/detail/nested_message__struct.h"
 
-// Struct defined in action/NestedMessage in the package test_msgs.
+/// Struct defined in action/NestedMessage in the package test_msgs.
 typedef struct test_msgs__action__NestedMessage_GetResult_Response
 {
   int8_t status;
@@ -207,6 +240,42 @@ typedef struct test_msgs__action__NestedMessage_GetResult_Response__Sequence
   size_t capacity;
 } test_msgs__action__NestedMessage_GetResult_Response__Sequence;
 
+// Constants defined in the message
+
+// Include directives for member types
+// Member 'info'
+// already included above
+// #include "service_msgs/msg/detail/service_event_info__struct.h"
+
+// constants for array fields with an upper bound
+// request
+enum
+{
+  test_msgs__action__NestedMessage_GetResult_Event__request__MAX_SIZE = 1
+};
+// response
+enum
+{
+  test_msgs__action__NestedMessage_GetResult_Event__response__MAX_SIZE = 1
+};
+
+/// Struct defined in action/NestedMessage in the package test_msgs.
+typedef struct test_msgs__action__NestedMessage_GetResult_Event
+{
+  service_msgs__msg__ServiceEventInfo info;
+  test_msgs__action__NestedMessage_GetResult_Request__Sequence request;
+  test_msgs__action__NestedMessage_GetResult_Response__Sequence response;
+} test_msgs__action__NestedMessage_GetResult_Event;
+
+// Struct for a sequence of test_msgs__action__NestedMessage_GetResult_Event.
+typedef struct test_msgs__action__NestedMessage_GetResult_Event__Sequence
+{
+  test_msgs__action__NestedMessage_GetResult_Event * data;
+  /// The number of valid items in data
+  size_t size;
+  /// The number of allocated items in data
+  size_t capacity;
+} test_msgs__action__NestedMessage_GetResult_Event__Sequence;
 
 // Constants defined in the message
 
@@ -218,7 +287,7 @@ typedef struct test_msgs__action__NestedMessage_GetResult_Response__Sequence
 // already included above
 // #include "test_msgs/action/detail/nested_message__struct.h"
 
-// Struct defined in action/NestedMessage in the package test_msgs.
+/// Struct defined in action/NestedMessage in the package test_msgs.
 typedef struct test_msgs__action__NestedMessage_FeedbackMessage
 {
   unique_identifier_msgs__msg__UUID goal_id;

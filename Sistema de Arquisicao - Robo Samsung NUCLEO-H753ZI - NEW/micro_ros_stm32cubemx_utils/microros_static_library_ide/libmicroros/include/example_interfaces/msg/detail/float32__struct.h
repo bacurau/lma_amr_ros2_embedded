@@ -2,6 +2,9 @@
 // with input from example_interfaces:msg/Float32.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "example_interfaces/msg/float32.h"
+
+
 #ifndef EXAMPLE_INTERFACES__MSG__DETAIL__FLOAT32__STRUCT_H_
 #define EXAMPLE_INTERFACES__MSG__DETAIL__FLOAT32__STRUCT_H_
 
@@ -14,10 +17,15 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
-// Struct defined in msg/Float32 in the package example_interfaces.
+/// Struct defined in msg/Float32 in the package example_interfaces.
+/**
+  * This is an example message of using a primitive datatype, float32.
+  * If you want to test with this that's fine, but if you are deploying
+  * it into a system you should create a semantically meaningful message type.
+  * If you want to embed it in another message, use the primitive data type instead.
+ */
 typedef struct example_interfaces__msg__Float32
 {
   float data;

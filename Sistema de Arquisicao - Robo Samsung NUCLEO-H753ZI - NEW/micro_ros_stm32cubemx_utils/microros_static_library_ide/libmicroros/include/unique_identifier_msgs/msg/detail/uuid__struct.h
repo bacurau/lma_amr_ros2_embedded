@@ -2,6 +2,9 @@
 // with input from unique_identifier_msgs:msg/UUID.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "unique_identifier_msgs/msg/uuid.h"
+
+
 #ifndef UNIQUE_IDENTIFIER_MSGS__MSG__DETAIL__UUID__STRUCT_H_
 #define UNIQUE_IDENTIFIER_MSGS__MSG__DETAIL__UUID__STRUCT_H_
 
@@ -14,10 +17,15 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
-// Struct defined in msg/UUID in the package unique_identifier_msgs.
+/// Struct defined in msg/UUID in the package unique_identifier_msgs.
+/**
+  * A universally unique identifier (UUID).
+  *
+  *  http://en.wikipedia.org/wiki/Universally_unique_identifier
+  *  http://tools.ietf.org/html/rfc4122.html
+ */
 typedef struct unique_identifier_msgs__msg__UUID
 {
   uint8_t uuid[16];

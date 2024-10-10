@@ -2,6 +2,9 @@
 // with input from diagnostic_msgs:msg/KeyValue.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "diagnostic_msgs/msg/key_value.h"
+
+
 #ifndef DIAGNOSTIC_MSGS__MSG__DETAIL__KEY_VALUE__STRUCT_H_
 #define DIAGNOSTIC_MSGS__MSG__DETAIL__KEY_VALUE__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -22,10 +24,14 @@ extern "C"
 // Member 'value'
 #include "rosidl_runtime_c/string.h"
 
-// Struct defined in msg/KeyValue in the package diagnostic_msgs.
+/// Struct defined in msg/KeyValue in the package diagnostic_msgs.
+/**
+  * What to label this value when viewing.
+ */
 typedef struct diagnostic_msgs__msg__KeyValue
 {
   rosidl_runtime_c__String key;
+  /// A value to track over time.
   rosidl_runtime_c__String value;
 } diagnostic_msgs__msg__KeyValue;
 

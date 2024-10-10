@@ -2,6 +2,9 @@
 // with input from control_msgs:msg/PidState.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "control_msgs/msg/pid_state.h"
+
+
 #ifndef CONTROL_MSGS__MSG__DETAIL__PID_STATE__FUNCTIONS_H_
 #define CONTROL_MSGS__MSG__DETAIL__PID_STATE__FUNCTIONS_H_
 
@@ -13,6 +16,12 @@ extern "C"
 #include <stdbool.h>
 #include <stdlib.h>
 
+#include "rosidl_runtime_c/action_type_support_struct.h"
+#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "rosidl_runtime_c/service_type_support_struct.h"
+#include "rosidl_runtime_c/type_description/type_description__struct.h"
+#include "rosidl_runtime_c/type_description/type_source__struct.h"
+#include "rosidl_runtime_c/type_hash.h"
 #include "rosidl_runtime_c/visibility_control.h"
 #include "control_msgs/msg/rosidl_generator_c__visibility_control.h"
 
@@ -53,7 +62,7 @@ control_msgs__msg__PidState__fini(control_msgs__msg__PidState * msg);
  */
 ROSIDL_GENERATOR_C_PUBLIC_control_msgs
 control_msgs__msg__PidState *
-control_msgs__msg__PidState__create();
+control_msgs__msg__PidState__create(void);
 
 /// Destroy msg/PidState message.
 /**
@@ -66,6 +75,56 @@ ROSIDL_GENERATOR_C_PUBLIC_control_msgs
 void
 control_msgs__msg__PidState__destroy(control_msgs__msg__PidState * msg);
 
+/// Check for msg/PidState message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_control_msgs
+bool
+control_msgs__msg__PidState__are_equal(const control_msgs__msg__PidState * lhs, const control_msgs__msg__PidState * rhs);
+
+/// Copy a msg/PidState message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_control_msgs
+bool
+control_msgs__msg__PidState__copy(
+  const control_msgs__msg__PidState * input,
+  control_msgs__msg__PidState * output);
+
+/// Retrieve pointer to the hash of the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_control_msgs
+const rosidl_type_hash_t *
+control_msgs__msg__PidState__get_type_hash(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_control_msgs
+const rosidl_runtime_c__type_description__TypeDescription *
+control_msgs__msg__PidState__get_type_description(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the single raw source text that defined this type.
+ROSIDL_GENERATOR_C_PUBLIC_control_msgs
+const rosidl_runtime_c__type_description__TypeSource *
+control_msgs__msg__PidState__get_individual_type_description_source(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the recursive raw sources that defined the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_control_msgs
+const rosidl_runtime_c__type_description__TypeSource__Sequence *
+control_msgs__msg__PidState__get_type_description_sources(
+  const rosidl_message_type_support_t * type_support);
 
 /// Initialize array of msg/PidState messages.
 /**
@@ -116,6 +175,33 @@ control_msgs__msg__PidState__Sequence__create(size_t size);
 ROSIDL_GENERATOR_C_PUBLIC_control_msgs
 void
 control_msgs__msg__PidState__Sequence__destroy(control_msgs__msg__PidState__Sequence * array);
+
+/// Check for msg/PidState message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_control_msgs
+bool
+control_msgs__msg__PidState__Sequence__are_equal(const control_msgs__msg__PidState__Sequence * lhs, const control_msgs__msg__PidState__Sequence * rhs);
+
+/// Copy an array of msg/PidState messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_control_msgs
+bool
+control_msgs__msg__PidState__Sequence__copy(
+  const control_msgs__msg__PidState__Sequence * input,
+  control_msgs__msg__PidState__Sequence * output);
 
 #ifdef __cplusplus
 }

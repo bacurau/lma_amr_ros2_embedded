@@ -17,7 +17,7 @@
                 "-DRCL_COMMAND_LINE_ENABLED=OFF",
                 "-DRCL_LOGGING_ENABLED=OFF"
             ]
-        }, 
+        },
         "rcutils": {
             "cmake-args": [
                 "-DENABLE_TESTING=OFF",
@@ -41,7 +41,7 @@
         "rmw_microxrcedds": {
             "cmake-args": [
                 "-DRMW_UXRCE_MAX_NODES=1",
-                "-DRMW_UXRCE_MAX_PUBLISHERS=25",
+                "-DRMW_UXRCE_MAX_PUBLISHERS=10",
                 "-DRMW_UXRCE_MAX_SUBSCRIPTIONS=5",
                 "-DRMW_UXRCE_MAX_SERVICES=1",
                 "-DRMW_UXRCE_MAX_CLIENTS=1",

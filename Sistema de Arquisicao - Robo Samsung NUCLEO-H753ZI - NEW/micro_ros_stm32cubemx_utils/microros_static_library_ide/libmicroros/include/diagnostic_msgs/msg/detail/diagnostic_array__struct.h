@@ -2,6 +2,9 @@
 // with input from diagnostic_msgs:msg/DiagnosticArray.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "diagnostic_msgs/msg/diagnostic_array.h"
+
+
 #ifndef DIAGNOSTIC_MSGS__MSG__DETAIL__DIAGNOSTIC_ARRAY__STRUCT_H_
 #define DIAGNOSTIC_MSGS__MSG__DETAIL__DIAGNOSTIC_ARRAY__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,10 +25,15 @@ extern "C"
 // Member 'status'
 #include "diagnostic_msgs/msg/detail/diagnostic_status__struct.h"
 
-// Struct defined in msg/DiagnosticArray in the package diagnostic_msgs.
+/// Struct defined in msg/DiagnosticArray in the package diagnostic_msgs.
+/**
+  * This message is used to send diagnostic information about the state of the robot.
+ */
 typedef struct diagnostic_msgs__msg__DiagnosticArray
 {
+  /// for timestamp
   std_msgs__msg__Header header;
+  /// an array of components being reported on
   diagnostic_msgs__msg__DiagnosticStatus__Sequence status;
 } diagnostic_msgs__msg__DiagnosticArray;
 

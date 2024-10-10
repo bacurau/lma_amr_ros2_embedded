@@ -2,6 +2,9 @@
 // with input from visualization_msgs:msg/InteractiveMarkerUpdate.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "visualization_msgs/msg/interactive_marker_update.h"
+
+
 #ifndef VISUALIZATION_MSGS__MSG__DETAIL__INTERACTIVE_MARKER_UPDATE__FUNCTIONS_H_
 #define VISUALIZATION_MSGS__MSG__DETAIL__INTERACTIVE_MARKER_UPDATE__FUNCTIONS_H_
 
@@ -13,6 +16,12 @@ extern "C"
 #include <stdbool.h>
 #include <stdlib.h>
 
+#include "rosidl_runtime_c/action_type_support_struct.h"
+#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "rosidl_runtime_c/service_type_support_struct.h"
+#include "rosidl_runtime_c/type_description/type_description__struct.h"
+#include "rosidl_runtime_c/type_description/type_source__struct.h"
+#include "rosidl_runtime_c/type_hash.h"
 #include "rosidl_runtime_c/visibility_control.h"
 #include "visualization_msgs/msg/rosidl_generator_c__visibility_control.h"
 
@@ -53,7 +62,7 @@ visualization_msgs__msg__InteractiveMarkerUpdate__fini(visualization_msgs__msg__
  */
 ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
 visualization_msgs__msg__InteractiveMarkerUpdate *
-visualization_msgs__msg__InteractiveMarkerUpdate__create();
+visualization_msgs__msg__InteractiveMarkerUpdate__create(void);
 
 /// Destroy msg/InteractiveMarkerUpdate message.
 /**
@@ -66,6 +75,56 @@ ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
 void
 visualization_msgs__msg__InteractiveMarkerUpdate__destroy(visualization_msgs__msg__InteractiveMarkerUpdate * msg);
 
+/// Check for msg/InteractiveMarkerUpdate message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
+bool
+visualization_msgs__msg__InteractiveMarkerUpdate__are_equal(const visualization_msgs__msg__InteractiveMarkerUpdate * lhs, const visualization_msgs__msg__InteractiveMarkerUpdate * rhs);
+
+/// Copy a msg/InteractiveMarkerUpdate message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
+bool
+visualization_msgs__msg__InteractiveMarkerUpdate__copy(
+  const visualization_msgs__msg__InteractiveMarkerUpdate * input,
+  visualization_msgs__msg__InteractiveMarkerUpdate * output);
+
+/// Retrieve pointer to the hash of the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
+const rosidl_type_hash_t *
+visualization_msgs__msg__InteractiveMarkerUpdate__get_type_hash(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
+const rosidl_runtime_c__type_description__TypeDescription *
+visualization_msgs__msg__InteractiveMarkerUpdate__get_type_description(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the single raw source text that defined this type.
+ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
+const rosidl_runtime_c__type_description__TypeSource *
+visualization_msgs__msg__InteractiveMarkerUpdate__get_individual_type_description_source(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the recursive raw sources that defined the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
+const rosidl_runtime_c__type_description__TypeSource__Sequence *
+visualization_msgs__msg__InteractiveMarkerUpdate__get_type_description_sources(
+  const rosidl_message_type_support_t * type_support);
 
 /// Initialize array of msg/InteractiveMarkerUpdate messages.
 /**
@@ -116,6 +175,33 @@ visualization_msgs__msg__InteractiveMarkerUpdate__Sequence__create(size_t size);
 ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
 void
 visualization_msgs__msg__InteractiveMarkerUpdate__Sequence__destroy(visualization_msgs__msg__InteractiveMarkerUpdate__Sequence * array);
+
+/// Check for msg/InteractiveMarkerUpdate message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
+bool
+visualization_msgs__msg__InteractiveMarkerUpdate__Sequence__are_equal(const visualization_msgs__msg__InteractiveMarkerUpdate__Sequence * lhs, const visualization_msgs__msg__InteractiveMarkerUpdate__Sequence * rhs);
+
+/// Copy an array of msg/InteractiveMarkerUpdate messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_visualization_msgs
+bool
+visualization_msgs__msg__InteractiveMarkerUpdate__Sequence__copy(
+  const visualization_msgs__msg__InteractiveMarkerUpdate__Sequence * input,
+  visualization_msgs__msg__InteractiveMarkerUpdate__Sequence * output);
 
 #ifdef __cplusplus
 }

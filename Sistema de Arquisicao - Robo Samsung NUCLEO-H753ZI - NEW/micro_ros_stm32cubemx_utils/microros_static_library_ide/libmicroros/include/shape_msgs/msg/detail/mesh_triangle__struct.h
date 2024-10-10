@@ -2,6 +2,9 @@
 // with input from shape_msgs:msg/MeshTriangle.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "shape_msgs/msg/mesh_triangle.h"
+
+
 #ifndef SHAPE_MSGS__MSG__DETAIL__MESH_TRIANGLE__STRUCT_H_
 #define SHAPE_MSGS__MSG__DETAIL__MESH_TRIANGLE__STRUCT_H_
 
@@ -14,10 +17,12 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
-// Struct defined in msg/MeshTriangle in the package shape_msgs.
+/// Struct defined in msg/MeshTriangle in the package shape_msgs.
+/**
+  * Definition of a triangle's vertices.
+ */
 typedef struct shape_msgs__msg__MeshTriangle
 {
   uint32_t vertex_indices[3];

@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/TwistStamped.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/twist_stamped.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__TWIST_STAMPED__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__TWIST_STAMPED__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,7 +25,10 @@ extern "C"
 // Member 'twist'
 #include "geometry_msgs/msg/detail/twist__struct.h"
 
-// Struct defined in msg/TwistStamped in the package geometry_msgs.
+/// Struct defined in msg/TwistStamped in the package geometry_msgs.
+/**
+  * A twist with reference coordinate frame and timestamp
+ */
 typedef struct geometry_msgs__msg__TwistStamped
 {
   std_msgs__msg__Header header;

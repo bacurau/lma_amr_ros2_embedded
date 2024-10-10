@@ -2,6 +2,9 @@
 // with input from test_msgs:msg/BasicTypes.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "test_msgs/msg/basic_types.h"
+
+
 #ifndef TEST_MSGS__MSG__DETAIL__BASIC_TYPES__STRUCT_H_
 #define TEST_MSGS__MSG__DETAIL__BASIC_TYPES__STRUCT_H_
 
@@ -14,10 +17,9 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
-// Struct defined in msg/BasicTypes in the package test_msgs.
+/// Struct defined in msg/BasicTypes in the package test_msgs.
 typedef struct test_msgs__msg__BasicTypes
 {
   bool bool_value;

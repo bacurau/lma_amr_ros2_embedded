@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/AccelStamped.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/accel_stamped.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__ACCEL_STAMPED__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__ACCEL_STAMPED__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,7 +25,10 @@ extern "C"
 // Member 'accel'
 #include "geometry_msgs/msg/detail/accel__struct.h"
 
-// Struct defined in msg/AccelStamped in the package geometry_msgs.
+/// Struct defined in msg/AccelStamped in the package geometry_msgs.
+/**
+  * An accel with reference coordinate frame and timestamp
+ */
 typedef struct geometry_msgs__msg__AccelStamped
 {
   std_msgs__msg__Header header;

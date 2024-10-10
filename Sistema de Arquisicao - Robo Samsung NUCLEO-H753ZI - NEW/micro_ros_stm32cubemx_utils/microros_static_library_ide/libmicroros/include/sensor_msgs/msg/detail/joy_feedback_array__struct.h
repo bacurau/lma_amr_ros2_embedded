@@ -2,6 +2,9 @@
 // with input from sensor_msgs:msg/JoyFeedbackArray.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "sensor_msgs/msg/joy_feedback_array.h"
+
+
 #ifndef SENSOR_MSGS__MSG__DETAIL__JOY_FEEDBACK_ARRAY__STRUCT_H_
 #define SENSOR_MSGS__MSG__DETAIL__JOY_FEEDBACK_ARRAY__STRUCT_H_
 
@@ -14,14 +17,16 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
 // Member 'array'
 #include "sensor_msgs/msg/detail/joy_feedback__struct.h"
 
-// Struct defined in msg/JoyFeedbackArray in the package sensor_msgs.
+/// Struct defined in msg/JoyFeedbackArray in the package sensor_msgs.
+/**
+  * This message publishes values for multiple feedback at once.
+ */
 typedef struct sensor_msgs__msg__JoyFeedbackArray
 {
   sensor_msgs__msg__JoyFeedback__Sequence array;

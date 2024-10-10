@@ -2,6 +2,9 @@
 // with input from visualization_msgs:msg/MarkerArray.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "visualization_msgs/msg/marker_array.h"
+
+
 #ifndef VISUALIZATION_MSGS__MSG__DETAIL__MARKER_ARRAY__STRUCT_H_
 #define VISUALIZATION_MSGS__MSG__DETAIL__MARKER_ARRAY__STRUCT_H_
 
@@ -14,14 +17,13 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
 // Member 'markers'
 #include "visualization_msgs/msg/detail/marker__struct.h"
 
-// Struct defined in msg/MarkerArray in the package visualization_msgs.
+/// Struct defined in msg/MarkerArray in the package visualization_msgs.
 typedef struct visualization_msgs__msg__MarkerArray
 {
   visualization_msgs__msg__Marker__Sequence markers;

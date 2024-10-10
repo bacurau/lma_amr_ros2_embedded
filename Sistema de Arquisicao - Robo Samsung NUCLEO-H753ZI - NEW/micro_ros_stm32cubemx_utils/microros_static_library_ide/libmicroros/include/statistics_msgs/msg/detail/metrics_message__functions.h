@@ -2,6 +2,9 @@
 // with input from statistics_msgs:msg/MetricsMessage.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "statistics_msgs/msg/metrics_message.h"
+
+
 #ifndef STATISTICS_MSGS__MSG__DETAIL__METRICS_MESSAGE__FUNCTIONS_H_
 #define STATISTICS_MSGS__MSG__DETAIL__METRICS_MESSAGE__FUNCTIONS_H_
 
@@ -13,6 +16,12 @@ extern "C"
 #include <stdbool.h>
 #include <stdlib.h>
 
+#include "rosidl_runtime_c/action_type_support_struct.h"
+#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "rosidl_runtime_c/service_type_support_struct.h"
+#include "rosidl_runtime_c/type_description/type_description__struct.h"
+#include "rosidl_runtime_c/type_description/type_source__struct.h"
+#include "rosidl_runtime_c/type_hash.h"
 #include "rosidl_runtime_c/visibility_control.h"
 #include "statistics_msgs/msg/rosidl_generator_c__visibility_control.h"
 
@@ -53,7 +62,7 @@ statistics_msgs__msg__MetricsMessage__fini(statistics_msgs__msg__MetricsMessage 
  */
 ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
 statistics_msgs__msg__MetricsMessage *
-statistics_msgs__msg__MetricsMessage__create();
+statistics_msgs__msg__MetricsMessage__create(void);
 
 /// Destroy msg/MetricsMessage message.
 /**
@@ -66,6 +75,56 @@ ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
 void
 statistics_msgs__msg__MetricsMessage__destroy(statistics_msgs__msg__MetricsMessage * msg);
 
+/// Check for msg/MetricsMessage message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
+bool
+statistics_msgs__msg__MetricsMessage__are_equal(const statistics_msgs__msg__MetricsMessage * lhs, const statistics_msgs__msg__MetricsMessage * rhs);
+
+/// Copy a msg/MetricsMessage message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
+bool
+statistics_msgs__msg__MetricsMessage__copy(
+  const statistics_msgs__msg__MetricsMessage * input,
+  statistics_msgs__msg__MetricsMessage * output);
+
+/// Retrieve pointer to the hash of the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
+const rosidl_type_hash_t *
+statistics_msgs__msg__MetricsMessage__get_type_hash(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
+const rosidl_runtime_c__type_description__TypeDescription *
+statistics_msgs__msg__MetricsMessage__get_type_description(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the single raw source text that defined this type.
+ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
+const rosidl_runtime_c__type_description__TypeSource *
+statistics_msgs__msg__MetricsMessage__get_individual_type_description_source(
+  const rosidl_message_type_support_t * type_support);
+
+/// Retrieve pointer to the recursive raw sources that defined the description of this type.
+ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
+const rosidl_runtime_c__type_description__TypeSource__Sequence *
+statistics_msgs__msg__MetricsMessage__get_type_description_sources(
+  const rosidl_message_type_support_t * type_support);
 
 /// Initialize array of msg/MetricsMessage messages.
 /**
@@ -116,6 +175,33 @@ statistics_msgs__msg__MetricsMessage__Sequence__create(size_t size);
 ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
 void
 statistics_msgs__msg__MetricsMessage__Sequence__destroy(statistics_msgs__msg__MetricsMessage__Sequence * array);
+
+/// Check for msg/MetricsMessage message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
+bool
+statistics_msgs__msg__MetricsMessage__Sequence__are_equal(const statistics_msgs__msg__MetricsMessage__Sequence * lhs, const statistics_msgs__msg__MetricsMessage__Sequence * rhs);
+
+/// Copy an array of msg/MetricsMessage messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_statistics_msgs
+bool
+statistics_msgs__msg__MetricsMessage__Sequence__copy(
+  const statistics_msgs__msg__MetricsMessage__Sequence * input,
+  statistics_msgs__msg__MetricsMessage__Sequence * output);
 
 #ifdef __cplusplus
 }

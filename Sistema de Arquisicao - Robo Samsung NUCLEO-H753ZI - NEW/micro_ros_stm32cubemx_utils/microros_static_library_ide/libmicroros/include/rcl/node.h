@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+/// @file
+
 #ifndef RCL__NODE_H_
 #define RCL__NODE_H_
 
@@ -23,26 +25,31 @@ extern "C"
 #include <stdint.h>
 
 #include "rcl/allocator.h"
-#ifdef RCL_COMMAND_LINE_ENABLED
+#ifdef RCL_MICROROS_COMPLETE_IMPL
 #include "rcl/arguments.h"
-#endif // RCL_COMMAND_LINE_ENABLED
+#endif // RCL_MICROROS_COMPLETE_IMPL
 #include "rcl/context.h"
+#include "rcl/guard_condition.h"
 #include "rcl/macros.h"
 #include "rcl/node_options.h"
 #include "rcl/types.h"
 #include "rcl/visibility_control.h"
 
-struct rcl_guard_condition_t;
-struct rcl_node_impl_t;
+#include "type_description_interfaces/srv/get_type_description.h"
+
+extern const char * const RCL_DISABLE_LOANED_MESSAGES_ENV_VAR;
+
+typedef struct rcl_node_impl_s rcl_node_impl_t;
+typedef struct rcl_service_s rcl_service_t;
 
 /// Structure which encapsulates a ROS Node.
-typedef struct rcl_node_t
+typedef struct rcl_node_s
 {
   /// Context associated with this node.
   rcl_context_t * context;
 
   /// Private implementation pointer.
-  struct rcl_node_impl_t * impl;
+  rcl_node_impl_t * impl;
 } rcl_node_t;
 
 /// Return a rcl_node_t struct with members initialized to `NULL`.
@@ -62,7 +69,7 @@ rcl_get_zero_initialized_node(void);
  * The name of the node must not be NULL and adhere to naming restrictions,
  * see the rmw_validate_node_name() function for rules.
  *
- * \todo TODO(wjwwood): node name uniqueness is no yet enforced
+ * \todo TODO(wjwwood): node name uniqueness is not yet enforced
  *
  * The name of the node cannot coincide with another node of the same name.
  * If a node of the same name is already in the domain, it will be shutdown.
@@ -74,7 +81,7 @@ rcl_get_zero_initialized_node(void);
  * slash.
  * Because there is no notion of a relative namespace, there is no difference
  * between a namespace which lacks a forward and the same namespace with a
- * leasing forward slash.
+ * leading forward slash.
  * Therefore, a namespace like ``"foo/bar"`` is automatically changed to
  * ``"/foo/bar"`` by this function.
  * Similarly, the namespace ``""`` will implicitly become ``"/"`` which is a
@@ -132,14 +139,14 @@ rcl_get_zero_initialized_node(void);
  *   The options are deep copied into the node.
  *   The caller is always responsible for freeing memory used options they
  *   pass in.
- * \return `RCL_RET_OK` if the node was initialized successfully, or
- * \return `RCL_RET_ALREADY_INIT` if the node has already be initialized, or
- * \return `RCL_RET_NOT_INIT` if the given context is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_BAD_ALLOC` if allocating memory failed, or
- * \return `RCL_RET_NODE_INVALID_NAME` if the name is invalid, or
- * \return `RCL_RET_NODE_INVALID_NAMESPACE` if the namespace_ is invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if the node was initialized successfully, or
+ * \return #RCL_RET_ALREADY_INIT if the node has already be initialized, or
+ * \return #RCL_RET_NOT_INIT if the given context is not initialized, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid or context is NULL, or
+ * \return #RCL_RET_BAD_ALLOC if allocating memory failed, or
+ * \return #RCL_RET_NODE_INVALID_NAME if the name is invalid, or
+ * \return #RCL_RET_NODE_INVALID_NAMESPACE if the namespace_ is invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -174,9 +181,9 @@ rcl_node_init(
  * <i>[1] if `atomic_is_lock_free()` returns true for `atomic_uint_least64_t`</i>
  *
  * \param[in] node rcl_node_t to be finalized
- * \return `RCL_RET_OK` if node was finalized successfully, or
- * \return `RCL_RET_NODE_INVALID` if the node pointer is null, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if node was finalized successfully, or
+ * \return #RCL_RET_NODE_INVALID if the node pointer is null, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -345,7 +352,7 @@ rcl_node_get_options(const rcl_node_t * node);
  *
  * This function should be used to determine what `domain_id` was used rather
  * than checking the domain_id field in the node options, because if
- * `RCL_NODE_OPTIONS_DEFAULT_DOMAIN_ID` is used when creating the node then
+ * #RCL_NODE_OPTIONS_DEFAULT_DOMAIN_ID is used when creating the node then
  * it is not changed after creation, but this function will return the actual
  * `domain_id` used.
  *
@@ -362,10 +369,10 @@ rcl_node_get_options(const rcl_node_t * node);
  *
  * \param[in] node the handle to the node being queried
  * \param[out] domain_id storage for the domain id
- * \return `RCL_RET_OK` if node the domain ID was retrieved successfully, or
- * \return `RCL_RET_NODE_INVALID` if the node is invalid, or
- * \return `RCL_RET_INVALID_ARGUMENT` if any arguments are invalid, or
- * \return `RCL_RET_ERROR` if an unspecified error occurs.
+ * \return #RCL_RET_OK if node the domain ID was retrieved successfully, or
+ * \return #RCL_RET_NODE_INVALID if the node is invalid, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
@@ -462,7 +469,7 @@ rcl_node_get_rcl_instance_id(const rcl_node_t * node);
  */
 RCL_PUBLIC
 RCL_WARN_UNUSED
-const struct rcl_guard_condition_t *
+const rcl_guard_condition_t *
 rcl_node_get_graph_guard_condition(const rcl_node_t * node);
 
 /// Return the logger name of the node.
@@ -491,6 +498,122 @@ RCL_PUBLIC
 RCL_WARN_UNUSED
 const char *
 rcl_node_get_logger_name(const rcl_node_t * node);
+
+/// Expand a given name into a fully-qualified topic name and apply remapping rules.
+/**
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | Yes
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Yes
+ *
+ * \param[in] node Node object. Its name, namespace, local/global command line arguments are used.
+ * \param[in] input_name Topic name to be expanded and remapped.
+ * \param[in] allocator The allocator to be used when creating the output topic.
+ * \param[in] is_service For services use `true`, for topics use `false`.
+ * \param[in] only_expand When `true`, remapping rules are ignored.
+ * \param[out] output_name Output char * pointer.
+ * \return #RCL_RET_OK if the topic name was expanded successfully, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any of input_name, node_name, node_namespace
+ *  or output_name are NULL, or
+ * \return #RCL_RET_INVALID_ARGUMENT if both local_args and global_args are NULL, or
+ * \return #RCL_RET_BAD_ALLOC if allocating memory failed, or
+ * \return #RCL_RET_TOPIC_NAME_INVALID if the given topic name is invalid
+ *  (see rcl_validate_topic_name()), or
+ * \return #RCL_RET_NODE_INVALID_NAME if the given node name is invalid
+ *  (see rmw_validate_node_name()), or
+ * \return #RCL_RET_NODE_INVALID_NAMESPACE if the given node namespace is invalid
+ *  (see rmw_validate_namespace()), or
+ * \return #RCL_RET_UNKNOWN_SUBSTITUTION for unknown substitutions in name, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
+ */
+RCL_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_node_resolve_name(
+  const rcl_node_t * node,
+  const char * input_name,
+  rcl_allocator_t allocator,
+  bool is_service,
+  bool only_expand,
+  char ** output_name);
+
+/// Check if loaned message is disabled, according to the environment variable.
+/**
+ * If the `ROS_DISABLE_LOANED_MESSAGES` environment variable is set to "1",
+ * `disable_loaned_message` will be set to true.
+ *
+ * \param[out] disable_loaned_message Must not be NULL.
+ * \return #RCL_RET_INVALID_ARGUMENT if an argument is not valid, or
+ * \return #RCL_RET_ERROR if an unexpected error happened, or
+ * \return #RCL_RET_OK.
+ */
+RCL_PUBLIC
+rcl_ret_t
+rcl_get_disable_loaned_message(bool * disable_loaned_message);
+
+/// Initialize the node's ~/get_type_description service.
+/**
+ * This function initializes the node's ~/get_type_description service
+ * which can be used to retrieve information about types used by the node's
+ * publishers, subscribers, services or actions.
+ *
+ * Note that this will not register any callback for the service, client-level code
+ * must register rcl_node_type_description_service_handle_request or a custom callback
+ * to handle incoming requests, via that client's executor/waitset capabilities.
+ *
+ * Note that the returned service must be cleaned up by the caller by calling
+ * rcl_service_fini.
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | Yes
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Yes
+ *
+ * \param[in] service the handle to the type description service to be initialized
+ * \param[in] node handle to the node for which to initialize the service
+ * \return #RCL_RET_OK if the service was successfully initialized, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_ALREADY_INIT if the service is already initialized, or
+ * \return #RCL_RET_BAD_ALLOC if memory allocation for the service failed, or
+ * \return #RCL_RET_ERROR if an unspecified error occurs.
+ */
+RCL_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t rcl_node_type_description_service_init(
+  rcl_service_t * service,
+  const rcl_node_t * node);
+
+/// Process a single pending request to the GetTypeDescription service.
+/**
+ * This function may be called to handle incoming requests by any client starting the service.
+ * It is not intended to be called directly by users.
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | No
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Yes
+ *
+ * \param[in] node the handle to the node
+ * \param[in] request_header ID of the incoming request
+ * \param[in] request Request that came in to the service
+ * \param[out] response Allocated, uninitialized response to the request
+ * \return void
+ */
+RCL_PUBLIC
+void rcl_node_type_description_service_handle_request(
+  rcl_node_t * node,
+  const rmw_request_id_t * request_header,
+  const type_description_interfaces__srv__GetTypeDescription_Request * request,
+  type_description_interfaces__srv__GetTypeDescription_Response * response);
 
 #ifdef __cplusplus
 }

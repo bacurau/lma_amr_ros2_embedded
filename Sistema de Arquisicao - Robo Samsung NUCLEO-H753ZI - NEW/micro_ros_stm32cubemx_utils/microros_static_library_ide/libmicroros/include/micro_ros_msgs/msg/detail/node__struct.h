@@ -2,6 +2,9 @@
 // with input from micro_ros_msgs:msg/Node.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "micro_ros_msgs/msg/node.h"
+
+
 #ifndef MICRO_ROS_MSGS__MSG__DETAIL__NODE__STRUCT_H_
 #define MICRO_ROS_MSGS__MSG__DETAIL__NODE__STRUCT_H_
 
@@ -13,7 +16,6 @@ extern "C"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-
 
 // Constants defined in the message
 
@@ -36,7 +38,7 @@ enum
   micro_ros_msgs__msg__Node__node_name__MAX_STRING_SIZE = 256
 };
 
-// Struct defined in msg/Node in the package micro_ros_msgs.
+/// Struct defined in msg/Node in the package micro_ros_msgs.
 typedef struct micro_ros_msgs__msg__Node
 {
   rosidl_runtime_c__String node_namespace;

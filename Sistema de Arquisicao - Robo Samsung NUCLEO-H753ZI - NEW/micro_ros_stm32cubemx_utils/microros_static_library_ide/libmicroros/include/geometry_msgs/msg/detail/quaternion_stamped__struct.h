@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/QuaternionStamped.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/quaternion_stamped.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__QUATERNION_STAMPED__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__QUATERNION_STAMPED__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,7 +25,10 @@ extern "C"
 // Member 'quaternion'
 #include "geometry_msgs/msg/detail/quaternion__struct.h"
 
-// Struct defined in msg/QuaternionStamped in the package geometry_msgs.
+/// Struct defined in msg/QuaternionStamped in the package geometry_msgs.
+/**
+  * This represents an orientation with reference coordinate frame and timestamp.
+ */
 typedef struct geometry_msgs__msg__QuaternionStamped
 {
   std_msgs__msg__Header header;

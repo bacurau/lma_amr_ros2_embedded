@@ -25,6 +25,7 @@
 #include <rmw_microros/init_options.h>
 #include <rmw_microros/time_sync.h>
 #include <rmw_microros/ping.h>
+#include <rmw_microros/timing.h>
 
 #if defined(RMW_UXRCE_TRANSPORT_UDP) || defined(RMW_UXRCE_TRANSPORT_TCP)
 #include <rmw_microros/discovery.h>
@@ -33,6 +34,10 @@
 #ifdef RMW_UXRCE_TRANSPORT_CUSTOM
 #include <rmw_microros/custom_transport.h>
 #endif  // RMW_UXRCE_TRANSPORT_CUSTOM
+
+#ifdef RMW_UROS_ERROR_HANDLING
+#include <rmw_microros/error_handling.h>
+#endif  // RMW_UROS_ERROR_HANDLING
 
 #if defined(__cplusplus)
 extern "C"

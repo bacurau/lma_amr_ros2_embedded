@@ -2,6 +2,9 @@
 // with input from control_msgs:msg/JointTrajectoryControllerState.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "control_msgs/msg/joint_trajectory_controller_state.h"
+
+
 #ifndef CONTROL_MSGS__MSG__DETAIL__JOINT_TRAJECTORY_CONTROLLER_STATE__STRUCT_H_
 #define CONTROL_MSGS__MSG__DETAIL__JOINT_TRAJECTORY_CONTROLLER_STATE__STRUCT_H_
 
@@ -13,7 +16,6 @@ extern "C"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-
 
 // Constants defined in the message
 
@@ -27,13 +29,14 @@ extern "C"
 // Member 'error'
 #include "trajectory_msgs/msg/detail/joint_trajectory_point__struct.h"
 
-// Struct defined in msg/JointTrajectoryControllerState in the package control_msgs.
+/// Struct defined in msg/JointTrajectoryControllerState in the package control_msgs.
 typedef struct control_msgs__msg__JointTrajectoryControllerState
 {
   std_msgs__msg__Header header;
   rosidl_runtime_c__String__Sequence joint_names;
   trajectory_msgs__msg__JointTrajectoryPoint desired;
   trajectory_msgs__msg__JointTrajectoryPoint actual;
+  /// Redundant, but useful
   trajectory_msgs__msg__JointTrajectoryPoint error;
 } control_msgs__msg__JointTrajectoryControllerState;
 

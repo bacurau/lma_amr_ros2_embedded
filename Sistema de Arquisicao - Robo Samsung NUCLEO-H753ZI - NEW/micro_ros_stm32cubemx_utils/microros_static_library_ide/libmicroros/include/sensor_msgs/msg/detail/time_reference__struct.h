@@ -2,6 +2,9 @@
 // with input from sensor_msgs:msg/TimeReference.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "sensor_msgs/msg/time_reference.h"
+
+
 #ifndef SENSOR_MSGS__MSG__DETAIL__TIME_REFERENCE__STRUCT_H_
 #define SENSOR_MSGS__MSG__DETAIL__TIME_REFERENCE__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -25,11 +27,18 @@ extern "C"
 // Member 'source'
 #include "rosidl_runtime_c/string.h"
 
-// Struct defined in msg/TimeReference in the package sensor_msgs.
+/// Struct defined in msg/TimeReference in the package sensor_msgs.
+/**
+  * Measurement from an external time source not actively synchronized with the system clock.
+ */
 typedef struct sensor_msgs__msg__TimeReference
 {
+  /// stamp is system time for which measurement was valid
+  /// frame_id is not used
   std_msgs__msg__Header header;
+  /// corresponding time from this external source
   builtin_interfaces__msg__Time time_ref;
+  /// (optional) name of time source
   rosidl_runtime_c__String source;
 } sensor_msgs__msg__TimeReference;
 

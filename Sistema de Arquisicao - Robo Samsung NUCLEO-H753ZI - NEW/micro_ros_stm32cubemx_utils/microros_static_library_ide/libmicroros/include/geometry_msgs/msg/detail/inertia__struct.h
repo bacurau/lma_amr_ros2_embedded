@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/Inertia.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/inertia.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__INERTIA__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__INERTIA__STRUCT_H_
 
@@ -14,18 +17,25 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
 // Member 'com'
 #include "geometry_msgs/msg/detail/vector3__struct.h"
 
-// Struct defined in msg/Inertia in the package geometry_msgs.
+/// Struct defined in msg/Inertia in the package geometry_msgs.
+/**
+  * Mass
+ */
 typedef struct geometry_msgs__msg__Inertia
 {
   double m;
+  /// Center of mass
   geometry_msgs__msg__Vector3 com;
+  /// Inertia Tensor
+  ///     | ixx ixy ixz |
+  /// I = | ixy iyy iyz |
+  ///     | ixz iyz izz |
   double ixx;
   double ixy;
   double ixz;

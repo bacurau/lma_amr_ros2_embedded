@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/Quaternion.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/quaternion.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__QUATERNION__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__QUATERNION__STRUCT_H_
 
@@ -14,10 +17,12 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
-// Struct defined in msg/Quaternion in the package geometry_msgs.
+/// Struct defined in msg/Quaternion in the package geometry_msgs.
+/**
+  * This represents an orientation in free space in quaternion form.
+ */
 typedef struct geometry_msgs__msg__Quaternion
 {
   double x;

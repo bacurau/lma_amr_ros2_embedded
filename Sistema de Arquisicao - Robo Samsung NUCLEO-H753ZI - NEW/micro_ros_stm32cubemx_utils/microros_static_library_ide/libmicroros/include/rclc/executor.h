@@ -32,20 +32,42 @@ extern "C"
 #include "rclc/sleep.h"
 #include "rclc/visibility_control.h"
 
+#include "rclc/action_client.h"
+#include "rclc/action_server.h"
+
 /*! \file executor.h
     \brief The RCLC-Executor provides an Executor based on RCL in which all callbacks are
     processed in a user-defined order.
 */
 
-/* defines the semantics of data communication
-   RCLCPP_EXECUTOR - same semantics as in the rclcpp Executor ROS2(Eloquent)
-   LET             - logical execution time
+/** Defines the semantics when data is taken from DDS
+ *  SEMANTICS_RCLCPP_EXECUTOR        - same semantics as in rclcpp Executor. Data of a subscription
+ *                                     is taken from DDS just before the corresponding callback
+ *                                     is called by the Executor.
+ *  SEMANTICS_LOGICAL_EXECUTION_TIME - logical execution time semantics. At one sampling point t
+ *                                     new data of all ready subscriptions are taken from DDS.
+ *                                     During (sequential) processing of these callbacks the
+ *                                     data is used as per sampling point t. If new data arrived
+ *                                     between the sampling point t and the time point at which
+ *                                     the callback is called, it would not be considered in this
+ *                                     `rclc_executor_spin_some` iteration.
 */
 typedef enum
 {
-  RCLCPP_EXECUTOR,
-  LET
+  RCLC_SEMANTICS_RCLCPP_EXECUTOR,
+  RCLC_SEMANTICS_LOGICAL_EXECUTION_TIME
 } rclc_executor_semantics_t;
+
+/**
+ * Different types of Executors.
+*/
+typedef enum
+{
+  RCLC_EXECUTOR_NOT_INITIALIZED,
+  RCLC_EXECUTOR_SINGLE_THREADED,
+  RCLC_EXECUTOR_MULTI_THREADED,
+  RCLC_EXECUTOR_NON_POSIX,
+} rclc_executor_type_t;
 
 /// Type definition for trigger function. With the parameters:
 /// - array of executor_handles
@@ -53,9 +75,15 @@ typedef enum
 /// - application specific struct used in the trigger function
 typedef bool (* rclc_executor_trigger_t)(rclc_executor_handle_t *, unsigned int, void *);
 
+/// function pointer specification
+typedef struct rclc_executor_t_s rclc_executor_t;
+typedef rcl_ret_t (* rclc_executor_func_t)(rclc_executor_t *);
+
 /// Container for RCLC-Executor
-typedef struct
+struct rclc_executor_t_s
 {
+  /// Type of Executor
+  rclc_executor_type_t type;
   /// Context (to get information if ROS is up-and-running)
   rcl_context_t * context;
   /// Container for dynamic array for DDS-handles
@@ -80,7 +108,9 @@ typedef struct
   void * trigger_object;
   /// data communication semantics
   rclc_executor_semantics_t data_comm_semantics;
-} rclc_executor_t;
+  /// pointer to custom executor data structure
+  void * custom;
+};
 
 /**
  *  Return a rclc_executor_t struct with pointer members initialized to `NULL`
@@ -98,7 +128,15 @@ rclc_executor_get_zero_initialized_executor(void);
  *  Therefore at initialization of the RCLC-Executor, the user defines the total \p number_of_handles.
  * A handle is a term for subscriptions, timers, services, clients and guard conditions. The
  * heap will be allocated only in this phase and no more memory will be allocated in the
- * running phase in the executor. However, the heap memory of corresponding wait-set is
+ * running phase in the executor.
+ *
+ * Also in the XRCE-DDS middleware the maximum number are configured. See [Memory Management Tutorial](https://docs.vulcanexus.org/en/humble/rst/tutorials/micro/memory_management/memory_management.html#entity-creation)
+ * for the default values. If you need larger values, you need to update your colcon.meta
+ * configuration file and rebuild. To make sure that the changes were applied, you can check
+ * the defined values in the following library include file:
+ * build/rmw_microxrcedds/include/rmw_microxrcedds_c/config.h
+ *
+ * The heap memory of corresponding wait-set is
  * allocated in the first iteration of a spin-method, which calls internally rclc_executor_prepare.
  * Optionally, you can also call rclc_executor_prepare before calling any of the spin-methods.
  * Then all wait-set related memory allocation will be done in rclc_executor_prepare and not
@@ -119,7 +157,7 @@ rclc_executor_get_zero_initialized_executor(void);
  * Uses Atomics       | No
  * Lock-Free          | Yes
  *
- * \param[inout] e preallocated rclc_executor_t
+ * \param[inout] executor preallocated rclc_executor_t
  * \param[in] context RCL context
  * \param[in] number_of_handles is the total number of subscriptions, timers, services,
  *  clients and guard conditions. Do not include the number of nodes and publishers.
@@ -390,6 +428,85 @@ rclc_executor_add_service(
   rclc_service_callback_t callback);
 
 /**
+ *  Adds an action client to an executor.
+ *  An error is returned if {@link rclc_executor_t.handles} array is full.
+ *  The total number_of_action_clients field of {@link rclc_executor_t.info}
+ *  is incremented by one.
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | No
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Yes
+ *
+ * \param [inout] executor pointer to initialized executor
+ * \param [in] action_client pointer to a allocated and initialized action client
+ * \param [in] handles_number max number of goals to handle with the client
+ * \param [in] ros_result_response type-erased ptr to an allocated ROS result message
+ * \param [in] ros_feedback type-erased ptr to an allocated ROS feedback message
+ * \param [in] goal_callback function pointer to a goal callback
+ * \param [in] feedback_callback function pointer to a feedback callback
+ * \param [in] result_callback function pointer to a result callback
+ * \param [in] cancel_callback function pointer to a result cancel callback
+ * \param [in] context context to pass to the callback functions
+ * \return `RCL_RET_OK` if add-operation was successful
+ * \return `RCL_RET_INVALID_ARGUMENT` if any parameter is a null pointer
+ * \return `RCL_RET_ERROR` if any other error occured
+ */
+rcl_ret_t
+rclc_executor_add_action_client(
+  rclc_executor_t * executor,
+  rclc_action_client_t * action_client,
+  size_t handles_number,
+  void * ros_result_response,
+  void * ros_feedback,
+  rclc_action_client_goal_callback_t goal_callback,
+  rclc_action_client_feedback_callback_t feedback_callback,
+  rclc_action_client_result_callback_t result_callback,
+  rclc_action_client_cancel_callback_t cancel_callback,
+  void * context);
+
+/**
+ *  Adds an action server to an executor.
+ * * An error is returned if {@link rclc_executor_t.handles} array is full.
+ * * The total number_of_action_servers field of {@link rclc_executor_t.info}
+ *   is incremented by one.
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | No
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Yes
+ *
+ * \param [inout] executor pointer to initialized executor
+ * \param [in] action_server pointer to a allocated and initialized action server
+ * \param [in] handles_number max number of goals to handle with the server
+ * \param [in] ros_goal_request type-erased ptr to an allocated ROS goal request message
+ * \param [in] ros_goal_request_size size of the ROS goal request message type
+ * \param [in] goal_callback    function pointer to a goal request callback
+ * \param [in] cancel_callback    function pointer to a cancel request callback
+ * \param [in] context context to pass to the callback functions
+ * \return `RCL_RET_OK` if add-operation was successful
+ * \return `RCL_RET_INVALID_ARGUMENT` if any parameter is a null pointer
+ * \return `RCL_RET_ERROR` if any other error occured
+ */
+
+rcl_ret_t
+rclc_executor_add_action_server(
+  rclc_executor_t * executor,
+  rclc_action_server_t * action_server,
+  size_t handles_number,
+  void * ros_goal_request,
+  size_t ros_goal_request_size,
+  rclc_action_server_handle_goal_callback_t goal_callback,
+  rclc_action_server_handle_cancel_callback_t cancel_callback,
+  void * context);
+
+/**
  *  Adds a service to an executor.
  * * An error is returned if {@link rclc_executor_t.handles} array is full.
  * * The total number_of_services field of {@link rclc_executor_t.info}
@@ -648,7 +765,7 @@ rclc_executor_prepare(
   rclc_executor_t * executor);
 
 /**
- *  The spin-some function checks one-time for new data from the DDS-queue.
+ *  The spin_some function checks one-time for new data from the DDS-queue.
  * * the timeout is defined in {@link rclc_executor_t.timeout_ns} and can
  *   be set by calling {@link rclc_executor_set_timeout()} function (default value is 100ms)
  *
@@ -685,7 +802,7 @@ rclc_executor_spin_some(
 
 /**
  *  The spin function checks for new data at DDS queue as long as ros context is available.
- *  It calls {@link rclc_executor_spin_some()} as long as rcl_is_context_is_valid() returns true.
+ *  It calls {@link rclc_executor_spin_some()} as long as rcl_context_is_valid() returns true.
  *
  *  Memory is dynamically allocated within rcl-layer, when DDS queue is accessed with rcl_wait_set_init()
  *  (in spin_some function)
@@ -711,7 +828,7 @@ rclc_executor_spin(rclc_executor_t * executor);
 /**
  *  The spin_period function checks for new data at DDS queue as long as ros context is available.
  *  It is called every period nanoseconds.
- *  It calls {@link rclc_executor_spin_some()} as long as rcl_is_context_is_valid() returns true.
+ *  It calls {@link rclc_executor_spin_some()} as long as rcl_context_is_valid() returns true.
  *
  *  Memory is dynamically allocated within rcl-layer, when DDS queue is accessed with rcl_wait_set_init()
  *  (in spin_some function)

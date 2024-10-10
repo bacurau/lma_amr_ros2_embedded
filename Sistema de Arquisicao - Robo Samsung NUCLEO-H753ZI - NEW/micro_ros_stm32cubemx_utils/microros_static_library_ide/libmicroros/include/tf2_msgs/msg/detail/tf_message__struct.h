@@ -2,6 +2,9 @@
 // with input from tf2_msgs:msg/TFMessage.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "tf2_msgs/msg/tf_message.h"
+
+
 #ifndef TF2_MSGS__MSG__DETAIL__TF_MESSAGE__STRUCT_H_
 #define TF2_MSGS__MSG__DETAIL__TF_MESSAGE__STRUCT_H_
 
@@ -14,14 +17,13 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
 // Member 'transforms'
 #include "geometry_msgs/msg/detail/transform_stamped__struct.h"
 
-// Struct defined in msg/TFMessage in the package tf2_msgs.
+/// Struct defined in msg/TFMessage in the package tf2_msgs.
 typedef struct tf2_msgs__msg__TFMessage
 {
   geometry_msgs__msg__TransformStamped__Sequence transforms;

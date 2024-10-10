@@ -2,6 +2,9 @@
 // with input from rcl_interfaces:msg/ParameterEventDescriptors.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "rcl_interfaces/msg/parameter_event_descriptors.h"
+
+
 #ifndef RCL_INTERFACES__MSG__DETAIL__PARAMETER_EVENT_DESCRIPTORS__STRUCT_H_
 #define RCL_INTERFACES__MSG__DETAIL__PARAMETER_EVENT_DESCRIPTORS__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,7 +25,12 @@ extern "C"
 // Member 'deleted_parameters'
 #include "rcl_interfaces/msg/detail/parameter_descriptor__struct.h"
 
-// Struct defined in msg/ParameterEventDescriptors in the package rcl_interfaces.
+/// Struct defined in msg/ParameterEventDescriptors in the package rcl_interfaces.
+/**
+  * This message contains descriptors of a parameter event.
+  * It was an atomic update.
+  * A specific parameter name can only be in one of the three sets.
+ */
 typedef struct rcl_interfaces__msg__ParameterEventDescriptors
 {
   rcl_interfaces__msg__ParameterDescriptor__Sequence new_parameters;

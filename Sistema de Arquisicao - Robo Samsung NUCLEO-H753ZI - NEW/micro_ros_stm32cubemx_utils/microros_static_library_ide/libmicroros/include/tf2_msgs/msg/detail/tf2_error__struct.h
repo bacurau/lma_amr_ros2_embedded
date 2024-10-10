@@ -2,6 +2,9 @@
 // with input from tf2_msgs:msg/TF2Error.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "tf2_msgs/msg/tf2_error.h"
+
+
 #ifndef TF2_MSGS__MSG__DETAIL__TF2_ERROR__STRUCT_H_
 #define TF2_MSGS__MSG__DETAIL__TF2_ERROR__STRUCT_H_
 
@@ -13,7 +16,6 @@ extern "C"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-
 
 // Constants defined in the message
 
@@ -63,7 +65,7 @@ enum
 // Member 'error_string'
 #include "rosidl_runtime_c/string.h"
 
-// Struct defined in msg/TF2Error in the package tf2_msgs.
+/// Struct defined in msg/TF2Error in the package tf2_msgs.
 typedef struct tf2_msgs__msg__TF2Error
 {
   uint8_t error;

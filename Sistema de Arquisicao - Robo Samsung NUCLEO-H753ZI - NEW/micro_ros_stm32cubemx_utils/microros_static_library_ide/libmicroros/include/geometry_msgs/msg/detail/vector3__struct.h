@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/Vector3.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/vector3.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__VECTOR3__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__VECTOR3__STRUCT_H_
 
@@ -14,12 +17,17 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
-// Struct defined in msg/Vector3 in the package geometry_msgs.
+/// Struct defined in msg/Vector3 in the package geometry_msgs.
+/**
+  * This represents a vector in free space.
+ */
 typedef struct geometry_msgs__msg__Vector3
 {
+  /// This is semantically different than a point.
+  /// A vector is always anchored at the origin.
+  /// When a transform is applied to a vector, only the rotational component is applied.
   double x;
   double y;
   double z;

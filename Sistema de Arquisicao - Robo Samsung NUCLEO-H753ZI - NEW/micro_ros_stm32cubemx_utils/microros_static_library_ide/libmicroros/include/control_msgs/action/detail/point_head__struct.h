@@ -2,6 +2,9 @@
 // with input from control_msgs:action/PointHead.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "control_msgs/action/point_head.h"
+
+
 #ifndef CONTROL_MSGS__ACTION__DETAIL__POINT_HEAD__STRUCT_H_
 #define CONTROL_MSGS__ACTION__DETAIL__POINT_HEAD__STRUCT_H_
 
@@ -27,7 +30,7 @@ extern "C"
 // Member 'min_duration'
 #include "builtin_interfaces/msg/detail/duration__struct.h"
 
-// Struct defined in action/PointHead in the package control_msgs.
+/// Struct defined in action/PointHead in the package control_msgs.
 typedef struct control_msgs__action__PointHead_Goal
 {
   geometry_msgs__msg__PointStamped target;
@@ -47,10 +50,9 @@ typedef struct control_msgs__action__PointHead_Goal__Sequence
   size_t capacity;
 } control_msgs__action__PointHead_Goal__Sequence;
 
-
 // Constants defined in the message
 
-// Struct defined in action/PointHead in the package control_msgs.
+/// Struct defined in action/PointHead in the package control_msgs.
 typedef struct control_msgs__action__PointHead_Result
 {
   uint8_t structure_needs_at_least_one_member;
@@ -66,10 +68,9 @@ typedef struct control_msgs__action__PointHead_Result__Sequence
   size_t capacity;
 } control_msgs__action__PointHead_Result__Sequence;
 
-
 // Constants defined in the message
 
-// Struct defined in action/PointHead in the package control_msgs.
+/// Struct defined in action/PointHead in the package control_msgs.
 typedef struct control_msgs__action__PointHead_Feedback
 {
   double pointing_angle_error;
@@ -85,7 +86,6 @@ typedef struct control_msgs__action__PointHead_Feedback__Sequence
   size_t capacity;
 } control_msgs__action__PointHead_Feedback__Sequence;
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -94,7 +94,7 @@ typedef struct control_msgs__action__PointHead_Feedback__Sequence
 // Member 'goal'
 #include "control_msgs/action/detail/point_head__struct.h"
 
-// Struct defined in action/PointHead in the package control_msgs.
+/// Struct defined in action/PointHead in the package control_msgs.
 typedef struct control_msgs__action__PointHead_SendGoal_Request
 {
   unique_identifier_msgs__msg__UUID goal_id;
@@ -111,14 +111,13 @@ typedef struct control_msgs__action__PointHead_SendGoal_Request__Sequence
   size_t capacity;
 } control_msgs__action__PointHead_SendGoal_Request__Sequence;
 
-
 // Constants defined in the message
 
 // Include directives for member types
 // Member 'stamp'
 #include "builtin_interfaces/msg/detail/time__struct.h"
 
-// Struct defined in action/PointHead in the package control_msgs.
+/// Struct defined in action/PointHead in the package control_msgs.
 typedef struct control_msgs__action__PointHead_SendGoal_Response
 {
   bool accepted;
@@ -135,6 +134,41 @@ typedef struct control_msgs__action__PointHead_SendGoal_Response__Sequence
   size_t capacity;
 } control_msgs__action__PointHead_SendGoal_Response__Sequence;
 
+// Constants defined in the message
+
+// Include directives for member types
+// Member 'info'
+#include "service_msgs/msg/detail/service_event_info__struct.h"
+
+// constants for array fields with an upper bound
+// request
+enum
+{
+  control_msgs__action__PointHead_SendGoal_Event__request__MAX_SIZE = 1
+};
+// response
+enum
+{
+  control_msgs__action__PointHead_SendGoal_Event__response__MAX_SIZE = 1
+};
+
+/// Struct defined in action/PointHead in the package control_msgs.
+typedef struct control_msgs__action__PointHead_SendGoal_Event
+{
+  service_msgs__msg__ServiceEventInfo info;
+  control_msgs__action__PointHead_SendGoal_Request__Sequence request;
+  control_msgs__action__PointHead_SendGoal_Response__Sequence response;
+} control_msgs__action__PointHead_SendGoal_Event;
+
+// Struct for a sequence of control_msgs__action__PointHead_SendGoal_Event.
+typedef struct control_msgs__action__PointHead_SendGoal_Event__Sequence
+{
+  control_msgs__action__PointHead_SendGoal_Event * data;
+  /// The number of valid items in data
+  size_t size;
+  /// The number of allocated items in data
+  size_t capacity;
+} control_msgs__action__PointHead_SendGoal_Event__Sequence;
 
 // Constants defined in the message
 
@@ -143,7 +177,7 @@ typedef struct control_msgs__action__PointHead_SendGoal_Response__Sequence
 // already included above
 // #include "unique_identifier_msgs/msg/detail/uuid__struct.h"
 
-// Struct defined in action/PointHead in the package control_msgs.
+/// Struct defined in action/PointHead in the package control_msgs.
 typedef struct control_msgs__action__PointHead_GetResult_Request
 {
   unique_identifier_msgs__msg__UUID goal_id;
@@ -159,7 +193,6 @@ typedef struct control_msgs__action__PointHead_GetResult_Request__Sequence
   size_t capacity;
 } control_msgs__action__PointHead_GetResult_Request__Sequence;
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -167,7 +200,7 @@ typedef struct control_msgs__action__PointHead_GetResult_Request__Sequence
 // already included above
 // #include "control_msgs/action/detail/point_head__struct.h"
 
-// Struct defined in action/PointHead in the package control_msgs.
+/// Struct defined in action/PointHead in the package control_msgs.
 typedef struct control_msgs__action__PointHead_GetResult_Response
 {
   int8_t status;
@@ -184,6 +217,42 @@ typedef struct control_msgs__action__PointHead_GetResult_Response__Sequence
   size_t capacity;
 } control_msgs__action__PointHead_GetResult_Response__Sequence;
 
+// Constants defined in the message
+
+// Include directives for member types
+// Member 'info'
+// already included above
+// #include "service_msgs/msg/detail/service_event_info__struct.h"
+
+// constants for array fields with an upper bound
+// request
+enum
+{
+  control_msgs__action__PointHead_GetResult_Event__request__MAX_SIZE = 1
+};
+// response
+enum
+{
+  control_msgs__action__PointHead_GetResult_Event__response__MAX_SIZE = 1
+};
+
+/// Struct defined in action/PointHead in the package control_msgs.
+typedef struct control_msgs__action__PointHead_GetResult_Event
+{
+  service_msgs__msg__ServiceEventInfo info;
+  control_msgs__action__PointHead_GetResult_Request__Sequence request;
+  control_msgs__action__PointHead_GetResult_Response__Sequence response;
+} control_msgs__action__PointHead_GetResult_Event;
+
+// Struct for a sequence of control_msgs__action__PointHead_GetResult_Event.
+typedef struct control_msgs__action__PointHead_GetResult_Event__Sequence
+{
+  control_msgs__action__PointHead_GetResult_Event * data;
+  /// The number of valid items in data
+  size_t size;
+  /// The number of allocated items in data
+  size_t capacity;
+} control_msgs__action__PointHead_GetResult_Event__Sequence;
 
 // Constants defined in the message
 
@@ -195,7 +264,7 @@ typedef struct control_msgs__action__PointHead_GetResult_Response__Sequence
 // already included above
 // #include "control_msgs/action/detail/point_head__struct.h"
 
-// Struct defined in action/PointHead in the package control_msgs.
+/// Struct defined in action/PointHead in the package control_msgs.
 typedef struct control_msgs__action__PointHead_FeedbackMessage
 {
   unique_identifier_msgs__msg__UUID goal_id;

@@ -22,22 +22,23 @@ extern "C"
 
 #include "rcl_action/types.h"
 #include "rcl_action/visibility_control.h"
+#include "rcl/event_callback.h"
 #include "rcl/macros.h"
 #include "rcl/node.h"
 
 
 /// Internal action client implementation struct.
-struct rcl_action_client_impl_t;
+typedef struct rcl_action_client_impl_s rcl_action_client_impl_t;
 
 /// Structure which encapsulates a ROS action client.
-typedef struct rcl_action_client_t
+typedef struct rcl_action_client_s
 {
   /// Pointer to the action client implementation
-  struct rcl_action_client_impl_t * impl;
+  rcl_action_client_impl_t * impl;
 } rcl_action_client_t;
 
 /// Options available for a rcl_action_client_t.
-typedef struct rcl_action_client_options_t
+typedef struct rcl_action_client_options_s
 {
   /// Middleware quality of service settings for the action client.
   /// Goal service quality of service
@@ -290,9 +291,9 @@ rcl_action_server_is_available(
  *
  * The ROS goal message given by the `ros_goal_request` void pointer is always
  * owned by the calling code, but should remain constant during execution of this
- * function. i.e. Before and after calling rcl_action_send_goal_request() the
- * `ros_goal_request` message can change, but it cannot be changed during the call to
- * rcl_action_send_goal_request().
+ * function. i.e. The message cannot change during the rcl_action_send_goal_request() call.
+ * Before calling rcl_action_send_goal_request() the message can change but after calling
+ * rcl_action_send_goal_request() it depends on RMW implementation behavior.
  * The same `ros_goal_request` can be passed to multiple calls of this function
  * simultaneously, even if the action clients differ.
  *
@@ -345,9 +346,9 @@ rcl_action_send_goal_request(
  * If the take is successful, this function will populate the fields of `ros_goal_response`.
  * The ROS message given by the `ros_goal_response` void pointer is always
  * owned by the calling code, but should remain constant during execution of this
- * function. i.e. Before and after calling rcl_action_send_goal_response() the
- * `ros_goal_response` message can change, but it cannot be changed during the call to
- * rcl_action_send_goal_response().
+ * function. i.e. The message cannot change during the rcl_action_send_goal_response() call.
+ * Before calling rcl_action_send_goal_response() the message can change but after calling
+ * rcl_action_send_goal_response() it depends on RMW implementation behavior.
  *
  * <hr>
  * Attribute          | Adherence
@@ -480,9 +481,9 @@ rcl_action_take_status(
  *
  * The ROS message given by the `ros_result_request` void pointer is always
  * owned by the calling code, but should remain constant during execution of this
- * function. i.e. Before and after calling rcl_action_send_result_request() the
- * `ros_result_request` message can change, but it cannot be changed during the call to
- * rcl_action_send_result_request().
+ * function. i.e. The message cannot change during the rcl_action_send_result_request() call.
+ * Before calling rcl_action_send_result_request() the message can change but after calling
+ * rcl_action_send_result_request() it depends on RMW implementation behavior.
  * The same `ros_result_request` can be passed to multiple calls of this function
  * simultaneously, even if the action clients differ.
  *
@@ -535,9 +536,9 @@ rcl_action_send_result_request(
  * If the take is successful, this function will populate the fields of `ros_result_response`.
  * The ROS message given by the `ros_result_response` void pointer is always
  * owned by the calling code, but should remain constant during execution of this
- * function. i.e. Before and after calling rcl_action_take_result_response() the
- * `ros_result_response` message can change, but it cannot be changed during the call to
- * rcl_action_take_result_response().
+ * function. i.e. The message cannot change during the rcl_action_take_result_response() call.
+ * Before calling rcl_action_take_result_response() the message can change but after calling
+ * rcl_action_take_result_response() it depends on RMW implementation behavior.
  *
  * If allocation is required when taking the result, e.g. if space needs to
  * be allocated for a dynamically sized array in the target message, then the
@@ -740,6 +741,46 @@ RCL_ACTION_PUBLIC
 bool
 rcl_action_client_is_valid(
   const rcl_action_client_t * action_client);
+
+RCL_ACTION_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_action_client_set_goal_client_callback(
+  const rcl_action_client_t * action_client,
+  rcl_event_callback_t callback,
+  const void * user_data);
+
+RCL_ACTION_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_action_client_set_cancel_client_callback(
+  const rcl_action_client_t * action_client,
+  rcl_event_callback_t callback,
+  const void * user_data);
+
+RCL_ACTION_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_action_client_set_result_client_callback(
+  const rcl_action_client_t * action_client,
+  rcl_event_callback_t callback,
+  const void * user_data);
+
+RCL_ACTION_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_action_client_set_feedback_subscription_callback(
+  const rcl_action_client_t * action_client,
+  rcl_event_callback_t callback,
+  const void * user_data);
+
+RCL_ACTION_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_action_client_set_status_subscription_callback(
+  const rcl_action_client_t * action_client,
+  rcl_event_callback_t callback,
+  const void * user_data);
 
 #ifdef __cplusplus
 }

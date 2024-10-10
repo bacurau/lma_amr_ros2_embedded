@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/Accel.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/accel.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__ACCEL__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__ACCEL__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -22,7 +24,10 @@ extern "C"
 // Member 'angular'
 #include "geometry_msgs/msg/detail/vector3__struct.h"
 
-// Struct defined in msg/Accel in the package geometry_msgs.
+/// Struct defined in msg/Accel in the package geometry_msgs.
+/**
+  * This expresses acceleration in free space broken into its linear and angular parts.
+ */
 typedef struct geometry_msgs__msg__Accel
 {
   geometry_msgs__msg__Vector3 linear;

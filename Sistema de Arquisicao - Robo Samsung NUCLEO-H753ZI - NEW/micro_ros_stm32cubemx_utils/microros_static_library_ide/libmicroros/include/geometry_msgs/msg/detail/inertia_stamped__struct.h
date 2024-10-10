@@ -2,6 +2,9 @@
 // with input from geometry_msgs:msg/InertiaStamped.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "geometry_msgs/msg/inertia_stamped.h"
+
+
 #ifndef GEOMETRY_MSGS__MSG__DETAIL__INERTIA_STAMPED__STRUCT_H_
 #define GEOMETRY_MSGS__MSG__DETAIL__INERTIA_STAMPED__STRUCT_H_
 
@@ -14,7 +17,6 @@ extern "C"
 #include <stddef.h>
 #include <stdint.h>
 
-
 // Constants defined in the message
 
 // Include directives for member types
@@ -23,7 +25,10 @@ extern "C"
 // Member 'inertia'
 #include "geometry_msgs/msg/detail/inertia__struct.h"
 
-// Struct defined in msg/InertiaStamped in the package geometry_msgs.
+/// Struct defined in msg/InertiaStamped in the package geometry_msgs.
+/**
+  * An Inertia with a time stamp and reference frame.
+ */
 typedef struct geometry_msgs__msg__InertiaStamped
 {
   std_msgs__msg__Header header;
