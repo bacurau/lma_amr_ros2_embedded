@@ -5,17 +5,23 @@
  *      Author: bacurau
  */
 
-#include "microros.h"
-#include "main.h"
-#include "cmsis_os.h"
+// STM32 includes
 #include "FreeRTOS.h"
-#include "task.h"
+#include "cmsis_os.h"
+#include "main.h"
+
+// LMA sources
+#include "error_handling.h"
+#include "microros.h"
 #include "shared_data.h"
+#include "task.h"
 
+// C standard library
 #include <stdio.h>
-#include <unistd.h>
 #include <time.h>
+#include <unistd.h>
 
+// 
 #include <rcl/rcl.h>
 #include <rcl/error_handling.h>
 #include <rclc/rclc.h>
@@ -1227,13 +1233,15 @@ void microrosInit(void)
   {
   	  printf("Error on rcl_init_options_init (line %d)\n", __LINE__);
   }
+  if(rcl_init_options_set_domain_id(&init_options, 25)!=RCL_RET_OK){
+	fatal_error();
+  }
 
   // create init_options
   rclc_support_init_with_options(&support, 0, NULL, &init_options, &allocator);
 
   // create node
   rcl_node_options_t node_ops = rcl_node_get_default_options();
-  node_ops.domain_id = 25;
   rclc_node_init_with_options(&node, "acquisition_system", "", &support, &node_ops);
 
   //time sync
