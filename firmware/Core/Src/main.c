@@ -33,7 +33,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "motors_controller.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -173,52 +173,8 @@ int main(void)
   /* We should never get here as control is now taken by the scheduler */
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-
-  // Initialize the motors communication
-     /*motorsInit (&huart6, &huart1, &hdac1,
-    		  MOTOR1_EN_GPIO_Port, MOTOR1_EN_Pin, MOTOR1_DIR_GPIO_Port, MOTOR1_DIR_Pin,
-    		  MOTOR2_EN_GPIO_Port, MOTOR2_EN_Pin, MOTOR2_DIR_GPIO_Port, MOTOR2_DIR_Pin);*/
-
   	while (1)
   	{
-  		/*motorsControl(0.1, 0.1);
-  		HAL_Delay(100);
-  		// Blink the LED2 (orange) for debugging
-  		HAL_GPIO_TogglePin(LD2_GPIO_Port , LD2_Pin);*/
-
-
-   /*
-		if(HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13)==1){
-			//EIGN(W,0)\n\rZS\n\rMV\n\rVT=100000\n\rADT=100\n\rG\n\r
-			//HAL_UART_Transmit(&huart1,(uint8_t*)"EIGN(W,0)\n\rZS\n\rMV\n\rVT=-400000\n\rADT=100\n\rG\n\r",60,1000);
-			//HAL_UART_Transmit(&huart2,(uint8_t*)"EIGN(W,0)\n\rZS\n\rMV\n\rVT=400000\n\rADT=100\n\rG\n\r",60,1000);
-			//HAL_UART_Transmit(&huart1,(uint8_t*)"m=1 y=3000\r",12,100);
-			//HAL_UART_Transmit(&huart2,(uint8_t*)"m=1 y=3000\r",12,100);
-
-			HAL_UART_Transmit(&huart1,(uint8_t*)"y=3000 m=1 ",12,100);
-			HAL_UART_Transmit(&huart2,(uint8_t*)"y=3000 m=1 ",12,100);
-
-
-			//HAL_UART_Transmit(&huart1,(uint8_t*)"m=1 y=1600\r\n",15,100);
-			//HAL_UART_Transmit(&huart2,(uint8_t*)"m=1 y=1600\r\n",15,100);
-
-			HAL_Delay(100);
-		}
-		else
-		{
-			//HAL_UART_Transmit(&huart1,(uint8_t*)"EIGN(W,0)\n\rZS\n\rX\n\r",20,1000);
-			//HAL_UART_Transmit(&huart2,(uint8_t*)"EIGN(W,0)\n\rZS\n\rX\n\r",20,1000);
-
-			//HAL_UART_Transmit(&huart1,(uint8_t*)"m=1 y=0\r",8,100);
-			//HAL_UART_Transmit(&huart2,(uint8_t*)"m=1 y=0\r",8,100);
-
-
-			HAL_UART_Transmit(&huart1,(uint8_t*)"y=0 m=1 ",8,100);
-			HAL_UART_Transmit(&huart2,(uint8_t*)"y=0 m=1 ",8,100);
-
-			HAL_Delay(100);
-		}
- */
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
