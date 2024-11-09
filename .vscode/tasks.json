@@ -1,0 +1,51 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "build",
+			"type": "shell",
+			"options": {
+				"cwd": "${workspaceFolder}/firmware/Debug/"
+			},
+			"command": [
+				"export PATH=$(${workspaceFolder}/dev_scripts/find_tool_chain.sh)/bin:${PATH};",
+				"bear -- make all"
+			],
+			"problemMatcher": [],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		},
+		{
+			"label": "make compile_commands",
+			"type": "shell",
+			"options": {
+				"cwd": "${workspaceFolder}/firmware/Debug/"
+			},
+			"command": [
+				"mv compile_commands.json ${workspaceFolder} &&",
+				"cd ${workspaceFolder} &&",
+				"${workspaceFolder}/dev_scripts/update_compile_commands.sh compile_commands.json"
+			],
+			"problemMatcher": [],
+			"dependsOn": [
+				"clean",
+				"build"
+			],
+			"dependsOrder": "sequence"
+		},
+		{
+			"label": "clean",
+			"type": "shell",
+			"options": {
+				"cwd": "${workspaceFolder}/firmware/Debug/"
+			},
+			"command": [
+				"export PATH=$(${workspaceFolder}/find_tool_chain.sh)/bin:${PATH} &&",
+				"make clean"
+			],
+			"problemMatcher": []
+		}
+	]
+}
