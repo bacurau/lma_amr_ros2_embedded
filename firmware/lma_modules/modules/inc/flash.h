@@ -25,6 +25,11 @@
 
 // uint32_t a = FLASH_WORD_SIZE_BYTES;
 
+enum FlashError {
+  kFlashError_Ok = 0,
+  kFlashError_Unknown = -1,
+};
+
 void Flash_Read_Data(uint32_t StartSectorAddress, uint32_t *RxBuf,
                      uint16_t numberofwords);
 
