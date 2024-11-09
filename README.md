@@ -12,6 +12,10 @@ Ele provavelmente será reposto por um novo repositório sem a bagagem de códig
 * O comando do docker não está configurado para rodar, por enquanto ele está como na região de descrição ![Imagem da configuração](img/docker_problem_CubeIDE.png)
 * Por alguma razão o projeto falha ao se rodar o build, rodar um clean antes do build corrige o problema.
 
+* Os arquivos `colcon.meta` provenientes da geração do microros precisam ter o número de publishers alterado para este projeto, caso contrário o firmware irá crashar. Isso pode ser um problema para upgrades de versões no futuro.
+
+* É improvável disso vir a ser um problema no futuro, mas devido a mudanças nos scripts de geração autpmática do microros, o nome do projeto não pode ter espaços, isso já foi tratado no projeto atual.
+
 ## Workarounds para rodar no linux
 
 Caso você esteja rodando o CubeIDE pelo Linux, e ele tenha sido instalado pelo flatpak, o seguinte workaround será necessário.
