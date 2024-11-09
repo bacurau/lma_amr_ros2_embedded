@@ -51,6 +51,12 @@ MEMORY
 /* Sections */
 SECTIONS
 {
+
+  .ram2block (NOLOAD) :
+  {
+    KEEP(*(.ram2section))
+  } > RAM_D2
+  
   /* The startup code into "FLASH" Rom type memory */
   .dma_buffer : /* Space before ':' is critical */
   {

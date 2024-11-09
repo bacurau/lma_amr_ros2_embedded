@@ -9,31 +9,30 @@
 // TODO move to separate file
 #define in_contract(x) assert(x)
 #define out_contract(x) assert(x)
+#define min(a, b) ((a) < (b) ? (a) : (b))
 
 // TODO VERY IMPORTANT
 // datasheet pg 25
 // 32
-#define FLASH_WORD_SIZE_BYTES \
-  (FLASH_NB_32BITWORD_IN_FLASHWORD * sizeof(uint32_t))
+#define kFlashWordSizeBytes (FLASH_NB_32BITWORD_IN_FLASHWORD * sizeof(uint32_t))
 
-#define FLASH_BANK_1_ADDRS (FLASH_BANK1_BASE)
-#define FLASH_BANK_2_ADDRS (FLASH_BANK2_BASE)
-#define FLASH_BANK_2_END_ADDRS \
-  (FLASH_BANK2_BASE + FLASH_SECTOR_TOTAL * FLASH_SECTOR_SIZE)
-// #define FLASH_BANK_2_END_ADDRS (FLASH_END + 1)
-// TODO test define end addrs with FLASH_BANK_SIZE
+#define kFlashSectorsPerBank (FLASH_SECTOR_TOTAL)
+#define kFlashSectorSizeBytes (FLASH_SECTOR_SIZE)
 
-// uint32_t a = FLASH_WORD_SIZE_BYTES;
+#define kFlashBank1Addrs ((uint8_t *)FLASH_BANK1_BASE)
+#define kFlashBank2Addrs ((uint8_t *)FLASH_BANK2_BASE)
+#define kFlashBank2EndAddrs \
+  ((uint8_t *)(kFlashBank2Addrs + kFlashSectorsPerBank * kFlashSectorSizeBytes))
 
 enum FlashError {
   kFlashError_Ok = 0,
   kFlashError_Unknown = -1,
 };
 
-void Flash_Read_Data(uint32_t StartSectorAddress, uint32_t *RxBuf,
-                     uint16_t numberofwords);
+void Flash_Read_Data(uint8_t *StartSectorAddress, uint8_t *RxBuf,
+                     uint32_t numberofwords);
 
-uint32_t Flash_Write_Data(uint32_t StartSectorAddress, uint32_t *Data,
-                          uint16_t numberofwords);
+enum FlashError Flash_Write_Data(uint8_t *tgt_addrs, uint8_t *src_addrs,
+                                 uint32_t n_bytes);
 
 void flash_test();

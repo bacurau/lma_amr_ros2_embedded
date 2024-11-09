@@ -7,6 +7,7 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "stm32h753xx.h"
 
@@ -23,61 +24,72 @@ enum FlashBank {
 };
 
 // Forward declaration of private functions
-static enum FlashBank get_bank(uint8_t *address);
+static enum FlashError hal_error_to_module_error(uint32_t hal_error);
+static enum FlashBank get_address_bank(uint8_t *address);
 static enum FlashError flash_erase(enum FlashBank bank, uint32_t sector,
                                    uint32_t n_sectors);
-static uint32_t GetSector(uint8_t const *const kpku8Address);
+static uint32_t get_address_sector(uint8_t const *const kpku8Address);
+static uint8_t *get_sector_start_address(enum FlashBank bank, uint32_t sector);
 
-void Flash_Read_Data(uint32_t StartSectorAddress, uint32_t *RxBuf,
-                     uint16_t numberofwords) {
-  while (1) {
-    *RxBuf = *(__IO uint32_t *)StartSectorAddress;
-    StartSectorAddress += 4;
-    RxBuf++;
-    if (!(numberofwords--)) break;
-  }
+// TODO change names to make sense
+void Flash_Read_Data(uint8_t *StartSectorAddress, uint8_t *RxBuf,
+                     uint32_t numberofwords) {
+  memcpy(RxBuf, StartSectorAddress, numberofwords);
 }
 
+// uint8_t flash_write_buffer[FLASH_SECTOR_SIZE];
+uint8_t __attribute__((section(".ram2section")))
+flash_write_buffer[FLASH_SECTOR_SIZE];
+// uint8_t __attribute__((section("ram2section"))) flash_write_buffer[10];
+
 // Not ready to deal with rewriting code in flash.
-uint32_t Flash_Write_Data(uint32_t tgt_addrs, uint32_t *src_addrs,
-                          const uint16_t n_bytes) {
+enum FlashError Flash_Write_Data(uint8_t *tgt_addrs, uint8_t *src_addrs,
+                                 uint32_t n_bytes) {
   // TODO remove, make return an error.
-  // Guarantee alignment
-  in_contract((uint32_t)tgt_addrs % 32 == 0);
-  // Guarantee number of words is valid
-  in_contract(n_bytes % 4 == 0);
-  // Make sure that all targets are in the same bank
-  in_contract(GetSector(tgt_addrs) == GetSector(tgt_addrs + n_bytes));
   // TODO check bounds to see if is in valid flash address.
+  in_contract(tgt_addrs >= kFlashBank1Addrs &&
+              ((tgt_addrs + n_bytes) < kFlashBank2EndAddrs));
 
-  uint32_t n_words = n_bytes / 4;
-
-  /* Unlock the Flash to enable the flash control register access *************/
+  // Unlock the flash
   HAL_FLASH_Unlock();
 
-  /* Erase the user Flash area */
+  uint32_t written_bytes = 0;
 
-  /* Get the number of sector to erase from 1st sector */
+  uint8_t *current_flash_addrs = tgt_addrs;
 
-  uint32_t StartSector = GetSector(tgt_addrs);
-  uint32_t EndSectorAddress = ((uint32_t)tgt_addrs) + n_bytes;
-  uint32_t EndSector = GetSector(EndSectorAddress);
-  flash_erase(get_bank(tgt_addrs), StartSector, (EndSector - StartSector) + 1);
+  while (written_bytes < n_bytes) {
+    enum FlashBank current_bank = get_address_bank(current_flash_addrs);
+    uint32_t current_sector = get_address_sector(current_flash_addrs);
+    uint8_t *current_sector_start_addrs =
+        get_sector_start_address(current_bank, current_sector);
+    // Only relevant for the first sector write
+    uint32_t offset = current_flash_addrs - current_sector_start_addrs;
 
-  /* Program the user Flash area word by word
-    (area defined by FLASH_USER_START_ADDR and FLASH_USER_END_ADDR)
-    ***********/
+    current_flash_addrs = current_sector_start_addrs;
 
-  uint32_t u32_words_written = 0;
-  while (u32_words_written < n_words) {
-    if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_FLASHWORD, tgt_addrs,
-                          (uint32_t)(&src_addrs[u32_words_written])) ==
-        HAL_OK) {
-      tgt_addrs += FLASH_WORD_SIZE_BYTES;
-      u32_words_written += FLASH_WORD_SIZE_BYTES / 4;
-    } else {
-      /* Error occurred while writing data in Flash memory*/
-      return HAL_FLASH_GetError();
+    Flash_Read_Data(current_sector_start_addrs, flash_write_buffer,
+                    kFlashSectorSizeBytes);
+
+    flash_erase(current_bank, current_sector, 1);
+
+    // Write data to scratch buffer
+    uint32_t bytes_to_write =
+        min(n_bytes - written_bytes, kFlashSectorSizeBytes - offset);
+    memcpy(flash_write_buffer + offset, src_addrs + written_bytes,
+           bytes_to_write);
+    written_bytes += bytes_to_write;
+
+    // Write the modified buffer back to the sector
+    for (uint32_t i = 0; i < kFlashSectorSizeBytes; i += kFlashWordSizeBytes) {
+      // TODO Skip write if buffer word is already 0xFFFFFFF
+      if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_FLASHWORD,
+                            (uint32_t)current_flash_addrs,
+                            (uint32_t)(flash_write_buffer + i)) == HAL_OK) {
+        current_flash_addrs += kFlashWordSizeBytes;
+      } else {
+        /* Error occurred while writing data in Flash memory*/
+        return hal_error_to_module_error(HAL_FLASH_GetError());
+      }
     }
   }
 
@@ -85,11 +97,11 @@ uint32_t Flash_Write_Data(uint32_t tgt_addrs, uint32_t *src_addrs,
      to protect the FLASH memory against possible unwanted operation) *********/
   HAL_FLASH_Lock();
 
-  return 0;
+  return kFlashError_Ok;
 }
 
 void flash_test() {
-  const uint32_t buff_size = 10;
+  const uint32_t buff_size = 64;
 
   uint32_t buffer[buff_size];
 
@@ -97,16 +109,44 @@ void flash_test() {
     buffer[i] = 0xabcdef00;
   }
 
-  uint32_t data[] = {1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  uint32_t data1[] = {1, 2};
+  uint32_t data2[] = {3, 4};
+  uint32_t data3[] = {5, 6};
+  uint8_t data4[] = "Fala galerinha do youtube";
   volatile uint32_t cavalo;
   while (true) {
-    uint32_t addrs = FLASH_BANK_2_ADDRS;
-    uint32_t write_result = Flash_Write_Data(addrs, data, 3 * 4);
+    uint8_t *addrs = (uint8_t *)kFlashBank2Addrs - 5;
+    uint8_t *start_addrs = addrs;
+    uint32_t write_result =
+        Flash_Write_Data(addrs, (uint8_t *)data1, sizeof(data1));
     if (write_result != HAL_FLASH_ERROR_NONE) {
       __asm("BKPT #0");
     }
-    Flash_Read_Data(addrs, buffer, buff_size);
-    cavalo = *((uint32_t *)(FLASH_BANK_2_ADDRS));
+
+    addrs += 8;
+
+    write_result = Flash_Write_Data(addrs, (uint8_t *)data2, sizeof(data2));
+    if (write_result != HAL_FLASH_ERROR_NONE) {
+      __asm("BKPT #0");
+    }
+    addrs += 8;
+
+    write_result = Flash_Write_Data(addrs, (uint8_t *)data3, sizeof(data3));
+    if (write_result != HAL_FLASH_ERROR_NONE) {
+      __asm("BKPT #0");
+    }
+    addrs += 8;
+
+    write_result = Flash_Write_Data(addrs, (uint8_t *)data4, sizeof(data4));
+    if (write_result != HAL_FLASH_ERROR_NONE) {
+      __asm("BKPT #0");
+    }
+
+    Flash_Read_Data(start_addrs, (uint8_t *)buffer, buff_size);
+    cavalo = *((uint32_t *)(kFlashBank2Addrs));
+    __asm("BKPT #0");
+    while (1)
+      ;
   }
 }
 
@@ -144,16 +184,12 @@ static enum FlashError flash_erase(enum FlashBank bank, uint32_t sector,
   return kFlashError_Ok;
 }
 
-static enum FlashBank get_bank(uint8_t *address) {
-  const uint32_t ku32Address = (uint32_t)address;
+static enum FlashBank get_address_bank(uint8_t *address) {
+  in_contract(address >= kFlashBank1Addrs && address < kFlashBank2EndAddrs);
 
-  in_contract(ku32Address >= FLASH_BANK_1_ADDRS &&
-              ku32Address < FLASH_BANK_2_END_ADDRS);
-
-  if (ku32Address >= FLASH_BANK_1_ADDRS && ku32Address < FLASH_BANK_2_ADDRS) {
+  if (address >= kFlashBank1Addrs && address < kFlashBank2Addrs) {
     return kFlashBank1;
-  } else if (ku32Address >= FLASH_BANK_2_ADDRS &&
-             ku32Address < FLASH_BANK_2_END_ADDRS) {
+  } else if (address >= kFlashBank2Addrs && address < kFlashBank2EndAddrs) {
     return kFlashBank2;
   } else {
     // Isn't in any bank, invalid address.
@@ -162,20 +198,18 @@ static enum FlashBank get_bank(uint8_t *address) {
   }
 }
 
-static uint32_t GetSector(uint8_t const *const kpku8Address) {
-  const uint32_t ku32Address = (uint32_t)kpku8Address;
+static uint32_t get_address_sector(uint8_t const *const kpku8Address) {
+  in_contract(kpku8Address >= kFlashBank1Addrs &&
+              kpku8Address < kFlashBank2EndAddrs);
 
-  in_contract(ku32Address >= FLASH_BANK_1_ADDRS &&
-              ku32Address < FLASH_BANK_2_END_ADDRS);
-
-  uint32_t u32FlashBankBase = 0;
-  if (ku32Address >= FLASH_BANK_1_ADDRS && ku32Address < FLASH_BANK_2_ADDRS) {
+  uint8_t *pu8FlashBankBase = 0;
+  if (kpku8Address >= kFlashBank1Addrs && kpku8Address < kFlashBank2Addrs) {
     // Is in bank 1.
-    u32FlashBankBase = FLASH_BANK_1_ADDRS;
-  } else if (ku32Address >= FLASH_BANK_2_ADDRS &&
-             ku32Address < FLASH_BANK_2_END_ADDRS) {
+    pu8FlashBankBase = kFlashBank1Addrs;
+  } else if (kpku8Address >= kFlashBank2Addrs &&
+             kpku8Address < kFlashBank2EndAddrs) {
     // Is in bank 2.
-    u32FlashBankBase = FLASH_BANK_2_ADDRS;
+    pu8FlashBankBase = kFlashBank2Addrs;
   } else {
     // Isn't in any bank, invalid address.
     // TODO handle error;
@@ -183,9 +217,24 @@ static uint32_t GetSector(uint8_t const *const kpku8Address) {
   }
 
   const uint32_t u32Sector =
-      (ku32Address - u32FlashBankBase) / FLASH_SECTOR_SIZE;
+      (kpku8Address - pu8FlashBankBase) / FLASH_SECTOR_SIZE;
 
   out_contract(u32Sector < FLASH_SECTOR_TOTAL);
 
   return u32Sector;
+}
+
+static uint8_t *get_sector_start_address(enum FlashBank bank, uint32_t sector) {
+  uint8_t *base_address;
+  switch (bank) {
+    case kFlashBank1:
+      base_address = (uint8_t *)kFlashBank1Addrs;
+      break;
+    case kFlashBank2:
+      base_address = (uint8_t *)kFlashBank2Addrs;
+      break;
+    default:
+      in_contract(0 && "Internal function received invalid input");
+  }
+  return base_address + sector * kFlashSectorSizeBytes;
 }
