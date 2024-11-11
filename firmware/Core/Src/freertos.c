@@ -147,6 +147,18 @@ const osThreadAttr_t JoystickTask_attributes = {
   .stack_size = sizeof(JoystickTaskBuffer),
   .priority = (osPriority_t) osPriorityHigh7,
 };
+/* Definitions for MonitorTask */
+osThreadId_t MonitorTaskHandle;
+uint32_t MonitorTaskBuffer[ 1024 ];
+osStaticThreadDef_t MonitorTaskControlBlock;
+const osThreadAttr_t MonitorTask_attributes = {
+  .name = "MonitorTask",
+  .cb_mem = &MonitorTaskControlBlock,
+  .cb_size = sizeof(MonitorTaskControlBlock),
+  .stack_mem = &MonitorTaskBuffer[0],
+  .stack_size = sizeof(MonitorTaskBuffer),
+  .priority = (osPriority_t) osPriorityRealtime7,
+};
 /* Definitions for sensorAcquisitionTimer */
 osTimerId_t sensorAcquisitionTimerHandle;
 const osTimerAttr_t sensorAcquisitionTimer_attributes = {
@@ -241,6 +253,7 @@ extern void SystemController(void *argument);
 extern void motors_controller_task(void *argument);
 extern void sensors_reading_task(void *argument);
 extern void joystick_task(void *argument);
+extern void monitor_task(void *argument);
 extern void sensorAcquisitionTimerCallback(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -343,6 +356,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of JoystickTask */
   JoystickTaskHandle = osThreadNew(joystick_task, NULL, &JoystickTask_attributes);
+
+  /* creation of MonitorTask */
+  MonitorTaskHandle = osThreadNew(monitor_task, NULL, &MonitorTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
 	/* add threads, ... */
