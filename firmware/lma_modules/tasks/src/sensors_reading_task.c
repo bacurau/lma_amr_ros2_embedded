@@ -52,25 +52,21 @@ void sensors_reading_task(void *argument) {
   HAL_GPIO_WritePin(IN_OUT_JETSON_ARM2_GPIO_Port, IN_OUT_JETSON_ARM2_Pin, 1);
 
   // Wait for wakeUpEventFlag set by InitializeSystem task
-  osEventFlagsWait(wakeUpEventFlagHandle, WAKE_UP_EVENT_FLAG, osFlagsNoClear,
-                   osWaitForever);
+  osEventFlagsWait(wakeUpEventFlagHandle, WAKE_UP_EVENT_FLAG, osFlagsNoClear, osWaitForever);
 
   // TODO: Initialize sensors
 
   // Initializing analog sensors: 4x ultrassonic, Battery Voltage and Battery
   // Current Calibrating ADCs
-  if (HAL_ADCEx_Calibration_Start(&hadc1, ADC_CALIB_OFFSET_LINEARITY,
-                                  ADC_SINGLE_ENDED) != HAL_OK) {
+  if (HAL_ADCEx_Calibration_Start(&hadc1, ADC_CALIB_OFFSET_LINEARITY, ADC_SINGLE_ENDED) != HAL_OK) {
     /* Calibration Error */
     Error_Handler();
   }
-  if (HAL_ADCEx_Calibration_Start(&hadc2, ADC_CALIB_OFFSET_LINEARITY,
-                                  ADC_SINGLE_ENDED) != HAL_OK) {
+  if (HAL_ADCEx_Calibration_Start(&hadc2, ADC_CALIB_OFFSET_LINEARITY, ADC_SINGLE_ENDED) != HAL_OK) {
     /* Calibration Error */
     Error_Handler();
   }
-  if (HAL_ADCEx_Calibration_Start(&hadc3, ADC_CALIB_OFFSET_LINEARITY,
-                                  ADC_SINGLE_ENDED) != HAL_OK) {
+  if (HAL_ADCEx_Calibration_Start(&hadc3, ADC_CALIB_OFFSET_LINEARITY, ADC_SINGLE_ENDED) != HAL_OK) {
     /* Calibration Error */
     Error_Handler();
   }
@@ -140,8 +136,7 @@ lidar_getI2CID(id);*/
   for (;;) {
     // Wait for the timer to send a periodic event flag (period defined by
     // PUBLISHER_PERIOD_MS)
-    osThreadFlagsWait(SENSORS_READING_TIMER_INTERRUPT, osFlagsWaitAny,
-                      osWaitForever);
+    osThreadFlagsWait(SENSORS_READING_TIMER_INTERRUPT, osFlagsWaitAny, osWaitForever);
 
     // TEST: change mode when the button is pressed
     /*if(HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin))
@@ -159,22 +154,14 @@ lidar_getI2CID(id);*/
     // tasks
     osMutexAcquire(laserMutexHandle, osWaitForever);
     laser_sensors_struct.sent = NO;
-    laser_sensors_struct.laserSensors[0] =
-        ((float)iDists[0] / 100);  // range_front_left_msg
-    laser_sensors_struct.laserSensors[1] =
-        ((float)iDists[1] / 100);  // range_front_right_msg
-    laser_sensors_struct.laserSensors[2] =
-        ((float)iDists[2] / 100);  // range_left_left_msg
-    laser_sensors_struct.laserSensors[3] =
-        ((float)iDists[3] / 100);  // range_left_right_msg
-    laser_sensors_struct.laserSensors[4] =
-        ((float)iDists[4] / 100);  // range_right_left_msg
-    laser_sensors_struct.laserSensors[5] =
-        ((float)iDists[5] / 100);  // range_right_right_msg
-    laser_sensors_struct.laserSensors[6] =
-        ((float)iDists[6] / 100);  // range_back_left_msg
-    laser_sensors_struct.laserSensors[7] =
-        ((float)iDists[7] / 100);  // range_back_right_msg
+    laser_sensors_struct.laserSensors[0] = ((float)iDists[0] / 100);  // range_front_left_msg
+    laser_sensors_struct.laserSensors[1] = ((float)iDists[1] / 100);  // range_front_right_msg
+    laser_sensors_struct.laserSensors[2] = ((float)iDists[2] / 100);  // range_left_left_msg
+    laser_sensors_struct.laserSensors[3] = ((float)iDists[3] / 100);  // range_left_right_msg
+    laser_sensors_struct.laserSensors[4] = ((float)iDists[4] / 100);  // range_right_left_msg
+    laser_sensors_struct.laserSensors[5] = ((float)iDists[5] / 100);  // range_right_right_msg
+    laser_sensors_struct.laserSensors[6] = ((float)iDists[6] / 100);  // range_back_left_msg
+    laser_sensors_struct.laserSensors[7] = ((float)iDists[7] / 100);  // range_back_right_msg
     // Release the mutex
     osMutexRelease(laserMutexHandle);
 
@@ -256,10 +243,8 @@ osMutexRelease(temperatureMutexHandle);*/
     // sADC3[4]*MOTOR_CURRENT_ANGULAR_COEF + MOTOR_CURRENT_LINEAR_COEF;
 
     temp_sensors_struct.sent = NO;
-    TEST_LEFT_MOTOR_CURRENT =
-        sADC1[4] * MOTOR_CURRENT_ANGULAR_COEF + MOTOR_CURRENT_LINEAR_COEF;
-    TEST_RIGHT_MOTOR_CURRENT =
-        sADC3[4] * MOTOR_CURRENT_ANGULAR_COEF + MOTOR_CURRENT_LINEAR_COEF;
+    TEST_LEFT_MOTOR_CURRENT = sADC1[4] * MOTOR_CURRENT_ANGULAR_COEF + MOTOR_CURRENT_LINEAR_COEF;
+    TEST_RIGHT_MOTOR_CURRENT = sADC3[4] * MOTOR_CURRENT_ANGULAR_COEF + MOTOR_CURRENT_LINEAR_COEF;
 
     // Averaging battery samples
     dVolAvg += sADC2[1];
@@ -267,10 +252,8 @@ osMutexRelease(temperatureMutexHandle);*/
     uiContAvg++;
 
     // Averaging battery voltage when the vehicle is stopped
-    if (cInitBat == 0 ||
-        (encoder_struct.velocityLeft == 0 &&
-         encoder_struct.velocityRight == 0 && motor_cmd.leftWheel == 0 &&
-         motor_cmd.rightWheel == 0)) {
+    if (cInitBat == 0 || (encoder_struct.velocityLeft == 0 && encoder_struct.velocityRight == 0 &&
+                          motor_cmd.leftWheel == 0 && motor_cmd.rightWheel == 0)) {
       dVolAvgStopped += sADC2[1];
       uiContAvgStopped++;
     }
@@ -283,27 +266,21 @@ osMutexRelease(temperatureMutexHandle);*/
 
       osMutexAcquire(batteryStatusMutexHandle, osWaitForever);
       battery_sctruct.sent = NO;
-      battery_sctruct.dVoltage =
-          dVolAvg * BATTERY_VOLTAGE_ANGULAR_COEF + BATTERY_VOLTAGE_LINEAR_COEF;
-      battery_sctruct.dCurrent =
-          dCurAvg * BATTERY_CURRENT_ANGULAR_COEF + BATTERY_CURRENT_LINEAR_COEF;
+      battery_sctruct.dVoltage = dVolAvg * BATTERY_VOLTAGE_ANGULAR_COEF + BATTERY_VOLTAGE_LINEAR_COEF;
+      battery_sctruct.dCurrent = dCurAvg * BATTERY_CURRENT_ANGULAR_COEF + BATTERY_CURRENT_LINEAR_COEF;
       // Check if there was any voltage sample of when the vehicle was
       // stopped (uiContAvgStopped != 0)
       if (uiContAvgStopped) {
         // Calculate the battery voltage when stoped
         dVolAvgStopped =
-            (dVolAvgStopped / uiContAvgStopped) * BATTERY_VOLTAGE_ANGULAR_COEF +
-            BATTERY_VOLTAGE_LINEAR_COEF;
+            (dVolAvgStopped / uiContAvgStopped) * BATTERY_VOLTAGE_ANGULAR_COEF + BATTERY_VOLTAGE_LINEAR_COEF;
         // Estimate the battery charge based on battery when vehicle is
         // stopped
         battery_sctruct.dPercentage =
-            (100 * (dVolAvgStopped - BATTERY_MIN_VOLTAGE)) /
-            (BATTERY_MAX_VOLTAGE - BATTERY_MIN_VOLTAGE);
-        if (battery_sctruct.dPercentage > 100)
-          battery_sctruct.dPercentage = 100;
+            (100 * (dVolAvgStopped - BATTERY_MIN_VOLTAGE)) / (BATTERY_MAX_VOLTAGE - BATTERY_MIN_VOLTAGE);
+        if (battery_sctruct.dPercentage > 100) battery_sctruct.dPercentage = 100;
         if (battery_sctruct.dPercentage < 0) battery_sctruct.dPercentage = 0;
-        battery_sctruct.dCharge =
-            battery_sctruct.dPercentage * BATTERY_CAPACITY / 100;
+        battery_sctruct.dCharge = battery_sctruct.dPercentage * BATTERY_CAPACITY / 100;
       }
       osMutexRelease(batteryStatusMutexHandle);
 
@@ -358,20 +335,17 @@ static void checkEmergencySensors(void) {
       local_cmd.read = NOT_READ;
       local_cmd.leftWheel = 0;
       local_cmd.rightWheel = 0;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       emergency_sensors.bumper = EMERGENCY;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   } else {
     if (emergency_sensors.bumper != SAFE) {
       emergency_sensors.bumper = SAFE;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   }
 
@@ -382,20 +356,17 @@ static void checkEmergencySensors(void) {
       local_cmd.read = NOT_READ;
       local_cmd.leftWheel = 0;
       local_cmd.rightWheel = 0;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       emergency_sensors.stopButton = EMERGENCY;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   } else {
     if (emergency_sensors.stopButton != SAFE) {
       emergency_sensors.stopButton = SAFE;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   }
 
@@ -406,20 +377,17 @@ static void checkEmergencySensors(void) {
       local_cmd.read = NOT_READ;
       local_cmd.leftWheel = 0;
       local_cmd.rightWheel = 0;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       emergency_sensors.floorSensor = EMERGENCY;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   } else {
     if (emergency_sensors.floorSensor != SAFE) {
       emergency_sensors.floorSensor = SAFE;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   }
 
@@ -430,20 +398,17 @@ static void checkEmergencySensors(void) {
       local_cmd.read = NOT_READ;
       local_cmd.leftWheel = 0;
       local_cmd.rightWheel = 0;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       emergency_sensors.temperature[0] = EMERGENCY;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   } else {
     if (emergency_sensors.temperature[0] != SAFE) {
       emergency_sensors.temperature[0] = SAFE;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   }
 
@@ -454,20 +419,17 @@ static void checkEmergencySensors(void) {
       local_cmd.read = NOT_READ;
       local_cmd.leftWheel = 0;
       local_cmd.rightWheel = 0;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       emergency_sensors.temperature[1] = EMERGENCY;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   } else {
     if (emergency_sensors.temperature[1] != SAFE) {
       emergency_sensors.temperature[1] = SAFE;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   }
 
@@ -478,20 +440,17 @@ static void checkEmergencySensors(void) {
       local_cmd.read = NOT_READ;
       local_cmd.leftWheel = 0;
       local_cmd.rightWheel = 0;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       emergency_sensors.temperature[2] = EMERGENCY;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   } else {
     if (emergency_sensors.temperature[2] != SAFE) {
       emergency_sensors.temperature[2] = SAFE;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   }
 
@@ -502,20 +461,17 @@ static void checkEmergencySensors(void) {
       local_cmd.read = NOT_READ;
       local_cmd.leftWheel = 0;
       local_cmd.rightWheel = 0;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       emergency_sensors.motorsOvercurrent[0] = EMERGENCY;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   } else {
     if (emergency_sensors.motorsOvercurrent[0] != SAFE) {
       emergency_sensors.motorsOvercurrent[0] = SAFE;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   }
 
@@ -526,20 +482,17 @@ static void checkEmergencySensors(void) {
       local_cmd.read = NOT_READ;
       local_cmd.leftWheel = 0;
       local_cmd.rightWheel = 0;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
       emergency_sensors.motorsOvercurrent[1] = EMERGENCY;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   } else {
     if (emergency_sensors.motorsOvercurrent[1] != SAFE) {
       emergency_sensors.motorsOvercurrent[1] = SAFE;
       emergency_sensors.read = NOT_READ;
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_EMERGENCY);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_EMERGENCY);
     }
   }
   // Release mutex
