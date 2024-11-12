@@ -35,15 +35,20 @@ static enum FlashError get_address_bank(uint8_t *address, enum FlashBank *out_fl
 static enum FlashError get_address_sector(uint8_t const *const kpku8Address, uint32_t *out_sector);
 static enum FlashError get_sector_start_address(enum FlashBank bank, uint32_t sector, uint8_t **out_address);
 
-void Flash_Read_Data(uint8_t *flash_address, uint8_t *read_buffer, uint32_t n_bytes) {
-  memcpy(read_buffer, flash_address, n_bytes);
+enum FlashError flash_read_data(uint8_t *flash_address, uint8_t *dest_buffer, uint32_t n_bytes) {
+  in_contract(dest_buffer != NULL, kFlashError_InvalidParameter);
+  in_contract(flash_address >= kFlashBank1StartAddrs && ((flash_address + n_bytes) < kFlashBank2EndAddrs),
+              kFlashError_InvalidAddress);
+  memcpy(dest_buffer, flash_address, n_bytes);
 }
 
 // Not ready to deal with rewriting code in flash.
-enum FlashError Flash_Write_Data(uint8_t *tgt_addrs, uint8_t *src_addrs, uint32_t n_bytes) {
+enum FlashError flash_write_data(uint8_t *flash_address, uint8_t *src_buffer, uint32_t n_bytes) {
   enum FlashError error = kFlashError_Ok;
 
-  in_contract(tgt_addrs >= kFlashBank1StartAddrs && ((tgt_addrs + n_bytes) < kFlashBank2EndAddrs),
+  in_contract(src_buffer != NULL, kFlashError_InvalidParameter);
+
+  in_contract(flash_address >= kFlashBank1StartAddrs && ((flash_address + n_bytes) < kFlashBank2EndAddrs),
               kFlashError_InvalidAddress);
 
   // Unlock the flash
@@ -51,7 +56,7 @@ enum FlashError Flash_Write_Data(uint8_t *tgt_addrs, uint8_t *src_addrs, uint32_
 
   uint32_t written_bytes = 0;
 
-  uint8_t *current_flash_addrs = tgt_addrs;
+  uint8_t *current_flash_addrs = flash_address;
 
   uint32_t current_sector;
   uint8_t *current_sector_start_addrs;
@@ -69,13 +74,13 @@ enum FlashError Flash_Write_Data(uint8_t *tgt_addrs, uint8_t *src_addrs, uint32_
 
     current_flash_addrs = current_sector_start_addrs;
 
-    Flash_Read_Data(current_sector_start_addrs, flash_write_buffer, kFlashSectorSizeBytes);
+    flash_read_data(current_sector_start_addrs, flash_write_buffer, kFlashSectorSizeBytes);
 
     flash_erase(current_bank, current_sector, 1);
 
     // Write data to scratch buffer
     uint32_t bytes_to_write = min(n_bytes - written_bytes, kFlashSectorSizeBytes - offset);
-    memcpy(flash_write_buffer + offset, src_addrs + written_bytes, bytes_to_write);
+    memcpy(flash_write_buffer + offset, src_buffer + written_bytes, bytes_to_write);
     written_bytes += bytes_to_write;
 
     // Write the modified buffer back to the sector
@@ -115,31 +120,31 @@ void flash_test() {
   while (true) {
     uint8_t *addrs = (uint8_t *)kFlashBank2StartAddrs - 5;
     uint8_t *start_addrs = addrs;
-    uint32_t write_result = Flash_Write_Data(addrs, (uint8_t *)data1, sizeof(data1));
+    uint32_t write_result = flash_write_data(addrs, (uint8_t *)data1, sizeof(data1));
     if (write_result != HAL_FLASH_ERROR_NONE) {
       __asm("BKPT #0");
     }
 
     addrs += 8;
 
-    write_result = Flash_Write_Data(addrs, (uint8_t *)data2, sizeof(data2));
+    write_result = flash_write_data(addrs, (uint8_t *)data2, sizeof(data2));
     if (write_result != HAL_FLASH_ERROR_NONE) {
       __asm("BKPT #0");
     }
     addrs += 8;
 
-    write_result = Flash_Write_Data(addrs, (uint8_t *)data3, sizeof(data3));
+    write_result = flash_write_data(addrs, (uint8_t *)data3, sizeof(data3));
     if (write_result != HAL_FLASH_ERROR_NONE) {
       __asm("BKPT #0");
     }
     addrs += 8;
 
-    write_result = Flash_Write_Data(addrs, (uint8_t *)data4, sizeof(data4));
+    write_result = flash_write_data(addrs, (uint8_t *)data4, sizeof(data4));
     if (write_result != HAL_FLASH_ERROR_NONE) {
       __asm("BKPT #0");
     }
 
-    Flash_Read_Data(start_addrs, (uint8_t *)buffer, buff_size);
+    flash_read_data(start_addrs, (uint8_t *)buffer, buff_size);
     __asm("BKPT #0");
     while (1)
       ;

@@ -24,12 +24,13 @@
 enum FlashError {
   kFlashError_Ok = 0,
   kFlashError_InvalidAddress,
+  kFlashError_InvalidParameter,
   kFlashError_Unknown = -1,
 };
 
 // Public functions
-void Flash_Read_Data(uint8_t *flash_address, uint8_t *read_buffer, uint32_t n_bytes);
+enum FlashError flash_read_data(uint8_t *flash_address, uint8_t *dest_buffer, uint32_t n_bytes);
 
-enum FlashError Flash_Write_Data(uint8_t *tgt_addrs, uint8_t *src_addrs, uint32_t n_bytes);
+enum FlashError flash_write_data(uint8_t *flash_address, uint8_t *src_buffer, uint32_t n_bytes);
 
 void flash_test();
