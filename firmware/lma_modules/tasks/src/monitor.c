@@ -10,13 +10,15 @@
 
 struct tasks_things_t {
   osThreadId_t thread_id;
-  uint32_t *last_active_time;
+  uint32_t loop_start;
+  uint32_t loop_end;
   uint32_t period_ticks;
+  bool read;
 };
 
 struct task_data_t {
   const char *task_name;
-  int32_t used_percentage;
+  int32_t ticks_in_loop;
 };
 
 static struct tasks_things_t tasks_things[kMaxNumberOfTasks];
@@ -29,26 +31,32 @@ void initialize_array() {
   osKernelLock();
   if (initialized == false) {
     for (uint32_t i = 0; i < kMaxNumberOfTasks; i++) {
-      tasks_things[i] = (struct tasks_things_t){NULL, NULL, 0};
+      tasks_things[i] = (struct tasks_things_t){NULL, 0, 0, 0, true};
     }
   }
   initialized = true;
   osKernelUnlock();
 }
 
-void subscribe(uint32_t *last_active_time_addrs, uint32_t period_ticks) {
+monitor_id_t subscribe(uint32_t period_ticks) {
   osKernelLock();
   if (!initialized) {
     initialize_array();
   }
+
+  monitor_id_t id = subscribed_tasks;
   tasks_things[subscribed_tasks] = (struct tasks_things_t){
-      .thread_id = osThreadGetId(), .last_active_time = last_active_time_addrs, .period_ticks = period_ticks};
+      .thread_id = osThreadGetId(), .loop_start = osKernelGetTickCount(), .period_ticks = period_ticks};
   tasks_data[subscribed_tasks] =
-      (struct task_data_t){.task_name = osThreadGetName(osThreadGetId()), .used_percentage = 0};
+      (struct task_data_t){.task_name = osThreadGetName(osThreadGetId()), .ticks_in_loop = 0};
   subscribed_tasks++;
 
   osKernelUnlock();
+  return id;
 }
+
+void loop_start(monitor_id_t id) { tasks_things[id].loop_start = osKernelGetTickCount(); }
+void loop_end(monitor_id_t id) { tasks_things[id].loop_end = osKernelGetTickCount(); }
 
 void monitor_task(void *argument) {
   initialize_array();
@@ -60,10 +68,15 @@ void monitor_task(void *argument) {
         break;
       }
 
-      uint32_t delta_time = current_time - *(current_task.last_active_time);
+      uint32_t delta_time = current_time - current_task.loop_start;
 
-      tasks_data[i].used_percentage =
-          ((current_task.period_ticks - delta_time) * 100) / current_task.period_ticks;
+      tasks_data[i].ticks_in_loop =
+          // (current_task.loop_end - current_task.loop_start) * 100 / current_task.period_ticks;
+          (current_task.loop_end - current_task.loop_start);
+
+      tasks_data[i].ticks_in_loop =
+          // (current_task.loop_end - current_task.loop_start) * 100 / current_task.period_ticks;
+          (current_task.loop_end - current_task.loop_start);
 
       if (delta_time > current_task.period_ticks) {
         // TODO
