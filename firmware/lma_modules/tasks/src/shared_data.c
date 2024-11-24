@@ -1,5 +1,8 @@
 #include "shared_data.h"
 
+// Synchronization objects.
+struct mpmc_t laser_mpmc;
+
 // Sensors
 batteryStruct battery_sctruct;
 motorsCurrentStruct motors_current;
