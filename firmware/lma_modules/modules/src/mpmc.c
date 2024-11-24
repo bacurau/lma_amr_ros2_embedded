@@ -1,38 +1,25 @@
-// #include <FreeRTOS.h>
-#include "cmsis_os.h"
+#include <assert.h>
+
 #include "cmsis_os2.h"
 #include "utils.h"
 
-// TODO move to header
-#include <stdint.h>
-typedef uint32_t mpmc_bitfield;
+//
+#include "mpmc.h"
 
-struct mpmc_t {
-  uint8_t number_of_registered_tasks;
-  uint32_t registered_bitfields;
-  void* data;
-  osEventFlagsId_t evt_id;
-  osMutexId_t mutex;
-};
-
-enum mpmc_error_t {
-  MPMC_OK,
-  MPMC_TIMEOUT,
-  MPMC_UNKNOWN,
-  MPMC_ISR,
-  MPMC_TODO,
-  MPMC_INCONSITENT,
-};
-
-void mpmc_init(struct mpmc_t* mpmc, osEventFlagsId_t mutex, osEventFlagsId_t evt_id, void* data) {
+void mpmc_init(struct mpmc_t* mpmc, void* data) {
   mpmc->data = data;
   mpmc->number_of_registered_tasks = 0;
   mpmc->registered_bitfields = 0;
-  mpmc->evt_id = evt_id;
-  mpmc->mutex = mutex;
+  mpmc->mutex = osMutexNew(NULL);
+  assert(mpmc->mutex != NULL);
+  mpmc->evt_id = osEventFlagsNew(NULL);
+  assert(mpmc->evt_id != NULL);
+  mpmc->configured = true;
 }
 
-enum mpmc_error_t registerForNotifications(struct mpmc_t* mpmc, mpmc_bitfield* out_bitfield) {
+enum mpmc_error_t mpmc_register_for_notification(struct mpmc_t* mpmc, mpmc_bitfield* out_bitfield) {
+  osKernelLock();
+  assert(mpmc->configured);
   // TODO remove this magic number
   // Its 31 since this is the maximum amount available for event flags, as the msb is used for error
   // signaling.
@@ -41,13 +28,13 @@ enum mpmc_error_t registerForNotifications(struct mpmc_t* mpmc, mpmc_bitfield* o
   *out_bitfield = 1 << mpmc->number_of_registered_tasks;
   mpmc->number_of_registered_tasks += 1;
   mpmc->registered_bitfields |= *out_bitfield;
-
+  osKernelUnlock();
   return MPMC_OK;
 }
 
 // Due the use of a mutex, it can't be used inside a ISR.
-enum mpmc_error_t wait_for_data(struct mpmc_t* mpmc, mpmc_bitfield bitfield, uint32_t timeout,
-                                void** const data) {
+enum mpmc_error_t mpmc_read_start(struct mpmc_t* mpmc, mpmc_bitfield bitfield, uint32_t timeout,
+                                  void** const data) {
   enum mpmc_error_t err = MPMC_OK;
 
   const uint32_t tic = osKernelGetTickCount();
@@ -117,7 +104,7 @@ enum mpmc_error_t wait_for_data(struct mpmc_t* mpmc, mpmc_bitfield bitfield, uin
   return err;
 }
 
-enum mpmc_error_t end_read(struct mpmc_t* mpmc) {
+enum mpmc_error_t mpmc_read_end(struct mpmc_t* mpmc) {
   // osOK:             the mutex has been correctly released.
   // osErrorResource:  the mutex could not be released (mutex was not acquired or running thread is not the
   //                   owner).
@@ -146,7 +133,7 @@ enum mpmc_error_t end_read(struct mpmc_t* mpmc) {
   return err;
 }
 
-enum mpmc_error_t write_start(struct mpmc_t* mpmc, uint32_t timeout, void** const data) {
+enum mpmc_error_t mpmc_write_start(struct mpmc_t* mpmc, uint32_t timeout, void** const data) {
   enum mpmc_error_t err;
   const uint32_t cmsis_err = osMutexAcquire(mpmc->mutex, timeout);
   // osOK: the mutex has been obtained.
@@ -176,4 +163,4 @@ enum mpmc_error_t write_start(struct mpmc_t* mpmc, uint32_t timeout, void** cons
   return err;
 }
 
-enum mpmc_error_t write_end(struct mpmc_t* mpmc) { return end_read(mpmc); }
+enum mpmc_error_t mpmc_write_end(struct mpmc_t* mpmc) { return mpmc_read_end(mpmc); }
