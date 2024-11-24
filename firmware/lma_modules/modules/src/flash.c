@@ -40,6 +40,7 @@ enum FlashError flash_read_data(uint8_t *flash_address, uint8_t *dest_buffer, ui
   in_contract(flash_address >= kFlashBank1StartAddrs && ((flash_address + n_bytes) < kFlashBank2EndAddrs),
               kFlashError_InvalidAddress);
   memcpy(dest_buffer, flash_address, n_bytes);
+  return kFlashError_Ok;
 }
 
 // Not ready to deal with rewriting code in flash.
