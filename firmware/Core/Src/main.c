@@ -27,13 +27,16 @@
 #include "eth.h"
 #include "i2c.h"
 #include "spi.h"
+#include "stm32h7xx_hal_flash.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "error_handling.h"
+#include "tasks_init.h"
+#include "assert.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -160,6 +163,7 @@ int main(void)
   MX_TIM13_Init();
   MX_TIM16_Init();
   /* USER CODE BEGIN 2 */
+  tasks_init();
 
   /* USER CODE END 2 */
 

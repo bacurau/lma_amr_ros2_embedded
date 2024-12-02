@@ -2,6 +2,7 @@
 
 // Private includes.
 #include "cmsis_os2.h"
+#include "shared_data.h"
 #include "tasks_parameters.h"
 
 // C standard library
@@ -59,6 +60,9 @@ void loop_start(monitor_id_t id) { tasks_things[id].loop_start = osKernelGetTick
 void loop_end(monitor_id_t id) { tasks_things[id].loop_end = osKernelGetTickCount(); }
 
 void monitor_task(void *argument) {
+  // TODO remove used for testing
+  static uint32_t last_report_time = 0;
+
   initialize_array();
   for (;;) {
     uint32_t current_time = osKernelGetTickCount();
@@ -80,7 +84,13 @@ void monitor_task(void *argument) {
 
       if (delta_time > current_task.period_ticks) {
         // TODO
-        __asm__("BKPT #0");
+        // __asm__("BKPT #0");
+        if (osKernelGetTickCount() - last_report_time > ms_to_ticks(1000)) {
+          last_report_time = osKernelGetTickCount();
+          task_missed_deadline_name = tasks_data[i].task_name;
+          task_missed_deadline_amount = delta_time;
+          task_missed_deadline_sent = false;
+        }
       }
     }
     osDelayUntil(current_time + kMonitorTaskDelayTicks);

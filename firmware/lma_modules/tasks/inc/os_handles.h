@@ -15,7 +15,7 @@ extern osTimerId_t sensorAcquisitionTimerHandle;
 extern osMutexId_t statusMutexHandle;
 extern osMutexId_t batteryStatusMutexHandle;
 extern osMutexId_t ultrassonicMutexHandle;
-extern osMutexId_t laserMutexHandle;
+// extern osMutexId_t laserMutexHandle;
 extern osMutexId_t encoderMutexHandle;
 extern osMutexId_t LCDDataMutexHandle;
 

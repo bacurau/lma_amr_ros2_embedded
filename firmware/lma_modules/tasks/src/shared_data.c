@@ -1,15 +1,21 @@
 #include "shared_data.h"
 
 // Synchronization objects.
+struct mpmc_t battery_mpmc;
+struct mpmc_t motors_mpmc;
 struct mpmc_t laser_mpmc;
+struct mpmc_t ultrassonic_sensors_mpmc;
+struct mpmc_t temp_sensors_mpmc;
+struct mpmc_t encoder_mpmc;
+struct mpmc_t emergency_sensors_mpmc;
 
 // Sensors
 batteryStruct battery_sctruct;
-motorsCurrentStruct motors_current;
-laserSensorsStruct laser_sensors_struct;
-ultrassonicSensorsStruct ultrassonic_sensors_struct;
-tempSensorsStruct temp_sensors_struct;
-encoderStruct encoder_struct;
+// motorsCurrentStruct motors_current;
+// laserSensorsStruct laser_sensors_struct;
+// ultrassonicSensorsStruct ultrassonic_sensors_struct;
+// tempSensorsStruct temp_sensors_struct;
+// encoderStruct encoder_struct;
 EmergencySensorsStruct emergency_sensors;
 
 // Misc
@@ -58,3 +64,8 @@ unsigned char ucRXBuff;
 
 // // LM75 variables
 // float fTemperatures[NUMBER_LM75];
+
+// TODO used for testing will be removed
+bool task_missed_deadline_sent = true;
+const char* task_missed_deadline_name = NULL;
+uint32_t task_missed_deadline_amount = 0;

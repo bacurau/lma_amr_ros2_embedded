@@ -4,14 +4,18 @@
 #include "cmsis_os2.h"
 
 // stdlib
+#include <assert.h>
 #include <stdio.h>
 
 // STM32
 #include "main.h"
 
 // Own code
+#include "monitor.h"
+#include "mpmc.h"
 #include "os_handles.h"
 #include "shared_data.h"
+#include "tasks_parameters.h"
 
 // Private variables
 
@@ -22,7 +26,7 @@
  * @retval None
  */
 /* USER CODE END Header_SystemController */
-void SystemController(void *argument) {
+void SystemController(void* argument) {
   /* USER CODE BEGIN SystemController */
 
   // Temporary motors commands
@@ -41,22 +45,35 @@ void SystemController(void *argument) {
   system_mode_status.emergency_cause = NO_EMERGENCY;
 
   // Wait for wakeUpEventFlag set by InitializeSystem task
-  osEventFlagsWait(wakeUpEventFlagHandle, WAKE_UP_EVENT_FLAG, osFlagsNoClear,
-                   osWaitForever);
+  osEventFlagsWait(wakeUpEventFlagHandle, WAKE_UP_EVENT_FLAG, osFlagsNoClear, osWaitForever);
 
   // After configuration, the system starts in the mode ROS
   system_mode_status.mode = INIT_MODE;
 
+  mpmc_bitfield laser_mpmc_bitfield = 0;
+  mpmc_bitfield ultrassonic_sensors_mpmc_bitfield = 0;
+  osDelay(10000);  // Temporary delay to allow the sensor task to initialized the mpmc
+  assert(mpmc_register_for_notification(&laser_mpmc, &laser_mpmc_bitfield) == MPMC_OK);
+  assert(mpmc_register_for_notification(&ultrassonic_sensors_mpmc, &ultrassonic_sensors_mpmc_bitfield) ==
+         MPMC_OK);
+
+  monitor_id_t monitor_id = subscribe(kSensorsReadingTaskDelayTicks);
+
   /* Infinite loop */
   for (;;) {
+    // // TODO this is for testing the monitor task:
+    // if ((osKernelGetTickCount() / ms_to_ticks(1000)) % 2 == 1) {
+    //   osDelay(ms_to_ticks(50));
+    // }
+
+    loop_end(monitor_id);
     // Wait for thread flags (the thread flags are defined in main.h)
     if (system_mode_status.mode == LOCAL)
-      threadFlags =
-          osThreadFlagsWait(SYSTEM_CONTROLLER_FLAG_ALL, osFlagsWaitAny, 50);
+      threadFlags = osThreadFlagsWait(SYSTEM_CONTROLLER_FLAG_ALL, osFlagsWaitAny, 50);
     else
       threadFlags =
-          osThreadFlagsWait(SYSTEM_CONTROLLER_FLAG_ALL, osFlagsWaitAny,
-                            TICKS_SYSTEM_CONTROLLER_TIMEOUT);
+          osThreadFlagsWait(SYSTEM_CONTROLLER_FLAG_ALL, osFlagsWaitAny, TICKS_SYSTEM_CONTROLLER_TIMEOUT);
+    loop_start(monitor_id);
 
     // If a button was pressed verify if MODE changed
     if (threadFlags == SYSTEM_CONTROLLER_FLAG_MODE) {
@@ -69,8 +86,7 @@ void SystemController(void *argument) {
 
           // Send a ThreadFlag to System controller to sinalize that a new ROS
           // command is available
-          osThreadFlagsSet(SystemControllerTaskHandle,
-                           SYSTEM_CONTROLLER_FLAG_ROS_CMD);
+          osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_ROS_CMD);
 
           /*ROS_cmd.read = NOT_READ;
   ROS_cmd.leftWheel = 0;
@@ -131,8 +147,7 @@ local_cmd.rightWheel = 0;*/
 
       // Send a ThreadFlag to System controller to sinalize that a new ROS
       // command is available
-      osThreadFlagsSet(SystemControllerTaskHandle,
-                       SYSTEM_CONTROLLER_FLAG_ROS_CMD);
+      osThreadFlagsSet(SystemControllerTaskHandle, SYSTEM_CONTROLLER_FLAG_ROS_CMD);
     } else {
       // clean the emergency timeout cause
       system_mode_status.emergency_cause &= ~COMMUNICATION_TIMEOUT;
@@ -256,81 +271,79 @@ local_cmd.rightWheel = 0;*/
     // ultrassound obstacle identification Check if ultrassonics are being
     // updated
     // Acquire the mutex
-    osMutexAcquire(ultrassonicMutexHandle, osWaitForever);
+    ultrassonicSensorsStruct* ultrassonic_sensors;
+    if (mpmc_read_start(&ultrassonic_sensors_mpmc, ultrassonic_sensors_mpmc_bitfield, 10,
+                        (void**)&ultrassonic_sensors) == MPMC_OK) {
+      if (ultrassonic_sensors->ultrassonicSensors[0] < ULTRASSOUND_THRESHOLD)
+        system_mode_status.emergency_cause |= ULTRASSOUND_FRONT;
+      else
+        system_mode_status.emergency_cause &= ~ULTRASSOUND_FRONT;
 
-    if (ultrassonic_sensors_struct.ultrassonicSensors[0] <
-        ULTRASSOUND_THRESHOLD)
-      system_mode_status.emergency_cause |= ULTRASSOUND_FRONT;
-    else
-      system_mode_status.emergency_cause &= ~ULTRASSOUND_FRONT;
+      if (ultrassonic_sensors->ultrassonicSensors[1] < ULTRASSOUND_THRESHOLD)
+        system_mode_status.emergency_cause |= ULTRASSOUND_LEFT;
+      else
+        system_mode_status.emergency_cause &= ~ULTRASSOUND_LEFT;
 
-    if (ultrassonic_sensors_struct.ultrassonicSensors[1] <
-        ULTRASSOUND_THRESHOLD)
-      system_mode_status.emergency_cause |= ULTRASSOUND_LEFT;
-    else
-      system_mode_status.emergency_cause &= ~ULTRASSOUND_LEFT;
+      if (ultrassonic_sensors->ultrassonicSensors[2] < ULTRASSOUND_THRESHOLD)
+        system_mode_status.emergency_cause |= ULTRASSOUND_RIGHT;
+      else
+        system_mode_status.emergency_cause &= ~ULTRASSOUND_RIGHT;
 
-    if (ultrassonic_sensors_struct.ultrassonicSensors[2] <
-        ULTRASSOUND_THRESHOLD)
-      system_mode_status.emergency_cause |= ULTRASSOUND_RIGHT;
-    else
-      system_mode_status.emergency_cause &= ~ULTRASSOUND_RIGHT;
-
-    if (ultrassonic_sensors_struct.ultrassonicSensors[3] <
-        ULTRASSOUND_THRESHOLD)
-      system_mode_status.emergency_cause |= ULTRASSOUND_BACK;
-    else
-      system_mode_status.emergency_cause &= ~ULTRASSOUND_BACK;
-
-    // Release mutex
-    osMutexRelease(ultrassonicMutexHandle);
+      if (ultrassonic_sensors->ultrassonicSensors[3] < ULTRASSOUND_THRESHOLD)
+        system_mode_status.emergency_cause |= ULTRASSOUND_BACK;
+      else
+        system_mode_status.emergency_cause &= ~ULTRASSOUND_BACK;
+      mpmc_read_end(&ultrassonic_sensors_mpmc);
+    }
 
     // Check if the system will enter in pre emergency mode due laser obtacle
     // identification Check if lasers are being updated
-    osMutexAcquire(laserMutexHandle, osWaitForever);
+    laserSensorsStruct* laser_sensors_struct;
+    if (mpmc_read_start(&laser_mpmc, laser_mpmc_bitfield, 10, (void**)&laser_sensors_struct) == MPMC_OK) {
+      if (laser_sensors_struct->laserSensors[0] < LASER_THRESHOLD)
+        system_mode_status.emergency_cause |= LASER_FRONT_LEFT;
+      else
+        system_mode_status.emergency_cause &= ~LASER_FRONT_LEFT;
 
-    if (laser_sensors_struct.laserSensors[0] < LASER_THRESHOLD)
-      system_mode_status.emergency_cause |= LASER_FRONT_LEFT;
-    else
-      system_mode_status.emergency_cause &= ~LASER_FRONT_LEFT;
+      if (laser_sensors_struct->laserSensors[1] < LASER_THRESHOLD)
+        system_mode_status.emergency_cause |= LASER_FRONT_RIGHT;
+      else
+        system_mode_status.emergency_cause &= ~LASER_FRONT_RIGHT;
 
-    if (laser_sensors_struct.laserSensors[1] < LASER_THRESHOLD)
-      system_mode_status.emergency_cause |= LASER_FRONT_RIGHT;
-    else
-      system_mode_status.emergency_cause &= ~LASER_FRONT_RIGHT;
+      if (laser_sensors_struct->laserSensors[2] < LASER_THRESHOLD)
+        system_mode_status.emergency_cause |= LASER_LEFT_LEFT;
+      else
+        system_mode_status.emergency_cause &= ~LASER_LEFT_LEFT;
 
-    if (laser_sensors_struct.laserSensors[2] < LASER_THRESHOLD)
-      system_mode_status.emergency_cause |= LASER_LEFT_LEFT;
-    else
-      system_mode_status.emergency_cause &= ~LASER_LEFT_LEFT;
+      if (laser_sensors_struct->laserSensors[3] < LASER_THRESHOLD)
+        system_mode_status.emergency_cause |= LASER_LEFT_RIGHT;
+      else
+        system_mode_status.emergency_cause &= ~LASER_LEFT_RIGHT;
 
-    if (laser_sensors_struct.laserSensors[3] < LASER_THRESHOLD)
-      system_mode_status.emergency_cause |= LASER_LEFT_RIGHT;
-    else
-      system_mode_status.emergency_cause &= ~LASER_LEFT_RIGHT;
+      if (laser_sensors_struct->laserSensors[4] < LASER_THRESHOLD)
+        system_mode_status.emergency_cause |= LASER_RIGHT_LEFT;
+      else
+        system_mode_status.emergency_cause &= ~LASER_RIGHT_LEFT;
 
-    if (laser_sensors_struct.laserSensors[4] < LASER_THRESHOLD)
-      system_mode_status.emergency_cause |= LASER_RIGHT_LEFT;
-    else
-      system_mode_status.emergency_cause &= ~LASER_RIGHT_LEFT;
+      if (laser_sensors_struct->laserSensors[5] < LASER_THRESHOLD)
+        system_mode_status.emergency_cause |= LASER_RIGHT_LEFT;
+      else
+        system_mode_status.emergency_cause &= ~LASER_RIGHT_LEFT;
 
-    if (laser_sensors_struct.laserSensors[5] < LASER_THRESHOLD)
-      system_mode_status.emergency_cause |= LASER_RIGHT_LEFT;
-    else
-      system_mode_status.emergency_cause &= ~LASER_RIGHT_LEFT;
+      if (laser_sensors_struct->laserSensors[6] < LASER_THRESHOLD)
+        system_mode_status.emergency_cause |= LASER_BACK_LEFT;
+      else
+        system_mode_status.emergency_cause &= ~LASER_BACK_LEFT;
 
-    if (laser_sensors_struct.laserSensors[6] < LASER_THRESHOLD)
-      system_mode_status.emergency_cause |= LASER_BACK_LEFT;
-    else
-      system_mode_status.emergency_cause &= ~LASER_BACK_LEFT;
+      if (laser_sensors_struct->laserSensors[7] < LASER_THRESHOLD)
+        system_mode_status.emergency_cause |= LASER_BACK_RIGHT;
+      else
+        system_mode_status.emergency_cause &= ~LASER_BACK_RIGHT;
 
-    if (laser_sensors_struct.laserSensors[7] < LASER_THRESHOLD)
-      system_mode_status.emergency_cause |= LASER_BACK_RIGHT;
-    else
-      system_mode_status.emergency_cause &= ~LASER_BACK_RIGHT;
-
-    // Release mutex
-    osMutexRelease(laserMutexHandle);
+      // Release mutex
+      // osMutexRelease(laserMutexHandle);
+      mpmc_write_end(&laser_mpmc);
+    }
 
     // If the system is not in EMERGENCY put the system in SAFE or PRE_EMERGECY
     // Mode
@@ -343,8 +356,7 @@ local_cmd.rightWheel = 0;*/
 
     // If the system in EMERGENCY status and EMERGENCY is enabled, stops the
     // motors
-    if ((system_mode_status.emergency_status == EMERGENCY) &&
-        EMERGENCY_ENABLE) {
+    if ((system_mode_status.emergency_status == EMERGENCY) && EMERGENCY_ENABLE) {
       // Stop motors immediately
       cMotorCmd = STOP_CMD;
       motorLeftCmd = 0;

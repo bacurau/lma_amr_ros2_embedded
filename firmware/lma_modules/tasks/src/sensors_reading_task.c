@@ -1,4 +1,8 @@
 // Private includes.
+// C std
+#include <assert.h>
+#include <string.h>
+
 // RTOS
 #include "FreeRTOS.h"
 #include "cmsis_os2.h"
@@ -11,10 +15,13 @@
 
 // Own code
 #include "LIDAR-Lite_v3.h"
+#include "monitor.h"
 #include "motors_controller.h"
+#include "mpmc.h"
 #include "os_flags.h"
 #include "os_handles.h"
 #include "shared_data.h"
+#include "tasks_parameters.h"
 
 // private functions
 static void checkEmergencySensors(void);
@@ -29,6 +36,9 @@ static unsigned int uiContAvg = 0, uiContAvgStopped = 0;
 
 // LIDAR-Lite variables
 static int iDists[NUMBER_LIDAR_LITE];
+
+mpmc_bitfield motors_mpmc_bitfield = 0;
+mpmc_bitfield temp_sensors_mpmc_bitfield = 0;
 
 // Public variables
 unsigned short int sADC1[5], sADC2[4], sADC3[5];
@@ -132,11 +142,25 @@ lidar_getI2CID(id);*/
   // Software timer option
   osTimerStart(sensorAcquisitionTimerHandle, SENSORS_TIMER_PERIOD);
 
+  // Subscribe to mpmcs
+  assert(mpmc_register_for_notification(&motors_mpmc, &motors_mpmc_bitfield) == MPMC_OK);
+  assert(mpmc_register_for_notification(&temp_sensors_mpmc, &temp_sensors_mpmc_bitfield) == MPMC_OK);
+
+  monitor_id_t monitor_id = subscribe(kSensorsReadingTaskDelayTicks);
+
   /* Infinite loop */
   for (;;) {
-    // Wait for the timer to send a periodic event flag (period defined by
-    // PUBLISHER_PERIOD_MS)
+    loop_end(monitor_id);
+    // Wait for the timer to send a periodic event flag (period defined by PUBLISHER_PERIOD_MS)
     osThreadFlagsWait(SENSORS_READING_TIMER_INTERRUPT, osFlagsWaitAny, osWaitForever);
+    loop_start(monitor_id);
+
+    bool is_stopped = true;
+
+    // // TODO this is for testing the monitor task:
+    // if ((osKernelGetTickCount() / ms_to_ticks(1000)) % 2 == 0) {
+    //   osDelay(ms_to_ticks(50));
+    // }
 
     // TEST: change mode when the button is pressed
     /*if(HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin))
@@ -152,31 +176,43 @@ lidar_getI2CID(id);*/
     lidar_distance_all(1, iDists);
     // Check if encoders are being used by systemController or sensorsReading
     // tasks
-    osMutexAcquire(laserMutexHandle, osWaitForever);
-    laser_sensors_struct.sent = NO;
-    laser_sensors_struct.laserSensors[0] = ((float)iDists[0] / 100);  // range_front_left_msg
-    laser_sensors_struct.laserSensors[1] = ((float)iDists[1] / 100);  // range_front_right_msg
-    laser_sensors_struct.laserSensors[2] = ((float)iDists[2] / 100);  // range_left_left_msg
-    laser_sensors_struct.laserSensors[3] = ((float)iDists[3] / 100);  // range_left_right_msg
-    laser_sensors_struct.laserSensors[4] = ((float)iDists[4] / 100);  // range_right_left_msg
-    laser_sensors_struct.laserSensors[5] = ((float)iDists[5] / 100);  // range_right_right_msg
-    laser_sensors_struct.laserSensors[6] = ((float)iDists[6] / 100);  // range_back_left_msg
-    laser_sensors_struct.laserSensors[7] = ((float)iDists[7] / 100);  // range_back_right_msg
-    // Release the mutex
-    osMutexRelease(laserMutexHandle);
+
+    laserSensorsStruct *laser_sensors_struct = NULL;
+
+    if (mpmc_write_start(&laser_mpmc, 10, (void **)&laser_sensors_struct) == MPMC_OK) {
+      laser_sensors_struct->laserSensors[0] = ((float)iDists[0] / 100);  // range_front_left_msg
+      laser_sensors_struct->laserSensors[1] = ((float)iDists[1] / 100);  // range_front_right_msg
+      laser_sensors_struct->laserSensors[2] = ((float)iDists[2] / 100);  // range_left_left_msg
+      laser_sensors_struct->laserSensors[3] = ((float)iDists[3] / 100);  // range_left_right_msg
+      laser_sensors_struct->laserSensors[4] = ((float)iDists[4] / 100);  // range_right_left_msg
+      laser_sensors_struct->laserSensors[5] = ((float)iDists[5] / 100);  // range_right_right_msg
+      laser_sensors_struct->laserSensors[6] = ((float)iDists[6] / 100);  // range_back_left_msg
+      laser_sensors_struct->laserSensors[7] = ((float)iDists[7] / 100);  // range_back_right_msg
+      mpmc_write_end(&laser_mpmc);
+    }
 
     // Get encoders readings
     motorsReadEncoder(&temp_encoder_data);
     // Check if encoders are being used by systemController or sensorsReading
     // tasks
-    osMutexAcquire(encoderMutexHandle, osWaitForever);
-    encoder_struct.sent = NO;
-    encoder_struct.positionLeft = temp_encoder_data.positionLeft;
-    encoder_struct.positionRight = temp_encoder_data.positionRight;
-    encoder_struct.velocityLeft = temp_encoder_data.velocityLeft;
-    encoder_struct.velocityRight = temp_encoder_data.velocityRight;
+
+    encoderStruct *encoder_struct = NULL;
+
+    if (mpmc_write_start(&encoder_mpmc, 10, (void **)&encoder_struct) == MPMC_OK) {
+      encoder_struct->sent = NO;
+      encoder_struct->positionLeft = temp_encoder_data.positionLeft;
+      encoder_struct->positionRight = temp_encoder_data.positionRight;
+      encoder_struct->velocityLeft = temp_encoder_data.velocityLeft;
+      encoder_struct->velocityRight = temp_encoder_data.velocityRight;
+      if (encoder_struct->velocityLeft == 0 && encoder_struct->velocityRight == 0) {
+        is_stopped = true;
+      } else {
+        is_stopped = false;
+      }
+      mpmc_write_end(&encoder_mpmc);
+    }
+
     // Release the mutex
-    osMutexRelease(encoderMutexHandle);
 
     /*// Get currents and voltages from INA219
 INA219readAll(INA219Readings);
@@ -211,30 +247,35 @@ osMutexRelease(voltageCurrentMutexHandle);
 
 LM75readAll(fTemperatures);
 
-// Check if temperature is being sent
-// Acquire the mutex
-osMutexAcquire(temperatureMutexHandle, osWaitForever);
-    temp_sensors_struct.sent = NO;
-    temp_sensors_struct.tempAir = fTemperatures[0];
-    temp_sensors_struct.tempBattery = fTemperatures[1];
-    temp_sensors_struct.tempLeftMotor = fTemperatures[2];
-    temp_sensors_struct.tempRightMotor = fTemperatures[3];
-osMutexRelease(temperatureMutexHandle);*/
 
+*/
+
+    tempSensorsStruct temp_sensors;
+    if (mpmc_write_start(&temp_sensors_mpmc, 10, (void **)&temp_sensors) == MPMC_OK) {
+      temp_sensors.sent = NO;
+      // TODO not sure why this is commented
+      // temp_sensors.tempAir = fTemperatures[0];
+      // temp_sensors.tempBattery = fTemperatures[1];
+      // temp_sensors.tempLeftMotor = fTemperatures[2];
+      // temp_sensors.tempRightMotor = fTemperatures[3];
+      mpmc_write_end(&temp_sensors_mpmc);
+    }
     // Read analog sensors (stored in sADCX[] by DMA)
     //  Check if ultrassonic sensors are being sent
     //  Acquire the mutex
-    osMutexAcquire(ultrassonicMutexHandle, osWaitForever);
-    ultrassonic_sensors_struct.sent = NO;
-    ultrassonic_sensors_struct.ultrassonicSensors[0] =
-        (sADC1[0] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
-    ultrassonic_sensors_struct.ultrassonicSensors[1] =
-        (sADC2[0] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
-    ultrassonic_sensors_struct.ultrassonicSensors[2] =
-        (sADC3[0] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
-    ultrassonic_sensors_struct.ultrassonicSensors[3] =
-        (sADC1[1] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
-    osMutexRelease(ultrassonicMutexHandle);
+    ultrassonicSensorsStruct *ultrassonic_sensors;
+    if (mpmc_write_start(&ultrassonic_sensors_mpmc, 10, (void **)&ultrassonic_sensors) == MPMC_OK) {
+      ultrassonic_sensors->sent = NO;
+      ultrassonic_sensors->ultrassonicSensors[0] =
+          (sADC1[0] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
+      ultrassonic_sensors->ultrassonicSensors[1] =
+          (sADC2[0] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
+      ultrassonic_sensors->ultrassonicSensors[2] =
+          (sADC3[0] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
+      ultrassonic_sensors->ultrassonicSensors[3] =
+          (sADC1[1] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
+      mpmc_write_end(&ultrassonic_sensors_mpmc);
+    }
 
     // Read motors current
     // motors_current.sent = NO;
@@ -242,7 +283,6 @@ osMutexRelease(temperatureMutexHandle);*/
     // MOTOR_CURRENT_LINEAR_COEF; motors_current.drightMotor =
     // sADC3[4]*MOTOR_CURRENT_ANGULAR_COEF + MOTOR_CURRENT_LINEAR_COEF;
 
-    temp_sensors_struct.sent = NO;
     TEST_LEFT_MOTOR_CURRENT = sADC1[4] * MOTOR_CURRENT_ANGULAR_COEF + MOTOR_CURRENT_LINEAR_COEF;
     TEST_RIGHT_MOTOR_CURRENT = sADC3[4] * MOTOR_CURRENT_ANGULAR_COEF + MOTOR_CURRENT_LINEAR_COEF;
 
@@ -252,8 +292,7 @@ osMutexRelease(temperatureMutexHandle);*/
     uiContAvg++;
 
     // Averaging battery voltage when the vehicle is stopped
-    if (cInitBat == 0 || (encoder_struct.velocityLeft == 0 && encoder_struct.velocityRight == 0 &&
-                          motor_cmd.leftWheel == 0 && motor_cmd.rightWheel == 0)) {
+    if (cInitBat == 0 || (is_stopped && motor_cmd.leftWheel == 0 && motor_cmd.rightWheel == 0)) {
       dVolAvgStopped += sADC2[1];
       uiContAvgStopped++;
     }
@@ -325,6 +364,22 @@ osMutexRelease(temperatureMutexHandle);*/
 }
 
 static void checkEmergencySensors(void) {
+  // Read all structs
+  motorsCurrentStruct *motors_current_temp = NULL;
+  motorsCurrentStruct motors_current = {0};
+  if (mpmc_read_start(&motors_mpmc, motors_mpmc_bitfield, 10, (void **)&motors_current_temp) == MPMC_OK) {
+    memcpy(&motors_current, motors_current_temp, sizeof(motorsCurrentStruct));
+    mpmc_read_end(&motors_mpmc);
+  }
+
+  tempSensorsStruct *temp_sensors_temp = NULL;
+  tempSensorsStruct temp_sensors = {0};
+  if (mpmc_read_start(&temp_sensors_mpmc, temp_sensors_mpmc_bitfield, 10, (void **)&temp_sensors_temp) ==
+      MPMC_OK) {
+    memcpy(&temp_sensors, temp_sensors_temp, sizeof(tempSensorsStruct));
+    mpmc_read_end(&temp_sensors_mpmc);
+  }
+
   // Check if it is emergency due overheat
   osMutexAcquire(statusMutexHandle, osWaitForever);
 
@@ -392,7 +447,7 @@ static void checkEmergencySensors(void) {
   }
 
   // Check if the battery is overheated
-  if (temp_sensors_struct.tempBattery > BATTERY_TEMP_THRESHOLD) {
+  if (temp_sensors.tempBattery > BATTERY_TEMP_THRESHOLD) {
     if (emergency_sensors.temperature[0] != EMERGENCY) {
       // Stop Motor
       local_cmd.read = NOT_READ;
@@ -413,7 +468,7 @@ static void checkEmergencySensors(void) {
   }
 
   // Check if the left motor is overheated
-  if (temp_sensors_struct.tempLeftMotor > BATTERY_TEMP_THRESHOLD) {
+  if (temp_sensors.tempLeftMotor > BATTERY_TEMP_THRESHOLD) {
     if (emergency_sensors.temperature[1] != EMERGENCY) {
       // Stop Motor
       local_cmd.read = NOT_READ;
@@ -434,7 +489,7 @@ static void checkEmergencySensors(void) {
   }
 
   // Check if the right motor is overheated
-  if (temp_sensors_struct.tempRightMotor > BATTERY_TEMP_THRESHOLD) {
+  if (temp_sensors.tempRightMotor > BATTERY_TEMP_THRESHOLD) {
     if (emergency_sensors.temperature[2] != EMERGENCY) {
       // Stop Motor
       local_cmd.read = NOT_READ;

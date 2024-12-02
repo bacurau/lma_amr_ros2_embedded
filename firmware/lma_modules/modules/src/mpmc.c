@@ -56,11 +56,16 @@ enum mpmc_error_t mpmc_read_start(struct mpmc_t* mpmc, mpmc_bitfield bitfield, u
           err = MPMC_TIMEOUT;
         else
           err = MPMC_UNKNOWN;
+        break;
       case osFlagsErrorParameter:  // Fall trough
       case osFlagsErrorUnknown:    // Fall trough
       default:
         err = MPMC_UNKNOWN;
     }
+  }
+
+  if (err != MPMC_OK) {
+    return err;
   }
 
   flags = osEventFlagsClear(mpmc->evt_id, bitfield);
@@ -98,7 +103,7 @@ enum mpmc_error_t mpmc_read_start(struct mpmc_t* mpmc, mpmc_bitfield bitfield, u
       break;
   }
 
-  if (err != MPMC_OK) {
+  if (err == MPMC_OK) {
     *data = mpmc->data;
   }
   return err;
@@ -157,10 +162,17 @@ enum mpmc_error_t mpmc_write_start(struct mpmc_t* mpmc, uint32_t timeout, void**
       err = MPMC_ISR;
       break;
   }
+
   if (err == MPMC_OK) {
     *data = mpmc->data;
   }
+
   return err;
 }
 
-enum mpmc_error_t mpmc_write_end(struct mpmc_t* mpmc) { return mpmc_read_end(mpmc); }
+enum mpmc_error_t mpmc_write_end(struct mpmc_t* mpmc) {
+  // Notify all tasks that registered that new data is available.
+  osEventFlagsSet(mpmc->evt_id, mpmc->registered_bitfields);
+  // Same behaviour as a end read
+  return mpmc_read_end(mpmc);
+}

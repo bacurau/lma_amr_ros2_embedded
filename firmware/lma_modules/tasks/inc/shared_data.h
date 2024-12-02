@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+#include "mpmc.h"
+
 /*************************************************************************************************/
 /* Structs used to exchange data between Sensors Reading task and ROS
  * Publisher/Subscriber tast  */
@@ -179,11 +181,11 @@ typedef union {
 } uint8_int16_union;
 
 extern batteryStruct battery_sctruct;
-extern motorsCurrentStruct motors_current;
-extern laserSensorsStruct laser_sensors_struct;
-extern ultrassonicSensorsStruct ultrassonic_sensors_struct;
-extern tempSensorsStruct temp_sensors_struct;
-extern encoderStruct encoder_struct;
+// extern motorsCurrentStruct motors_current;
+// extern laserSensorsStruct laser_sensors_struct;
+// extern ultrassonicSensorsStruct ultrassonic_sensors_struct;
+// extern tempSensorsStruct temp_sensors_struct;
+// extern encoderStruct encoder_struct;
 extern EmergencySensorsStruct emergency_sensors;
 
 extern commandStruct local_cmd;
@@ -220,3 +222,17 @@ extern modeStausStruct system_mode_status;
 extern unsigned char ucNewCommand;
 extern unsigned char ucIHMReceivBuff[16];
 extern unsigned char ucRXBuff;
+
+// Mpmc
+
+extern struct mpmc_t battery_mpmc;
+extern struct mpmc_t motors_mpmc;
+extern struct mpmc_t laser_mpmc;
+extern struct mpmc_t ultrassonic_sensors_mpmc;
+extern struct mpmc_t temp_sensors_mpmc;
+extern struct mpmc_t encoder_mpmc;
+
+// TODO used for testing will be removed
+extern bool task_missed_deadline_sent;
+extern const char* task_missed_deadline_name;
+extern uint32_t task_missed_deadline_amount;

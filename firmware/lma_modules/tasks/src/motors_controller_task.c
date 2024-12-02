@@ -12,9 +12,11 @@
 #include "usart.h"
 
 // Own code
+#include "monitor.h"
 #include "motors_controller.h"
 #include "os_flags.h"
 #include "shared_data.h"
+#include "tasks_parameters.h"
 
 // TODO change this to defines rename this
 // extern UART_HandleTypeDef huart1; // left motor
@@ -50,12 +52,15 @@ void motors_controller_task(void *argument) {
              MOTOR1_DIR_GPIO_Port, MOTOR1_DIR_Pin, MOTOR2_EN_GPIO_Port,
              MOTOR2_EN_Pin, MOTOR2_DIR_GPIO_Port, MOTOR2_DIR_Pin);
 
+  monitor_id_t monitor_id = subscribe(kMotorControllerTaskDelayTicks);
+
   /* Infinite loop */
   for (;;) {
     // Wait for a motor command for 5*PUBLISHER_PERIOD_MS
+    loop_end(monitor_id);
     threadFlags =
-        osThreadFlagsWait(MOTOR_CONTROLLER_NEW_COMMAND, osFlagsWaitAny,
-                          TICKS_MOTORS_COMMAND_TIMEOUT);
+        osThreadFlagsWait(MOTOR_CONTROLLER_NEW_COMMAND, osFlagsWaitAny, kMotorControllerTaskDelayTicks);
+    loop_start(monitor_id);
 
     // If a command is received before timeout send this command to the motors
     if (threadFlags == MOTOR_CONTROLLER_NEW_COMMAND) {

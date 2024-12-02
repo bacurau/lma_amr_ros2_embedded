@@ -5,6 +5,8 @@
  *      Author: bacurau
  */
 
+// TODO move all msg initialization and publishing to its own files
+
 // STM32 includes
 #include "FreeRTOS.h"
 #include "cmsis_os.h"
@@ -13,11 +15,20 @@
 // LMA sources
 #include "error_handling.h"
 #include "microros.h"
+#include "monitor.h"
+#include "mpmc.h"
+#include "rcl/types.h"
 #include "shared_data.h"
 #include "task.h"
+#include "tasks_parameters.h"
+#include "utils.h"
+#include "microros/msg_helper.h"
 
 // C standard library
+#include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -44,9 +55,26 @@
 #include <rosgraph_msgs/msg/clock.h>				// for clock publishing
 #include <nav_msgs/msg/odometry.h>				    // for pose publishing
 
+#define RCCHECK(fn)                                                                \
+  {                                                                                \
+    rcl_ret_t temp_rc = fn;                                                        \
+    if ((temp_rc != RCL_RET_OK)) {                                                 \
+      printf("Failed status on line %d: %d. Aborting.\n", __LINE__, (int)temp_rc); \
+      __asm__("BKPT");                                                             \
+      vTaskDelete(NULL);                                                           \
+    }                                                                              \
+  }
 
-#define RCCHECK(fn) { rcl_ret_t temp_rc = fn; if((temp_rc != RCL_RET_OK)){printf("Failed status on line %d: %d. Aborting.\n",__LINE__,(int)temp_rc); vTaskDelete(NULL);}}
+static volatile uint32_t error_count;
+void temp_break() {
+  __asm__("BKPT");
+  error_count++;
+}
 
+//
+// Private functions
+//
+rcl_ret_t send_diagnostic(struct timespec *ts);
 
 bool cubemx_transport_open(struct uxrCustomTransport * transport);
 bool cubemx_transport_close(struct uxrCustomTransport * transport);
@@ -152,15 +180,15 @@ long seq_no = 0;
 extern commandStruct ROS_cmd;
 extern statusMessageStruct status_message[4];
 
-extern encoderStruct encoder_struct;
-extern odometryStruct odometry_struct;
-extern imuStruct imu_struct;
-extern ultrassonicSensorsStruct ultrassonic_sensors_struct;
-extern laserSensorsStruct laser_sensors_struct;
-extern tempSensorsStruct temp_sensors_struct;
-extern batteryStruct battery_sctruct;
+// extern encoderStruct encoder_struct;
+// extern odometryStruct odometry_struct;
+// extern imuStruct imu_struct;
+// extern ultrassonicSensorsStruct ultrassonic_sensors_struct;
+// extern laserSensorsStruct laser_sensors_struct;
+// extern tempSensorsStruct temp_sensors_struct;
+// extern batteryStruct battery_sctruct;
 extern voltageCurrentStruct voltage_current_sctruct[12];
-extern motorsCurrentStruct motors_current;
+// extern motorsCurrentStruct motors_current;
 
 /* Definitions for SystemControllerTask */
 extern osThreadId_t SystemControllerTaskHandle;
@@ -443,85 +471,31 @@ void configure_msgs()
 	diagnostic_array_msg.header.frame_id.size = strlen(diagnostic_array_msg.header.frame_id.data);
 
 
-	diagnostic_array_msg.status.capacity = 4;
-	diagnostic_array_msg.status.data = (diagnostic_msgs__msg__DiagnosticStatus*) pvPortMalloc(diagnostic_array_msg.status.capacity * sizeof(diagnostic_msgs__msg__DiagnosticStatus));
+	INIT_BUFFER_LIKE(diagnostic_array_msg.status, 4);
 	diagnostic_array_msg.status.size = 4;
+	// diagnostic_array_msg.status.capacity = 4;
+	// diagnostic_array_msg.status.data = pvPortMalloc(sizeof(*diagnostic_array_msg.status.data) * diagnostic_array_msg.status.capacity);
 
-		diagnostic_array_msg.status.data[0].name.capacity = 20;
-		diagnostic_array_msg.status.data[0].name.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[0].name.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[0].name.data, "Sistema de Aquisição");
-		diagnostic_array_msg.status.data[0].name.size = strlen(diagnostic_array_msg.status.data[0].name.data);
+	// TODO These are not actualy being used for now
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].name, 23, "Sistema de Aquisição");
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].message, 45, "Sistema de Aquisição iniciado corretamente");
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].hardware_id, 3, "00");
+	INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[0].values, 16);
 
-		diagnostic_array_msg.status.data[0].message.capacity = 30;
-		diagnostic_array_msg.status.data[0].message.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[0].message.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[0].message.data, "Sistema de Aquisição iniciado corretamente");
-		diagnostic_array_msg.status.data[0].message.size = strlen(diagnostic_array_msg.status.data[0].message.data);
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[1].name, 8, "Motores");
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[1].message, 31, "Motores iniciados corretamente");
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[1].hardware_id, 3, "01");
+	INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[1].values, 8);
 
-		diagnostic_array_msg.status.data[0].hardware_id.capacity = 2;
-		diagnostic_array_msg.status.data[0].hardware_id.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[0].hardware_id.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[0].hardware_id.data, "00");
-		diagnostic_array_msg.status.data[0].hardware_id.size = strlen(diagnostic_array_msg.status.data[0].hardware_id.data);
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[2].name, 9, "Sensores");
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[2].message, 32, "Sensores iniciados corretamente");
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[2].hardware_id, 3, "02");
+	INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[2].values, 8);
 
-		diagnostic_array_msg.status.data[0].values.capacity = 16;
-		diagnostic_array_msg.status.data[0].values.data = (diagnostic_msgs__msg__KeyValue *) pvPortMalloc(diagnostic_array_msg.status.data[0].values.capacity * sizeof(diagnostic_msgs__msg__KeyValue));
-		diagnostic_array_msg.status.data[0].values.size = 16;
-
-		diagnostic_array_msg.status.data[1].name.capacity = 20;
-		diagnostic_array_msg.status.data[1].name.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[1].name.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[1].name.data, "Motores");
-		diagnostic_array_msg.status.data[1].name.size = strlen(diagnostic_array_msg.status.data[1].name.data);
-
-		diagnostic_array_msg.status.data[1].message.capacity = 30;
-		diagnostic_array_msg.status.data[1].message.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[1].message.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[1].message.data, "Motores iniciados corretamente");
-		diagnostic_array_msg.status.data[1].message.size = strlen(diagnostic_array_msg.status.data[1].message.data);
-
-		diagnostic_array_msg.status.data[1].hardware_id.capacity = 2;
-		diagnostic_array_msg.status.data[1].hardware_id.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[1].hardware_id.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[1].hardware_id.data, "01");
-		diagnostic_array_msg.status.data[1].hardware_id.size = strlen(diagnostic_array_msg.status.data[1].hardware_id.data);
-
-		diagnostic_array_msg.status.data[1].values.capacity = 8;
-		diagnostic_array_msg.status.data[1].values.data = (diagnostic_msgs__msg__KeyValue *) pvPortMalloc(diagnostic_array_msg.status.data[1].values.capacity * sizeof(diagnostic_msgs__msg__KeyValue));
-		diagnostic_array_msg.status.data[1].values.size = 8;
-
-		diagnostic_array_msg.status.data[2].name.capacity = 20;
-		diagnostic_array_msg.status.data[2].name.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[2].name.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[2].name.data, "Sensores");
-		diagnostic_array_msg.status.data[2].name.size = strlen(diagnostic_array_msg.status.data[2].name.data);
-
-		diagnostic_array_msg.status.data[2].message.capacity = 30;
-		diagnostic_array_msg.status.data[2].message.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[2].message.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[2].message.data, "Sensores iniciados corretamente");
-		diagnostic_array_msg.status.data[2].message.size = strlen(diagnostic_array_msg.status.data[2].message.data);
-
-		diagnostic_array_msg.status.data[2].hardware_id.capacity = 2;
-		diagnostic_array_msg.status.data[2].hardware_id.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[2].hardware_id.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[2].hardware_id.data, "02");
-		diagnostic_array_msg.status.data[2].hardware_id.size = strlen(diagnostic_array_msg.status.data[2].hardware_id.data);
-
-		diagnostic_array_msg.status.data[2].values.capacity = 8;
-		diagnostic_array_msg.status.data[2].values.data = (diagnostic_msgs__msg__KeyValue *) pvPortMalloc(diagnostic_array_msg.status.data[2].values.capacity * sizeof(diagnostic_msgs__msg__KeyValue));
-		diagnostic_array_msg.status.data[2].values.size = 8;
-
-		diagnostic_array_msg.status.data[3].name.capacity = 20;
-		diagnostic_array_msg.status.data[3].name.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[3].name.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[3].name.data, "Bateria");
-		diagnostic_array_msg.status.data[3].name.size = strlen(diagnostic_array_msg.status.data[3].name.data);
-
-		diagnostic_array_msg.status.data[3].message.capacity = 30;
-		diagnostic_array_msg.status.data[3].message.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[3].message.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[3].message.data, "Bateria iniciada corretamente");
-		diagnostic_array_msg.status.data[3].message.size = strlen(diagnostic_array_msg.status.data[3].message.data);
-
-		diagnostic_array_msg.status.data[3].hardware_id.capacity = 2;
-		diagnostic_array_msg.status.data[3].hardware_id.data = (char*) pvPortMalloc(diagnostic_array_msg.status.data[3].hardware_id.capacity * sizeof(char));
-		strcpy(diagnostic_array_msg.status.data[3].hardware_id.data, "03");
-		diagnostic_array_msg.status.data[3].hardware_id.size = strlen(diagnostic_array_msg.status.data[3].hardware_id.data);
-
-		diagnostic_array_msg.status.data[3].values.capacity = 8;
-		diagnostic_array_msg.status.data[3].values.data = (diagnostic_msgs__msg__KeyValue *) pvPortMalloc(diagnostic_array_msg.status.data[3].values.capacity * sizeof(diagnostic_msgs__msg__KeyValue));
-		diagnostic_array_msg.status.data[3].values.size = 8;
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[3].name, 8, "Bateria");
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[3].message, 30, "Bateria iniciada corretamente");
+	INIT_STRING_LIKE(diagnostic_array_msg.status.data[3].hardware_id, 3, "03");
+	INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[3].values, 8);
 
 	clock_msg.clock.nanosec = 0.0;
 	clock_msg.clock.sec = 0.0;
@@ -540,13 +514,35 @@ void configure_msgs()
 	odometry_msg.child_frame_id.size = strlen(odometry_msg.child_frame_id.data);
 }
 
+static bool first_time = true;
+static monitor_id_t monitor_id;
+
+static enum mpmc_error_t mpmc_error;
+static mpmc_bitfield encoder_mpmc_bitfield;
+static mpmc_bitfield laser_mpmc_bitfield;
+static mpmc_bitfield temp_sensors_mpmc_bitfield;
+static mpmc_bitfield ultrassonic_sensors_mpmc_bitfield;
+
 /* Callback function called periodically. Execute the publishers */
 void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 {
 	// parameter not used */
 	RCLC_UNUSED(last_call_time);
 
-	if (timer != NULL) {
+        if (first_time) {
+          first_time = false;
+          monitor_id = subscribe(ms_to_ticks(PUBLISHER_PERIOD_MS));
+
+          //   TODO move this to a better place
+          assert(mpmc_register_for_notification(&encoder_mpmc, &encoder_mpmc_bitfield) == MPMC_OK);
+          assert(mpmc_register_for_notification(&laser_mpmc, &laser_mpmc_bitfield) == MPMC_OK);
+          assert(mpmc_register_for_notification(&temp_sensors_mpmc, &temp_sensors_mpmc_bitfield) == MPMC_OK);
+          assert(mpmc_register_for_notification(&ultrassonic_sensors_mpmc, &ultrassonic_sensors_mpmc_bitfield) == MPMC_OK);
+        }
+
+		loop_start(monitor_id);
+
+        if (timer != NULL) {
 
 		// Blink the LED1 (yellow) for debugging
 		HAL_GPIO_TogglePin(LD1_GPIO_Port , LD1_Pin);
@@ -571,50 +567,39 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 		if (ret_clock != RCL_RET_OK)
 		{
 		  printf("Error publishing clock (line %d)\n", __LINE__);
-		  NVIC_SystemReset();
-		}
+                  temp_break();
+                }
 
+                // Check if encoders are being updated
 
-		// Check if encoders are being updated
-		osSemaphoreAcquire(encoderMutexHandle, osWaitForever);
-
-		if(!encoder_struct.sent)
-		{
-			// Register that the message was sent
-			encoder_struct.sent = 1;
-
+		encoderStruct *encoders = NULL;
+		mpmc_error = mpmc_read_start(&encoder_mpmc, encoder_mpmc_bitfield, 0, (void **)&encoders);
+		if (mpmc_error == MPMC_OK) {
 			// Create the Header
 			joint_state_msg.header.stamp.sec = ts.tv_sec;
 			joint_state_msg.header.stamp.nanosec = ts.tv_nsec;
 
-			//sprintf(joint_state_msg.header.frame_id.data, "%ld", seq_no);
-			//joint_state_msg.header.frame_id.size = strlen(joint_state_msg.header.frame_id.data);
+			// sprintf(joint_state_msg.header.frame_id.data, "%ld", seq_no);
+			// joint_state_msg.header.frame_id.size = strlen(joint_state_msg.header.frame_id.data);
 
-			joint_state_msg.position.data[1] = encoder_struct.positionLeft;
-			joint_state_msg.position.data[0] = encoder_struct.positionRight;
-			joint_state_msg.velocity.data[1] = encoder_struct.velocityLeft;
-			joint_state_msg.velocity.data[0] = encoder_struct.velocityRight;
-			//joint_state_msg.effort.data[0] = -1;
-			//joint_state_msg.effort.data[1] = -1;
-
-			// Release mutex
-			osSemaphoreRelease(encoderMutexHandle);
+			joint_state_msg.position.data[1] = encoders->positionLeft;
+			joint_state_msg.position.data[0] = encoders->positionRight;
+			joint_state_msg.velocity.data[1] = encoders->velocityLeft;
+			joint_state_msg.velocity.data[0] = encoders->velocityRight;
+			// joint_state_msg.effort.data[0] = -1;
+			// joint_state_msg.effort.data[1] = -1;
 
 			// Publish the message
 			rcl_ret_t ret = rcl_publish(&joint_state_pub, &joint_state_msg, NULL);
-			if (ret != RCL_RET_OK)
-			{
-			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
+			if (ret != RCL_RET_OK) {
+			printf("Error publishing joint_state (line %d)\n", __LINE__);
+			temp_break();
 			}
-		}
-		else
-		{
-			// Release mutex
-			osSemaphoreRelease(encoderMutexHandle);
+			mpmc_read_end(&encoder_mpmc);
 		}
 
-		// Check if encoders are being updated
+
+                // Check if encoders are being updated
 		osSemaphoreAcquire(odometryMutexHandle, osWaitForever);
 
 		if(!odometry_struct.sent)
@@ -647,13 +632,13 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 			osSemaphoreRelease(odometryMutexHandle);
 
 			// Publish the message
-			rcl_ret_t ret = rcl_publish(&odometry_pub, &odometry_msg, NULL);
-			if (ret != RCL_RET_OK)
-			{
-			  printf("Error publishing odometry (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-		}
+                        //			rcl_ret_t ret = rcl_publish(&odometry_pub, &odometry_msg,
+                        //NULL); 			if (ret != RCL_RET_OK)
+                        //			{
+                        //			  printf("Error publishing odometry (line %d)\n", __LINE__);
+                        //                          temp_break();
+                        //                        }
+                }
 		else
 		{
 			// Release mutex
@@ -696,9 +681,9 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-		}
+                          temp_break();
+                        }
+                }
 		else
 		{
 			// Release mutex
@@ -706,81 +691,74 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 		}
 
 		// Check if ultrassonics are being updated
-		osMutexAcquire(ultrassonicMutexHandle, osWaitForever);
-		if(!ultrassonic_sensors_struct.sent)
+		ultrassonicSensorsStruct* ultrassonic_sensors;
+		if (mpmc_read_start(&ultrassonic_sensors_mpmc,ultrassonic_sensors_mpmc_bitfield, 0, (void **)&ultrassonic_sensors) == MPMC_OK)
 		{
-			// Register that the message was sent
-			ultrassonic_sensors_struct.sent = 1;
-
 			// Create the Header
 			range_front_msg.header.stamp.sec = ts.tv_sec;
 			range_front_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_front_msg.header.frame_id.data, "%ld", seq_no);
 			//range_front_msg.header.frame_id.size = strlen(range_front_msg.header.frame_id.data);
-			range_front_msg.range = ultrassonic_sensors_struct.ultrassonicSensors[0];
+			range_front_msg.range = ultrassonic_sensors->ultrassonicSensors[0];
 
 			// Create the Header
 			range_left_msg.header.stamp.sec = ts.tv_sec;
 			range_left_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_left_msg.header.frame_id.data, "%ld", seq_no);
 			//range_left_msg.header.frame_id.size = strlen(range_left_msg.header.frame_id.data);
-			range_left_msg.range = ultrassonic_sensors_struct.ultrassonicSensors[1];
+			range_left_msg.range = ultrassonic_sensors->ultrassonicSensors[1];
 
 			// Create the Header
 			range_right_msg.header.stamp.sec = ts.tv_sec;
 			range_right_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_right_msg.header.frame_id.data, "%ld", seq_no);
 			//range_right_msg.header.frame_id.size = strlen(range_right_msg.header.frame_id.data);
-			range_right_msg.range = ultrassonic_sensors_struct.ultrassonicSensors[2];
+			range_right_msg.range = ultrassonic_sensors->ultrassonicSensors[2];
 
 			// Create the Header
 			range_back_msg.header.stamp.sec = ts.tv_sec;
 			range_back_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_back_msg.header.frame_id.data, "%ld", seq_no);
 			//range_back_msg.header.frame_id.size = strlen(range_back_msg.header.frame_id.data);
-			range_back_msg.range = ultrassonic_sensors_struct.ultrassonicSensors[3];
+			range_back_msg.range = ultrassonic_sensors->ultrassonicSensors[3];
 
-			// Release mutex
-			osMutexRelease(ultrassonicMutexHandle);
 
 			// Publish the message
 			rcl_ret_t ret = rcl_publish(&range_front_pub, &range_front_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_left_pub, &range_left_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_left_pub, &range_left_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_right_pub, &range_right_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_right_pub, &range_right_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_back_pub, &range_back_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_back_pub, &range_back_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
+                          temp_break();
+                        }
+		mpmc_read_end(&ultrassonic_sensors_mpmc);
 		}
-		else
-		{
-			// Release mutex
-			osMutexRelease(ultrassonicMutexHandle);
-		}
+		
+		
 
 		// Check if lasers are being updated
-		osMutexAcquire(laserMutexHandle, osWaitForever);
-		if(!laser_sensors_struct.sent)
+		laserSensorsStruct *laser_sensors;
+		if(mpmc_read_start(&laser_mpmc, laser_mpmc_bitfield, 0, (void**)&laser_sensors) == MPMC_OK)
 		{
 			// Register that the message was sent
-			laser_sensors_struct.sent = 1;
+			laser_sensors->sent = 1;
 
 			// Create the Header
 			//laser_scan_msg.header.stamp.sec = ts.tv_sec;
@@ -793,115 +771,110 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 			range_front_left_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_front_left_msg.header.frame_id.data, "%ld", seq_no);
 			//range_front_left_msg.header.frame_id.size = strlen(range_front_left_msg.header.frame_id.data);
-			range_front_left_msg.range = laser_sensors_struct.laserSensors[0];
+			range_front_left_msg.range = laser_sensors->laserSensors[0];
 
 			// Create the Header
 			range_front_right_msg.header.stamp.sec = ts.tv_sec;
 			range_front_right_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_front_right_msg.header.frame_id.data, "%ld", seq_no);
 			//range_front_right_msg.header.frame_id.size = strlen(range_front_right_msg.header.frame_id.data);
-			range_front_right_msg.range = laser_sensors_struct.laserSensors[1];
+			range_front_right_msg.range = laser_sensors->laserSensors[1];
 
 			// Create the Header
 			range_left_left_msg.header.stamp.sec = ts.tv_sec;
 			range_left_left_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_left_left_msg.header.frame_id.data, "%ld", seq_no);
 			//range_left_left_msg.header.frame_id.size = strlen(range_left_left_msg.header.frame_id.data);
-			range_left_left_msg.range = laser_sensors_struct.laserSensors[2];
+			range_left_left_msg.range = laser_sensors->laserSensors[2];
 
 			// Create the Header
 			range_left_right_msg.header.stamp.sec = ts.tv_sec;
 			range_left_right_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_left_right_msg.header.frame_id.data, "%ld", seq_no);
 			//range_left_right_msg.header.frame_id.size = strlen(range_left_right_msg.header.frame_id.data);
-			range_left_right_msg.range = laser_sensors_struct.laserSensors[3];
+			range_left_right_msg.range = laser_sensors->laserSensors[3];
 
 			// Create the Header
 			range_right_left_msg.header.stamp.sec = ts.tv_sec;
 			range_right_left_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_right_left_msg.header.frame_id.data, "%ld", seq_no);
 			//range_right_left_msg.header.frame_id.size = strlen(range_front_right_msg.header.frame_id.data);
-			range_right_left_msg.range = laser_sensors_struct.laserSensors[4];
+			range_right_left_msg.range = laser_sensors->laserSensors[4];
 
 			// Create the Header
 			range_right_right_msg.header.stamp.sec = ts.tv_sec;
 			range_right_right_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_right_right_msg.header.frame_id.data, "%ld", seq_no);
 			//range_right_right_msg.header.frame_id.size = strlen(range_right_right_msg.header.frame_id.data);
-			range_right_right_msg.range = laser_sensors_struct.laserSensors[5];
+			range_right_right_msg.range = laser_sensors->laserSensors[5];
 
 			// Create the Header
 			range_back_left_msg.header.stamp.sec = ts.tv_sec;
 			range_back_left_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_back_left_msg.header.frame_id.data, "%ld", seq_no);
 			//range_back_left_msg.header.frame_id.size = strlen(range_back_left_msg.header.frame_id.data);
-			range_back_left_msg.range = laser_sensors_struct.laserSensors[6];
+			range_back_left_msg.range = laser_sensors->laserSensors[6];
 
 			// Create the Header
 			range_back_right_msg.header.stamp.sec = ts.tv_sec;
 			range_back_right_msg.header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(range_back_right_msg.header.frame_id.data, "%ld", seq_no);
 			//range_back_right_msg.header.frame_id.size = strlen(range_back_right_msg.header.frame_id.data);
-			range_back_right_msg.range = laser_sensors_struct.laserSensors[7];
-
-			// Release mutex
-			osMutexRelease(laserMutexHandle);
+			range_back_right_msg.range = laser_sensors->laserSensors[7];
 
 			// Publish the message
 			rcl_ret_t ret = rcl_publish(&range_front_left_pub, &range_front_left_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_front_right_pub, &range_front_right_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_front_right_pub, &range_front_right_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_left_left_pub, &range_left_left_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_left_left_pub, &range_left_left_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_left_right_pub, &range_left_right_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_left_right_pub, &range_left_right_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_right_left_pub, &range_right_left_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_right_left_pub, &range_right_left_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_right_right_pub, &range_right_right_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_right_right_pub, &range_right_right_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_back_left_pub, &range_back_left_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_back_left_pub, &range_back_left_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&range_back_right_pub, &range_back_right_msg, NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&range_back_right_pub, &range_back_right_msg, NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing joint_state (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
+                          temp_break();
+                        }
+			mpmc_read_end(&laser_mpmc);
 		}
-		else
-		{
-			// Release mutex
-			osMutexRelease(laserMutexHandle);
-		}
+	
+		
 
 		// Check if battery is being updated
 		osMutexAcquire(batteryStatusMutexHandle, osWaitForever);
@@ -929,30 +902,26 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing battery state(line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-		}
+                          temp_break();
+                        }
+                }
 		else
 		{
 			// Release mutex
 			osMutexRelease(batteryStatusMutexHandle);
 		}
 
-		// Check if temperature is being updated
-		osMutexAcquire(temperatureMutexHandle, osWaitForever);
-
-		if(!temp_sensors_struct.sent)
+	
+		tempSensorsStruct *temp_sensors;
+		if(mpmc_read_start(&temp_sensors_mpmc, temp_sensors_mpmc_bitfield, 0, (void**)& temp_sensors) == MPMC_OK)
 		{
-			// Register that the message was sent
-			temp_sensors_struct.sent = YES;
-
 			// Create the Header
 			temperature_msg.data[0].header.stamp.sec = ts.tv_sec;
 			temperature_msg.data[0].header.stamp.nanosec = ts.tv_nsec;
 			//sprintf(temperature_msg.data[0].header.frame_id.data, "%ld", seq_no);
 			//temperature_msg.data[0].header.frame_id.size = strlen(temperature_msg.header.frame_id.data);
 
-			temperature_msg.data[0].temperature = temp_sensors_struct.tempAir;
+			temperature_msg.data[0].temperature = temp_sensors->tempAir;
 
 
 			// Create the Header
@@ -961,7 +930,7 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 			//sprintf(temperature_msg.data[1].header.frame_id.data, "%ld", seq_no);
 			//temperature_msg.data[1].header.frame_id.size = strlen(temperature_msg.header.frame_id.data);
 
-			temperature_msg.data[1].temperature = temp_sensors_struct.tempBattery;
+			temperature_msg.data[1].temperature = temp_sensors->tempBattery;
 
 
 			// Create the Header
@@ -970,7 +939,7 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 			//sprintf(temperature_msg.data[2].header.frame_id.data, "%ld", seq_no);
 			//temperature_msg.data[2].header.frame_id.size = strlen(temperature_msg.header.frame_id.data);
 
-			//temperature_msg.data[2].temperature = temp_sensors_struct.tempLeftMotor;
+			//temperature_msg.data[2].temperature = temp_sensors->tempLeftMotor;
 			temperature_msg.data[2].temperature = TEST_LEFT_MOTOR_CURRENT;
 
 
@@ -980,43 +949,40 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 			//sprintf(temperature_msg.data[3].header.frame_id.data, "%ld", seq_no);
 			//temperature_msg.data[3].header.frame_id.size = strlen(temperature_msg.header.frame_id.data);
 
-			//temperature_msg.data[3].temperature = temp_sensors_struct.tempRightMotor;
+			//temperature_msg.data[3].temperature = temp_sensors->tempRightMotor;
 			temperature_msg.data[3].temperature = TEST_RIGHT_MOTOR_CURRENT;
 
-			// Release mutex
-			osMutexRelease(temperatureMutexHandle);
+			
 
 			// Publish the message
 			rcl_ret_t ret = rcl_publish(&temperature_air_pub, &temperature_msg.data[0], NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing air temperature (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&temperature_battery_pub, &temperature_msg.data[1], NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&temperature_battery_pub, &temperature_msg.data[1], NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing battery temperature (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&temperature_left_motor_pub, &temperature_msg.data[2], NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&temperature_left_motor_pub, &temperature_msg.data[2], NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing left motor temperature (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-			ret = rcl_publish(&temperature_right_motor_pub, &temperature_msg.data[3], NULL);
+                          temp_break();
+                        }
+                        ret = rcl_publish(&temperature_right_motor_pub, &temperature_msg.data[3], NULL);
 			if (ret != RCL_RET_OK)
 			{
 			  printf("Error publishing right motor temperature (line %d)\n", __LINE__);
-			  NVIC_SystemReset();
-			}
-		}
-		else
-		{
-			// Release mutex
-			osMutexRelease(temperatureMutexHandle);
-		}
+                          temp_break();
+                        }
+                }
+		
+		mpmc_read_end(&temp_sensors_mpmc);
+		
 
 		// Acquire the mutex
 		osMutexAcquire(statusMutexHandle, osWaitForever);
@@ -1079,9 +1045,16 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 			osMutexRelease(statusMutexHandle);
 		}
 
+		if (send_diagnostic(&ts) != RCL_RET_OK){
+			printf("Failure in sending diagnostics");
+			temp_break();
+		}
+
+
 		// Increment the sensor message ID/counter
 		//seq_no++;
 	}
+	loop_end(monitor_id);
 }
 
 void cmd_vel_callback(const void * msgin)
@@ -1108,10 +1081,10 @@ void cmd_vel_callback(const void * msgin)
 				cmd_vel_msg->angular.x == 100 &&
 				cmd_vel_msg->angular.y == 100 &&
 				cmd_vel_msg->angular.z == 100){
-			NVIC_SystemReset();
-		}
+                  temp_break();
+                }
 
-		// Robot's inverse kinematic model
+                // Robot's inverse kinematic model
 		//leftWheelVelocity = (cmd_vel_msg->linear.x);
 		//rightWheelVelocity = (cmd_vel_msg->linear.x);
 
@@ -1224,7 +1197,7 @@ void microrosInit(void)
 
   /*if (rmw_uros_ping_agent(100,1) == RMW_RET_OK)
   {
-	  HAL_NVIC_SystemReset();
+          temp_break();
   }*/
 
   allocator = rcl_get_default_allocator();
@@ -1234,7 +1207,7 @@ void microrosInit(void)
   	  printf("Error on rcl_init_options_init (line %d)\n", __LINE__);
   }
   if(rcl_init_options_set_domain_id(&init_options, 25)!=RCL_RET_OK){
-	fatal_error();
+	fatal_error("TODO give better description");
   }
 
   // create init_options
@@ -1423,7 +1396,8 @@ void microrosInit(void)
 	"/cmd_vel"));
 
   // Create a timer
-  RCCHECK(rclc_timer_init_default(&timer, &support, RCL_MS_TO_NS(PUBLISHER_PERIOD_MS), timer_callback));
+  RCCHECK(
+      rclc_timer_init_default2(&timer, &support, RCL_MS_TO_NS(PUBLISHER_PERIOD_MS), timer_callback, true));
 
   // Create executor
   RCCHECK(rclc_executor_init(&executor, &support.context, 2, &allocator));
@@ -1435,3 +1409,40 @@ void microrosInit(void)
   rclc_executor_spin(&executor);
 }
 
+rcl_ret_t send_diagnostic(struct timespec *ts) {
+  static bool first = true;
+  if (first) {
+    // TODO temporary for testing
+    diagnostic_array_msg.status.size = 1;
+    ros2_strcpy(&diagnostic_array_msg.status.data[0].name, "Task deadline");
+    ros2_strcpy(&diagnostic_array_msg.status.data[0].message, "The following tasks missed the deadline");
+    INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[0].values, kMaxNumberOfTasks);
+    for (uint32_t i = 0; i < kMaxNumberOfTasks; i++) {
+      INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].values.data[i].key, 32, "");
+      INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].values.data[i].value, 32, "");
+    }
+    first = false;
+  }
+  rcl_ret_t ret;
+
+  diagnostic_array_msg.header.stamp.sec = ts->tv_sec;
+  diagnostic_array_msg.header.stamp.nanosec = ts->tv_nsec;
+
+  if (!task_missed_deadline_sent) {
+    diagnostic_array_msg.status.data[0].values.size = 1;
+    ros2_strcpy(&diagnostic_array_msg.status.data[0].values.data[0].key, task_missed_deadline_name);
+    sprintf(diagnostic_array_msg.status.data[0].values.data[0].value.data, "%lu",
+            task_missed_deadline_amount);
+    diagnostic_array_msg.status.data[0].values.data[0].value.size =
+        strlen(diagnostic_array_msg.status.data[0].values.data[0].value.data);
+
+    diagnostic_array_msg.status.size = 1;
+    task_missed_deadline_sent = true;
+    ret = rcl_publish(&diagnostic_array_pub, &diagnostic_array_msg, NULL);
+    expect(ret == RCL_RET_OK, ret);
+  } else {
+    diagnostic_array_msg.status.size = 0;
+  }
+
+  return RCL_RET_OK;
+}
