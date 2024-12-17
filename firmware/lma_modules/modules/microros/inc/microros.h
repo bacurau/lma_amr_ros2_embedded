@@ -5,9 +5,6 @@
  *      Author: bacurau
  */
 
-#ifndef INC_MICROROS_H_
-#define INC_MICROROS_H_
+#pragma once
 
 void microrosInit(void);
-
-#endif /* INC_MICROROS_H_ */
