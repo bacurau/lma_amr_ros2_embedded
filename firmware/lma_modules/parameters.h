@@ -19,15 +19,15 @@
 // Sensor definitions
 
 // IMU
-#define kImuLinearAccelarationCovariance_0 (0)
-#define kImuLinearAccelarationCovariance_1 (0)
-#define kImuLinearAccelarationCovariance_2 (0)
-#define kImuLinearAccelarationCovariance_3 (0)
-#define kImuLinearAccelarationCovariance_4 (0)
-#define kImuLinearAccelarationCovariance_5 (0)
-#define kImuLinearAccelarationCovariance_6 (0)
-#define kImuLinearAccelarationCovariance_7 (0)
-#define kImuLinearAccelarationCovariance_8 (0)
+#define kImuLinearAccelerationCovariance_0 (0)
+#define kImuLinearAccelerationCovariance_1 (0)
+#define kImuLinearAccelerationCovariance_2 (0)
+#define kImuLinearAccelerationCovariance_3 (0)
+#define kImuLinearAccelerationCovariance_4 (0)
+#define kImuLinearAccelerationCovariance_5 (0)
+#define kImuLinearAccelerationCovariance_6 (0)
+#define kImuLinearAccelerationCovariance_7 (0)
+#define kImuLinearAccelerationCovariance_8 (0)
 
 #define kImuAngularVelocityCovariance_0 (0)
 #define kImuAngularVelocityCovariance_1 (0)
@@ -49,14 +49,14 @@
 #define kImuOrientationCovariance_7 (0)
 #define kImuOrientationCovariance_8 (0)
 
-// Ultrassonic sensors
-#define kUltrassoundFieldOfView 0.139626  // 8 degrees
-#define kUltrassoundMinRange    0.08      // 8 cm
-#define kUltrassoundMaxRange    0.8       // 80 cm
-#define kUltrassoundAnalogLsb   (3.3 / 65535.0)
+// Ultrasonic sensors
+#define kUltrasoundFieldOfView 0.139626  // 8 degrees
+#define kUltrasoundMinRange    0.08      // 8 cm
+#define kUltrasoundMaxRange    0.8       // 80 cm
+#define kUltrasoundAnalogLsb   (3.3 / 65535.0)
 
-#define kUltrassonicAngularCoef (1.21 / 19.86)
-#define kUltrassonicLinearCoef  -25.0
+#define kUltrasonicAngularCoef (1.21 / 19.86)
+#define kUltrasonicLinearCoef  -25.0
 
 // Laser sensors
 #define kLaserFieldOfView 0.00872665  // 0.5 degrees

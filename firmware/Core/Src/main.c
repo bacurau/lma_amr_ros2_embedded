@@ -67,7 +67,7 @@ extern short int sADC1[5], sADC2[4], sADC3[5];
 
 /* Definitions of the IHM */
 extern UART_HandleTypeDef huart5;
-extern unsigned char ucIHMReceivBuff[16];
+extern unsigned char ucIHMReceiveBuff[16];
 extern unsigned char ucRXBuff;
 extern unsigned char ucNewCommand;
 
@@ -341,14 +341,14 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart)
 
 		if(ucRXBuff == '*')
 		{
-			ucIHMReceivBuff[ucCount+1] = '\0';
+			ucIHMReceiveBuff[ucCount+1] = '\0';
 			if(ucCount == 3)
 				osThreadFlagsSet(ButtonsControllerTaskHandle, IHM_EVENT);//ucNewCommand = 1;
 			ucCount=0;
 		}
 		else
 		{
-			ucIHMReceivBuff[ucCount] = ucRXBuff;
+			ucIHMReceiveBuff[ucCount] = ucRXBuff;
 			ucCount++;
 			if(ucCount>16)
 				ucCount = 0;

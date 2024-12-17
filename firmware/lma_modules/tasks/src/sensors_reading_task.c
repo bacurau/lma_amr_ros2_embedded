@@ -67,7 +67,7 @@ void sensors_reading_task(void *argument) {
 
   // TODO: Initialize sensors
 
-  // Initializing analog sensors: 4x ultrassonic, Battery Voltage and Battery
+  // Initializing analog sensors: 4x ultrasonic, Battery Voltage and Battery
   // Current Calibrating ADCs
   if (HAL_ADCEx_Calibration_Start(&hadc1, ADC_CALIB_OFFSET_LINEARITY, ADC_SINGLE_ENDED) != HAL_OK) {
     /* Calibration Error */
@@ -98,7 +98,7 @@ HAL_ADC_Start_IT(&hadc2);*/
   HAL_ADC_Start_IT(&hadc3);
 
   ////////////////////////////////////////////
-  battery_sctruct.dConsumedPower = 0;
+  battery_struct.dConsumedPower = 0;
 
   // Initializing I2C sensors: 8x mini lidar, 12x INA219(voltage and current),
   // 4x LM75 (temperature)
@@ -220,30 +220,30 @@ INA219readAll(INA219Readings);
 // TODO: configure INA219 to measure power consumption
 
 osMutexAcquire(voltageCurrentMutexHandle, osWaitForever);
-    voltage_current_sctruct[0].dCurrent = INA219Readings[0].fCurrent;
-    voltage_current_sctruct[0].dVoltage = INA219Readings[0].fVoltage;
-    voltage_current_sctruct[1].dCurrent = INA219Readings[1].fCurrent;
-    voltage_current_sctruct[1].dVoltage = INA219Readings[1].fVoltage;
-    voltage_current_sctruct[2].dCurrent = INA219Readings[2].fCurrent;
-    voltage_current_sctruct[2].dVoltage = INA219Readings[2].fVoltage;
-    voltage_current_sctruct[3].dCurrent = INA219Readings[3].fCurrent;
-    voltage_current_sctruct[3].dVoltage = INA219Readings[3].fVoltage;
-    voltage_current_sctruct[4].dCurrent = INA219Readings[4].fCurrent;
-    voltage_current_sctruct[4].dVoltage = INA219Readings[4].fVoltage;
-    voltage_current_sctruct[5].dCurrent = INA219Readings[5].fCurrent;
-    voltage_current_sctruct[5].dVoltage = INA219Readings[5].fVoltage;
-    voltage_current_sctruct[6].dCurrent = INA219Readings[6].fCurrent;
-    voltage_current_sctruct[6].dVoltage = INA219Readings[6].fVoltage;
-    voltage_current_sctruct[7].dCurrent = INA219Readings[7].fCurrent;
-    voltage_current_sctruct[7].dVoltage = INA219Readings[7].fVoltage;
-    voltage_current_sctruct[8].dCurrent = INA219Readings[8].fCurrent;
-    voltage_current_sctruct[8].dVoltage = INA219Readings[8].fVoltage;
-    voltage_current_sctruct[9].dCurrent = INA219Readings[9].fCurrent;
-    voltage_current_sctruct[9].dVoltage = INA219Readings[9].fVoltage;
-    voltage_current_sctruct[10].dCurrent = INA219Readings[10].fCurrent;
-    voltage_current_sctruct[10].dVoltage = INA219Readings[10].fVoltage;
-    voltage_current_sctruct[11].dCurrent = INA219Readings[11].fCurrent;
-    voltage_current_sctruct[11].dVoltage = INA219Readings[11].fVoltage;
+    voltage_current_struct[0].dCurrent = INA219Readings[0].fCurrent;
+    voltage_current_struct[0].dVoltage = INA219Readings[0].fVoltage;
+    voltage_current_struct[1].dCurrent = INA219Readings[1].fCurrent;
+    voltage_current_struct[1].dVoltage = INA219Readings[1].fVoltage;
+    voltage_current_struct[2].dCurrent = INA219Readings[2].fCurrent;
+    voltage_current_struct[2].dVoltage = INA219Readings[2].fVoltage;
+    voltage_current_struct[3].dCurrent = INA219Readings[3].fCurrent;
+    voltage_current_struct[3].dVoltage = INA219Readings[3].fVoltage;
+    voltage_current_struct[4].dCurrent = INA219Readings[4].fCurrent;
+    voltage_current_struct[4].dVoltage = INA219Readings[4].fVoltage;
+    voltage_current_struct[5].dCurrent = INA219Readings[5].fCurrent;
+    voltage_current_struct[5].dVoltage = INA219Readings[5].fVoltage;
+    voltage_current_struct[6].dCurrent = INA219Readings[6].fCurrent;
+    voltage_current_struct[6].dVoltage = INA219Readings[6].fVoltage;
+    voltage_current_struct[7].dCurrent = INA219Readings[7].fCurrent;
+    voltage_current_struct[7].dVoltage = INA219Readings[7].fVoltage;
+    voltage_current_struct[8].dCurrent = INA219Readings[8].fCurrent;
+    voltage_current_struct[8].dVoltage = INA219Readings[8].fVoltage;
+    voltage_current_struct[9].dCurrent = INA219Readings[9].fCurrent;
+    voltage_current_struct[9].dVoltage = INA219Readings[9].fVoltage;
+    voltage_current_struct[10].dCurrent = INA219Readings[10].fCurrent;
+    voltage_current_struct[10].dVoltage = INA219Readings[10].fVoltage;
+    voltage_current_struct[11].dCurrent = INA219Readings[11].fCurrent;
+    voltage_current_struct[11].dVoltage = INA219Readings[11].fVoltage;
 osMutexRelease(voltageCurrentMutexHandle);
 
 LM75readAll(fTemperatures);
@@ -262,20 +262,20 @@ LM75readAll(fTemperatures);
       mpmc_write_end(&temp_sensors_mpmc);
     }
     // Read analog sensors (stored in sADCX[] by DMA)
-    //  Check if ultrassonic sensors are being sent
+    //  Check if ultrasonic sensors are being sent
     //  Acquire the mutex
-    ultrassonicSensorsStruct *ultrassonic_sensors;
-    if (mpmc_write_start(&ultrassonic_sensors_mpmc, 10, (void **)&ultrassonic_sensors) == MPMC_OK) {
-      ultrassonic_sensors->sent = NO;
-      ultrassonic_sensors->ultrassonicSensors[0] =
-          (sADC1[0] * kUltrassonicAngularCoef + kUltrassonicLinearCoef) / 100;
-      ultrassonic_sensors->ultrassonicSensors[1] =
-          (sADC2[0] * kUltrassonicAngularCoef + kUltrassonicLinearCoef) / 100;
-      ultrassonic_sensors->ultrassonicSensors[2] =
-          (sADC3[0] * kUltrassonicAngularCoef + kUltrassonicLinearCoef) / 100;
-      ultrassonic_sensors->ultrassonicSensors[3] =
-          (sADC1[1] * kUltrassonicAngularCoef + kUltrassonicLinearCoef) / 100;
-      mpmc_write_end(&ultrassonic_sensors_mpmc);
+    ultrasonicSensorsStruct *ultrasonic_sensors;
+    if (mpmc_write_start(&ultrasonic_sensors_mpmc, 10, (void **)&ultrasonic_sensors) == MPMC_OK) {
+      ultrasonic_sensors->sent = NO;
+      ultrasonic_sensors->ultrasonicSensors[0] =
+          (sADC1[0] * kUltrasonicAngularCoef + kUltrasonicLinearCoef) / 100;
+      ultrasonic_sensors->ultrasonicSensors[1] =
+          (sADC2[0] * kUltrasonicAngularCoef + kUltrasonicLinearCoef) / 100;
+      ultrasonic_sensors->ultrasonicSensors[2] =
+          (sADC3[0] * kUltrasonicAngularCoef + kUltrasonicLinearCoef) / 100;
+      ultrasonic_sensors->ultrasonicSensors[3] =
+          (sADC1[1] * kUltrasonicAngularCoef + kUltrasonicLinearCoef) / 100;
+      mpmc_write_end(&ultrasonic_sensors_mpmc);
     }
 
     // Read motors current
@@ -305,9 +305,9 @@ LM75readAll(fTemperatures);
       dCurAvg /= uiContAvg;
 
       osMutexAcquire(batteryStatusMutexHandle, osWaitForever);
-      battery_sctruct.sent = NO;
-      battery_sctruct.dVoltage = dVolAvg * kBatteryVoltageAngularCoef + kBatteryVoltageLinearCoef;
-      battery_sctruct.dCurrent = dCurAvg * kBatteryCurrentAngularCoef + kBatteryCurrentLinearCoef;
+      battery_struct.sent = NO;
+      battery_struct.dVoltage = dVolAvg * kBatteryVoltageAngularCoef + kBatteryVoltageLinearCoef;
+      battery_struct.dCurrent = dCurAvg * kBatteryCurrentAngularCoef + kBatteryCurrentLinearCoef;
       // Check if there was any voltage sample of when the vehicle was
       // stopped (uiContAvgStopped != 0)
       if (uiContAvgStopped) {
@@ -316,11 +316,11 @@ LM75readAll(fTemperatures);
             (dVolAvgStopped / uiContAvgStopped) * kBatteryVoltageAngularCoef + kBatteryVoltageLinearCoef;
         // Estimate the battery charge based on battery when vehicle is
         // stopped
-        battery_sctruct.dPercentage =
+        battery_struct.dPercentage =
             (100 * (dVolAvgStopped - kBatteryMinVoltage)) / (kBatteryMaxVoltage - kBatteryMinVoltage);
-        if (battery_sctruct.dPercentage > 100) battery_sctruct.dPercentage = 100;
-        if (battery_sctruct.dPercentage < 0) battery_sctruct.dPercentage = 0;
-        battery_sctruct.dCharge = battery_sctruct.dPercentage * kBatteryCapacity / 100;
+        if (battery_struct.dPercentage > 100) battery_struct.dPercentage = 100;
+        if (battery_struct.dPercentage < 0) battery_struct.dPercentage = 0;
+        battery_struct.dCharge = battery_struct.dPercentage * kBatteryCapacity / 100;
       }
       osMutexRelease(batteryStatusMutexHandle);
 
@@ -338,18 +338,18 @@ LM75readAll(fTemperatures);
     // Check jetson connection
     if (uiJetsonConnectionCount++ > JETSON_CONNECTION_TIMEOUT_COUNTS) {
       if (ucJetsonConnectedFlag)
-        jetson_status.connection = CONECTED;
+        jetson_status.connection = CONNECTED;
       else
-        jetson_status.connection = DISCONECTED;
+        jetson_status.connection = DISCONNECTED;
 
       uiJetsonConnectionCount = 0;
-      ucJetsonConnectedFlag = DISCONECTED;
+      ucJetsonConnectedFlag = DISCONNECTED;
     }
 
     // Get Bumper
     cBumper = HAL_GPIO_ReadPin(Bumper_GPIO_Port, Bumper_Pin);
 
-    // Get Stop Buttorn
+    // Get Stop Button
     cStop = HAL_GPIO_ReadPin(Stop_Button_GPIO_Port, Stop_Button_Pin);
 
     // Get Floor Sensor
@@ -358,7 +358,7 @@ LM75readAll(fTemperatures);
     // Check if the system is in emergency state
     checkEmergencySensors();
 
-    // TODO: Reading the other sensors and uptate the sensors scructs using
+    // TODO: Reading the other sensors and update the sensors structs using
     // the mutexes
   }
   /* USER CODE END SensorsReading */

@@ -28,15 +28,15 @@ void initialize_system_task(void *argument) {
 
   // TODO: Load calibration data
 
-  osMutexAcquire(callibrationVariablesMutexHandle, osWaitForever);
+  osMutexAcquire(calibrationVariablesMutexHandle, osWaitForever);
   // TODO: Send calibration data to Sensors Reading and Filtering Task
   // Write
-  // callibration_variables
-  osMutexRelease(callibrationVariablesMutexHandle);
+  // calibration_variables
+  osMutexRelease(calibrationVariablesMutexHandle);
 
   // Set initial Jetson status
   jetson_status.on_off = OFF;
-  jetson_status.connection = DISCONECTED;
+  jetson_status.connection = DISCONNECTED;
 
   // Communicate to the Jetson that ARM is on
   HAL_GPIO_WritePin(JETSON_POWER_GPIO_Port, JETSON_POWER_Pin, 1);

@@ -8,13 +8,13 @@ extern osThreadId_t MotorControllerTaskHandle;
 extern osThreadId_t SensorsReadingTaskHandle;
 extern osThreadId_t ButtonsControllerTaskHandle;
 extern osThreadId_t LcdAndLedControllerTaskHandle;
-extern osMutexId_t callibrationVariablesMutexHandle;
+extern osMutexId_t calibrationVariablesMutexHandle;
 
 extern osTimerId_t sensorAcquisitionTimerHandle;
 
 extern osMutexId_t statusMutexHandle;
 extern osMutexId_t batteryStatusMutexHandle;
-extern osMutexId_t ultrassonicMutexHandle;
+extern osMutexId_t ultrasonicMutexHandle;
 // extern osMutexId_t laserMutexHandle;
 extern osMutexId_t encoderMutexHandle;
 extern osMutexId_t LCDDataMutexHandle;

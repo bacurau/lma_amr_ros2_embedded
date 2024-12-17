@@ -35,12 +35,12 @@ void configure_msgs() {
   msgs.joint_state.name.data[0].capacity = 20;
   msgs.joint_state.name.data[0].data =
       (char *)pvPortMalloc(msgs.joint_state.name.data[0].capacity * sizeof(char));
-  strcpy(msgs.joint_state.name.data[0].data, "Right_Motor_Whell_Joint");
+  strcpy(msgs.joint_state.name.data[0].data, "Right_Motor_Wheel_Joint");
   msgs.joint_state.name.data[0].size = strlen(msgs.joint_state.name.data[0].data);
   msgs.joint_state.name.data[1].capacity = 20;
   msgs.joint_state.name.data[1].data =
       (char *)pvPortMalloc(msgs.joint_state.name.data[1].capacity * sizeof(char));
-  strcpy(msgs.joint_state.name.data[1].data, "Left_Motor_Whell_Joint");
+  strcpy(msgs.joint_state.name.data[1].data, "Left_Motor_Wheel_Joint");
   msgs.joint_state.name.data[1].size = strlen(msgs.joint_state.name.data[1].data);
   msgs.joint_state.name.size = 2;
 
@@ -70,15 +70,15 @@ void configure_msgs() {
   sprintf(msgs.imu.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.imu.header.frame_id.size = strlen(msgs.imu.header.frame_id.data);
 
-  msgs.imu.linear_acceleration_covariance[0] = kImuLinearAccelarationCovariance_0;
-  msgs.imu.linear_acceleration_covariance[1] = kImuLinearAccelarationCovariance_1;
-  msgs.imu.linear_acceleration_covariance[2] = kImuLinearAccelarationCovariance_2;
-  msgs.imu.linear_acceleration_covariance[3] = kImuLinearAccelarationCovariance_3;
-  msgs.imu.linear_acceleration_covariance[4] = kImuLinearAccelarationCovariance_4;
-  msgs.imu.linear_acceleration_covariance[5] = kImuLinearAccelarationCovariance_5;
-  msgs.imu.linear_acceleration_covariance[6] = kImuLinearAccelarationCovariance_6;
-  msgs.imu.linear_acceleration_covariance[7] = kImuLinearAccelarationCovariance_7;
-  msgs.imu.linear_acceleration_covariance[8] = kImuLinearAccelarationCovariance_8;
+  msgs.imu.linear_acceleration_covariance[0] = kImuLinearAccelerationCovariance_0;
+  msgs.imu.linear_acceleration_covariance[1] = kImuLinearAccelerationCovariance_1;
+  msgs.imu.linear_acceleration_covariance[2] = kImuLinearAccelerationCovariance_2;
+  msgs.imu.linear_acceleration_covariance[3] = kImuLinearAccelerationCovariance_3;
+  msgs.imu.linear_acceleration_covariance[4] = kImuLinearAccelerationCovariance_4;
+  msgs.imu.linear_acceleration_covariance[5] = kImuLinearAccelerationCovariance_5;
+  msgs.imu.linear_acceleration_covariance[6] = kImuLinearAccelerationCovariance_6;
+  msgs.imu.linear_acceleration_covariance[7] = kImuLinearAccelerationCovariance_7;
+  msgs.imu.linear_acceleration_covariance[8] = kImuLinearAccelerationCovariance_8;
 
   msgs.imu.angular_velocity_covariance[0] = kImuAngularVelocityCovariance_0;
   msgs.imu.angular_velocity_covariance[1] = kImuAngularVelocityCovariance_1;
@@ -106,9 +106,9 @@ void configure_msgs() {
   sprintf(msgs.range_front.header.frame_id.data, "Front_Ultrasonic_Sensor_Link");
   msgs.range_front.header.frame_id.size = strlen(msgs.range_front.header.frame_id.data);
 
-  msgs.range_front.field_of_view = kUltrassoundFieldOfView;
-  msgs.range_front.min_range = kUltrassoundMinRange;
-  msgs.range_front.max_range = kUltrassoundMaxRange;
+  msgs.range_front.field_of_view = kUltrasoundFieldOfView;
+  msgs.range_front.min_range = kUltrasoundMinRange;
+  msgs.range_front.max_range = kUltrasoundMaxRange;
   msgs.range_front.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
 
   msgs.range_left.header.frame_id.capacity = 40;
@@ -117,9 +117,9 @@ void configure_msgs() {
   sprintf(msgs.range_left.header.frame_id.data, "Left_Side_Ultrasonic_Sensor_Link");
   msgs.range_left.header.frame_id.size = strlen(msgs.range_left.header.frame_id.data);
 
-  msgs.range_left.field_of_view = kUltrassoundFieldOfView;
-  msgs.range_left.min_range = kUltrassoundMinRange;
-  msgs.range_left.max_range = kUltrassoundMaxRange;
+  msgs.range_left.field_of_view = kUltrasoundFieldOfView;
+  msgs.range_left.min_range = kUltrasoundMinRange;
+  msgs.range_left.max_range = kUltrasoundMaxRange;
   msgs.range_left.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
 
   msgs.range_right.header.frame_id.capacity = 40;
@@ -128,20 +128,20 @@ void configure_msgs() {
   sprintf(msgs.range_right.header.frame_id.data, "Right_Side_Ultrasonic_Sensor_Link");
   msgs.range_right.header.frame_id.size = strlen(msgs.range_right.header.frame_id.data);
 
-  msgs.range_right.field_of_view = kUltrassoundFieldOfView;
-  msgs.range_right.min_range = kUltrassoundMinRange;
-  msgs.range_right.max_range = kUltrassoundMaxRange;
+  msgs.range_right.field_of_view = kUltrasoundFieldOfView;
+  msgs.range_right.min_range = kUltrasoundMinRange;
+  msgs.range_right.max_range = kUltrasoundMaxRange;
   msgs.range_right.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
 
   msgs.range_back.header.frame_id.capacity = 40;
   msgs.range_back.header.frame_id.data =
       (char *)pvPortMalloc(msgs.range_back.header.frame_id.capacity * sizeof(char));
-  sprintf(msgs.range_back.header.frame_id.data, "Botton_Ultrasonic_Sensor_Link");
+  sprintf(msgs.range_back.header.frame_id.data, "Bottom_Ultrasonic_Sensor_Link");
   msgs.range_back.header.frame_id.size = strlen(msgs.range_back.header.frame_id.data);
 
-  msgs.range_back.field_of_view = kUltrassoundFieldOfView;
-  msgs.range_back.min_range = kUltrassoundMinRange;
-  msgs.range_back.max_range = kUltrassoundMaxRange;
+  msgs.range_back.field_of_view = kUltrasoundFieldOfView;
+  msgs.range_back.min_range = kUltrasoundMinRange;
+  msgs.range_back.max_range = kUltrasoundMaxRange;
   msgs.range_back.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
 
   /*msgs.laser_scan.header.frame_id.capacity = 20;
@@ -308,7 +308,7 @@ void configure_msgs() {
   // msgs.diagnostic_array.status.data = pvPortMalloc(sizeof(*msgs.diagnostic_array.status.data) *
   // msgs.diagnostic_array.status.capacity);
 
-  // TODO These are not actualy being used for now
+  // TODO These are not actually being used for now
   INIT_STRING_LIKE(msgs.diagnostic_array.status.data[0].name, 23, "Sistema de Aquisição");
   INIT_STRING_LIKE(msgs.diagnostic_array.status.data[0].message, 45,
                    "Sistema de Aquisição iniciado corretamente");
@@ -339,12 +339,12 @@ void configure_msgs() {
   msgs.odometry.header.frame_id.capacity = 20;
   msgs.odometry.header.frame_id.data =
       (char *)pvPortMalloc(msgs.odometry.header.frame_id.capacity * sizeof(char));
-  sprintf(msgs.odometry.header.frame_id.data, "CORDINATE FRAME ID");
+  sprintf(msgs.odometry.header.frame_id.data, "COORDINATE FRAME ID");
   msgs.odometry.header.frame_id.size = strlen(msgs.odometry.header.frame_id.data);
 
   msgs.odometry.child_frame_id.capacity = 20;
   msgs.odometry.child_frame_id.data =
       (char *)pvPortMalloc(msgs.odometry.child_frame_id.capacity * sizeof(char));
-  sprintf(msgs.odometry.child_frame_id.data, "CORDINATE FRAME ID");
+  sprintf(msgs.odometry.child_frame_id.data, "COORDINATE FRAME ID");
   msgs.odometry.child_frame_id.size = strlen(msgs.odometry.child_frame_id.data);
 }

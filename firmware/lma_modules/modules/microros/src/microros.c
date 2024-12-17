@@ -46,7 +46,7 @@
 #include <rosidl_runtime_c/string.h>
 #include <sensor_msgs/msg/imu.h>          // for the Analog Devices IMU
 #include <sensor_msgs/msg/joint_state.h>  // for the encoder msg
-#include <sensor_msgs/msg/range.h>        // for the ultrassonic and laser distance sensors
+#include <sensor_msgs/msg/range.h>        // for the ultrasonic and laser distance sensors
 #include <std_msgs/msg/header.h>
 #include <std_msgs/msg/int32.h>
 #include <uxr/client/transport.h>
@@ -105,10 +105,10 @@ extern osMutexId_t odometryMutexHandle;
 /* Definitions for imuMutex */
 extern osMutexId_t imuMutexHandle;
 
-/* Definitions for ultrassonicMutex */
-extern osMutexId_t ultrassonicMutexHandle;
+/* Definitions for ultrasonicMutex */
+extern osMutexId_t ultrasonicMutexHandle;
 
-/* Definitions for llaserMutex */
+/* Definitions for laserMutex */
 extern osMutexId_t laserMutexHandle;
 
 /* Definitions for batteryStatusMutex */
@@ -164,11 +164,11 @@ extern struct microros_msgs msgs;
 // extern encoderStruct encoder_struct;
 // extern odometryStruct odometry_struct;
 // extern imuStruct imu_struct;
-// extern ultrassonicSensorsStruct ultrassonic_sensors_struct;
+// extern ultrasonicSensorsStruct ultrasonic_sensors_struct;
 // extern laserSensorsStruct laser_sensors_struct;
 // extern tempSensorsStruct temp_sensors_struct;
-// extern batteryStruct battery_sctruct;
-extern voltageCurrentStruct voltage_current_sctruct[12];
+// extern batteryStruct battery_struct;
+extern voltageCurrentStruct voltage_current_struct[12];
 // extern motorsCurrentStruct motors_current;
 
 /* Definitions for SystemControllerTask */
@@ -186,7 +186,7 @@ static enum mpmc_error_t mpmc_error;
 static mpmc_bitfield encoder_mpmc_bitfield;
 static mpmc_bitfield laser_mpmc_bitfield;
 static mpmc_bitfield temp_sensors_mpmc_bitfield;
-static mpmc_bitfield ultrassonic_sensors_mpmc_bitfield;
+static mpmc_bitfield ultrasonic_sensors_mpmc_bitfield;
 
 /* Callback function called periodically. Execute the publishers */
 void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
@@ -201,7 +201,7 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
     assert(mpmc_register_for_notification(&encoder_mpmc, &encoder_mpmc_bitfield) == MPMC_OK);
     assert(mpmc_register_for_notification(&laser_mpmc, &laser_mpmc_bitfield) == MPMC_OK);
     assert(mpmc_register_for_notification(&temp_sensors_mpmc, &temp_sensors_mpmc_bitfield) == MPMC_OK);
-    assert(mpmc_register_for_notification(&ultrassonic_sensors_mpmc, &ultrassonic_sensors_mpmc_bitfield) ==
+    assert(mpmc_register_for_notification(&ultrasonic_sensors_mpmc, &ultrasonic_sensors_mpmc_bitfield) ==
            MPMC_OK);
   }
 
@@ -342,37 +342,37 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
       osMutexRelease(imuMutexHandle);
     }
 
-    // Check if ultrassonics are being updated
-    ultrassonicSensorsStruct *ultrassonic_sensors;
-    if (mpmc_read_start(&ultrassonic_sensors_mpmc, ultrassonic_sensors_mpmc_bitfield, 0,
-                        (void **)&ultrassonic_sensors) == MPMC_OK) {
+    // Check if ultrasonics are being updated
+    ultrasonicSensorsStruct *ultrasonic_sensors;
+    if (mpmc_read_start(&ultrasonic_sensors_mpmc, ultrasonic_sensors_mpmc_bitfield, 0,
+                        (void **)&ultrasonic_sensors) == MPMC_OK) {
       // Create the Header
       msgs.range_front.header.stamp.sec = ts.tv_sec;
       msgs.range_front.header.stamp.nanosec = ts.tv_nsec;
       // sprintf(msgs.range_front.header.frame_id.data, "%ld", seq_no);
       // msgs.range_front.header.frame_id.size = strlen(msgs.range_front.header.frame_id.data);
-      msgs.range_front.range = ultrassonic_sensors->ultrassonicSensors[0];
+      msgs.range_front.range = ultrasonic_sensors->ultrasonicSensors[0];
 
       // Create the Header
       msgs.range_left.header.stamp.sec = ts.tv_sec;
       msgs.range_left.header.stamp.nanosec = ts.tv_nsec;
       // sprintf(msgs.range_left.header.frame_id.data, "%ld", seq_no);
       // msgs.range_left.header.frame_id.size = strlen(msgs.range_left.header.frame_id.data);
-      msgs.range_left.range = ultrassonic_sensors->ultrassonicSensors[1];
+      msgs.range_left.range = ultrasonic_sensors->ultrasonicSensors[1];
 
       // Create the Header
       msgs.range_right.header.stamp.sec = ts.tv_sec;
       msgs.range_right.header.stamp.nanosec = ts.tv_nsec;
       // sprintf(msgs.range_right.header.frame_id.data, "%ld", seq_no);
       // msgs.range_right.header.frame_id.size = strlen(msgs.range_right.header.frame_id.data);
-      msgs.range_right.range = ultrassonic_sensors->ultrassonicSensors[2];
+      msgs.range_right.range = ultrasonic_sensors->ultrasonicSensors[2];
 
       // Create the Header
       msgs.range_back.header.stamp.sec = ts.tv_sec;
       msgs.range_back.header.stamp.nanosec = ts.tv_nsec;
       // sprintf(msgs.range_back.header.frame_id.data, "%ld", seq_no);
       // msgs.range_back.header.frame_id.size = strlen(msgs.range_back.header.frame_id.data);
-      msgs.range_back.range = ultrassonic_sensors->ultrassonicSensors[3];
+      msgs.range_back.range = ultrasonic_sensors->ultrasonicSensors[3];
 
       // Publish the message
       rcl_ret_t ret = rcl_publish(&range_front_pub, &msgs.range_front, NULL);
@@ -395,7 +395,7 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      mpmc_read_end(&ultrassonic_sensors_mpmc);
+      mpmc_read_end(&ultrasonic_sensors_mpmc);
     }
 
     // Check if lasers are being updated
@@ -512,9 +512,9 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
 
     // Check if battery is being updated
     osMutexAcquire(batteryStatusMutexHandle, osWaitForever);
-    if (!battery_sctruct.sent) {
+    if (!battery_struct.sent) {
       // Register that the message was sent
-      battery_sctruct.sent = 1;
+      battery_struct.sent = 1;
 
       // Create the Header
       msgs.battery_state.header.stamp.sec = ts.tv_sec;
@@ -522,10 +522,10 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
       // sprintf(msgs.battery_state.header.frame_id.data, "%ld", seq_no);
       // msgs.battery_state.header.frame_id.size = strlen(msgs.battery_state.header.frame_id.data);
 
-      msgs.battery_state.current = battery_sctruct.dCurrent;
-      msgs.battery_state.voltage = battery_sctruct.dVoltage;
-      msgs.battery_state.charge = battery_sctruct.dCharge;
-      msgs.battery_state.percentage = battery_sctruct.dPercentage;
+      msgs.battery_state.current = battery_struct.dCurrent;
+      msgs.battery_state.voltage = battery_struct.dVoltage;
+      msgs.battery_state.charge = battery_struct.dCharge;
+      msgs.battery_state.percentage = battery_struct.dPercentage;
 
       // Release mutex
       osMutexRelease(batteryStatusMutexHandle);
@@ -668,7 +668,7 @@ void cmd_vel_callback(const void *msgin) {
   double leftWheelVelocity, rightWheelVelocity;
   const geometry_msgs__msg__Twist *cmd_vel_msg;
 
-  ucJetsonConnectedFlag = CONECTED;
+  ucJetsonConnectedFlag = CONNECTED;
 
   if (msgin != NULL) {
     // Blink the LED2 (orange) for debugging
@@ -778,7 +778,7 @@ void microrosInit(void) {
 
   // wait for Jetson connection
   while (rmw_uros_ping_agent(500, 1) != RMW_RET_OK) {
-    // Toogle the LED3 (red)
+    // Toggle the LED3 (red)
     // HAL_GPIO_TogglePin(LD3_GPIO_Port , LD3_Pin);
     osDelay(500);
   }

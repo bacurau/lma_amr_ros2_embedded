@@ -179,10 +179,10 @@ osMutexId_t LCDDataMutexHandle;
 const osMutexAttr_t LCDDataMutex_attributes = {
   .name = "LCDDataMutex"
 };
-/* Definitions for callibrationVariablesMutex */
-osMutexId_t callibrationVariablesMutexHandle;
-const osMutexAttr_t callibrationVariablesMutex_attributes = {
-  .name = "callibrationVariablesMutex"
+/* Definitions for calibrationVariablesMutex */
+osMutexId_t calibrationVariablesMutexHandle;
+const osMutexAttr_t calibrationVariablesMutex_attributes = {
+  .name = "calibrationVariablesMutex"
 };
 /* Definitions for encoderMutex */
 osMutexId_t encoderMutexHandle;
@@ -194,10 +194,10 @@ osMutexId_t imuMutexHandle;
 const osMutexAttr_t imuMutex_attributes = {
   .name = "imuMutex"
 };
-/* Definitions for ultrassonicMutex */
-osMutexId_t ultrassonicMutexHandle;
-const osMutexAttr_t ultrassonicMutex_attributes = {
-  .name = "ultrassonicMutex"
+/* Definitions for ultrasonicMutex */
+osMutexId_t ultrasonicMutexHandle;
+const osMutexAttr_t ultrasonicMutex_attributes = {
+  .name = "ultrasonicMutex"
 };
 /* Definitions for laserMutex */
 osMutexId_t laserMutexHandle;
@@ -276,8 +276,8 @@ void MX_FREERTOS_Init(void) {
   /* creation of LCDDataMutex */
   LCDDataMutexHandle = osMutexNew(&LCDDataMutex_attributes);
 
-  /* creation of callibrationVariablesMutex */
-  callibrationVariablesMutexHandle = osMutexNew(&callibrationVariablesMutex_attributes);
+  /* creation of calibrationVariablesMutex */
+  calibrationVariablesMutexHandle = osMutexNew(&calibrationVariablesMutex_attributes);
 
   /* creation of encoderMutex */
   encoderMutexHandle = osMutexNew(&encoderMutex_attributes);
@@ -285,8 +285,8 @@ void MX_FREERTOS_Init(void) {
   /* creation of imuMutex */
   imuMutexHandle = osMutexNew(&imuMutex_attributes);
 
-  /* creation of ultrassonicMutex */
-  ultrassonicMutexHandle = osMutexNew(&ultrassonicMutex_attributes);
+  /* creation of ultrasonicMutex */
+  ultrasonicMutexHandle = osMutexNew(&ultrasonicMutex_attributes);
 
   /* creation of laserMutex */
   laserMutexHandle = osMutexNew(&laserMutex_attributes);

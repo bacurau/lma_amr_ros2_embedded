@@ -232,7 +232,7 @@ void buttons_controller_task(void *argument) {
       HAL_GPIO_WritePin(BUZZER_GPIO_Port, BUZZER_Pin, 1);
       ucNewCommand = 0;
 
-      if (!strcmp((const char *)ucIHMReceivBuff,
+      if (!strcmp((const char *)ucIHMReceiveBuff,
                   (const char *)"FT1"))  //"N_ON_"))
       {
         local_cmd.read = NOT_READ;
@@ -241,7 +241,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"FT0"))  //"N_OFF"))
       {
         local_cmd.read = NOT_READ;
@@ -249,7 +249,7 @@ void buttons_controller_task(void *argument) {
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"BA1"))  //"S_ON_"))
       {
         local_cmd.read = NOT_READ;
@@ -258,7 +258,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"BA0"))  //"S_OFF"))
       {
         local_cmd.read = NOT_READ;
@@ -266,7 +266,7 @@ void buttons_controller_task(void *argument) {
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"LE1"))  //"W_ON_"))
       {
         local_cmd.read = NOT_READ;
@@ -275,7 +275,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"LE0"))  //"W_OFF"))
       {
         local_cmd.read = NOT_READ;
@@ -283,7 +283,7 @@ void buttons_controller_task(void *argument) {
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"RI1"))  //"E_ON_"))
       {
         local_cmd.read = NOT_READ;
@@ -292,7 +292,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"RI0"))  //"E_OFF"))
       {
         local_cmd.read = NOT_READ;
@@ -300,7 +300,7 @@ void buttons_controller_task(void *argument) {
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"FL1"))  //"NWON_"))
       {
         local_cmd.read = NOT_READ;
@@ -309,7 +309,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"FL0"))  //"NWOFF"))
       {
         local_cmd.read = NOT_READ;
@@ -317,7 +317,7 @@ void buttons_controller_task(void *argument) {
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"BL1"))  //"SWON_"))
       {
         local_cmd.read = NOT_READ;
@@ -326,7 +326,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"BL0"))  //"SWOFF"))
       {
         local_cmd.read = NOT_READ;
@@ -334,7 +334,7 @@ void buttons_controller_task(void *argument) {
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"FR1"))  //"NEON_"))
       {
         local_cmd.read = NOT_READ;
@@ -343,7 +343,7 @@ void buttons_controller_task(void *argument) {
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
 
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"FR0"))  //"NEOFF"))
       {
         local_cmd.read = NOT_READ;
@@ -351,7 +351,7 @@ void buttons_controller_task(void *argument) {
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"BR1"))  //"SEON_"))
       {
         local_cmd.read = NOT_READ;
@@ -359,7 +359,7 @@ void buttons_controller_task(void *argument) {
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"BR0"))  //"SEOFF"))
       {
         local_cmd.read = NOT_READ;
@@ -367,37 +367,37 @@ void buttons_controller_task(void *argument) {
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff, (const char *)"STO")) {
+      } else if (!strcmp((const char *)ucIHMReceiveBuff, (const char *)"STO")) {
         local_cmd.read = NOT_READ;
         local_cmd.leftWheel = 0;
         local_cmd.rightWheel = 0;
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_LOCAL_CMD);
-      } else if (!strcmp((const char *)ucIHMReceivBuff, (const char *)"AUT")) {
+      } else if (!strcmp((const char *)ucIHMReceiveBuff, (const char *)"AUT")) {
         cMode = ROS;
         // Send a ThreadFlag to System controller to signal that the mode has
         // changed
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_MODE);
-      } else if (!strcmp((const char *)ucIHMReceivBuff, (const char *)"MAN")) {
+      } else if (!strcmp((const char *)ucIHMReceiveBuff, (const char *)"MAN")) {
         cMode = LOCAL;
         // Send a ThreadFlag to System controller to signal that the mode has
         // changed
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_MODE);
-      } else if (!strcmp((const char *)ucIHMReceivBuff, (const char *)"LIV")) {
+      } else if (!strcmp((const char *)ucIHMReceiveBuff, (const char *)"LIV")) {
         cMode = FREE;
         // Send a ThreadFlag to System controller to signal that the mode has
         // changed
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_MODE);
-      } else if (!strcmp((const char *)ucIHMReceivBuff, (const char *)"TRA")) {
+      } else if (!strcmp((const char *)ucIHMReceiveBuff, (const char *)"TRA")) {
         cMode = LOCKED;
         // Send a ThreadFlag to System controller to signal that the mode has
         // changed
         osThreadFlagsSet(SystemControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_MODE);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"SE1"))  // Emergency/secure on
       {
         EMERGENCY_ENABLE = 1;
@@ -405,7 +405,7 @@ void buttons_controller_task(void *argument) {
         // changed
         osThreadFlagsSet(LcdAndLedControllerTaskHandle,
                          SYSTEM_CONTROLLER_FLAG_MODE);
-      } else if (!strcmp((const char *)ucIHMReceivBuff,
+      } else if (!strcmp((const char *)ucIHMReceiveBuff,
                          (const char *)"SE0"))  // Emergency/secure off
       {
         EMERGENCY_ENABLE = 0;

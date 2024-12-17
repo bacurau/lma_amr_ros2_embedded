@@ -6,12 +6,12 @@
 
 /*************************************************************************************************/
 /* Structs used to exchange data between Sensors Reading task and ROS
- * Publisher/Subscriber tast  */
+ * Publisher/Subscriber task  */
 /*************************************************************************************************/
 
 // Definitions for connection
-#define DISCONECTED 0
-#define CONECTED 1
+#define DISCONNECTED 0
+#define CONNECTED 1
 
 // Definitions for read
 #define NOT_READ 0
@@ -46,10 +46,10 @@ typedef struct laserSensorsStruct {
   double laserSensors[8];
 } laserSensorsStruct;
 
-typedef struct ultrassonicSensorsStruct {
+typedef struct ultrasonicSensorsStruct {
   char sent;
-  double ultrassonicSensors[4];
-} ultrassonicSensorsStruct;
+  double ultrasonicSensors[4];
+} ultrasonicSensorsStruct;
 
 typedef struct tempSensorsStruct {
   char sent;
@@ -76,7 +76,7 @@ typedef struct EmergencySensorsStruct {
   char floorSensor;
   char motorsOvercurrent[2];
   char temperature[3];
-  char ultrassound[4];
+  char ultrasound[4];
   char mini_lidar[8];
 } EmergencySensorsStruct;
 
@@ -94,11 +94,11 @@ typedef struct jetsonStateStruct {
   char connection;
 } jetsonStateStruct;
 
-typedef struct modeStausStruct {
+typedef struct modeStatusStruct {
   char mode;
   char emergency_status;
   int emergency_cause;
-} modeStausStruct;
+} modeStatusStruct;
 
 typedef struct joystickStruct {
   char read;
@@ -164,26 +164,26 @@ typedef struct statusMessageStruct {
   char message[30];
 } statusMessageStruct;
 
-typedef struct callibrationVariables {
+typedef struct calibrationVariables {
   double gyroOffset[3];
   double gyroGain[3];
   double accelerometerOffset[3];
-  double accelerometergyroGain[3];
+  double accelerometerGyroGain[3];
   double laserOffset[8];
   double laserGain[8];
-  double ultrassonicOffset[8];
-  double ultrassonicGain[8];
-} callibrationVariables;
+  double ultrasonicOffset[8];
+  double ultrasonicGain[8];
+} calibrationVariables;
 
 typedef union {
   uint8_t ui8[2];
   int16_t ui16;
 } uint8_int16_union;
 
-extern batteryStruct battery_sctruct;
+extern batteryStruct battery_struct;
 // extern motorsCurrentStruct motors_current;
 // extern laserSensorsStruct laser_sensors_struct;
-// extern ultrassonicSensorsStruct ultrassonic_sensors_struct;
+// extern ultrasonicSensorsStruct ultrasonic_sensors_struct;
 // extern tempSensorsStruct temp_sensors_struct;
 // extern encoderStruct encoder_struct;
 extern EmergencySensorsStruct emergency_sensors;
@@ -200,14 +200,14 @@ extern unsigned char ucJetsonConnectedFlag;
 
 extern float TEST_LEFT_MOTOR_CURRENT, TEST_RIGHT_MOTOR_CURRENT;
 
-/* Global variable used to store, temporarily the Mode (rreceived by buttons or
+/* Global variable used to store, temporarily the Mode (received by buttons or
  * IHM)*/
 extern char cMode;
 
 extern statusMessageStruct status_message[4];
 extern commandStruct ROS_cmd;
 extern lcdLedBuzzerDataStruct LCD_LED_buzzer_data;
-extern callibrationVariables callibration_variables;
+extern calibrationVariables calibration_variables;
 
 extern odometryStruct odometry_struct;
 extern imuStruct imu_struct;
@@ -217,10 +217,10 @@ extern char EMERGENCY_ENABLE;
 
 extern joystickStruct joystick_state;
 
-extern modeStausStruct system_mode_status;
+extern modeStatusStruct system_mode_status;
 
 extern unsigned char ucNewCommand;
-extern unsigned char ucIHMReceivBuff[16];
+extern unsigned char ucIHMReceiveBuff[16];
 extern unsigned char ucRXBuff;
 
 // Mpmc
@@ -228,7 +228,7 @@ extern unsigned char ucRXBuff;
 extern struct mpmc_t battery_mpmc;
 extern struct mpmc_t motors_mpmc;
 extern struct mpmc_t laser_mpmc;
-extern struct mpmc_t ultrassonic_sensors_mpmc;
+extern struct mpmc_t ultrasonic_sensors_mpmc;
 extern struct mpmc_t temp_sensors_mpmc;
 extern struct mpmc_t encoder_mpmc;
 

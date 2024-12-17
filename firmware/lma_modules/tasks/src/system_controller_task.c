@@ -51,10 +51,10 @@ void SystemController(void* argument) {
   system_mode_status.mode = INIT_MODE;
 
   mpmc_bitfield laser_mpmc_bitfield = 0;
-  mpmc_bitfield ultrassonic_sensors_mpmc_bitfield = 0;
+  mpmc_bitfield ultrasonic_sensors_mpmc_bitfield = 0;
   osDelay(10000);  // Temporary delay to allow the sensor task to initialized the mpmc
   assert(mpmc_register_for_notification(&laser_mpmc, &laser_mpmc_bitfield) == MPMC_OK);
-  assert(mpmc_register_for_notification(&ultrassonic_sensors_mpmc, &ultrassonic_sensors_mpmc_bitfield) ==
+  assert(mpmc_register_for_notification(&ultrasonic_sensors_mpmc, &ultrasonic_sensors_mpmc_bitfield) ==
          MPMC_OK);
 
   monitor_id_t monitor_id = subscribe(kSensorsReadingTaskDelayTicks);
@@ -267,36 +267,36 @@ local_cmd.rightWheel = 0;*/
       }
     }
 
-    // Check if the system will enter or leave in PRE_EMERCY Mode due
-    // ultrassound obstacle identification Check if ultrassonics are being
+    // Check if the system will enter or leave in PRE_EMERGENCY Mode due
+    // ultrasound obstacle identification Check if ultrasonics are being
     // updated
     // Acquire the mutex
-    ultrassonicSensorsStruct* ultrassonic_sensors;
-    if (mpmc_read_start(&ultrassonic_sensors_mpmc, ultrassonic_sensors_mpmc_bitfield, 10,
-                        (void**)&ultrassonic_sensors) == MPMC_OK) {
-      if (ultrassonic_sensors->ultrassonicSensors[0] < ULTRASSOUND_THRESHOLD)
-        system_mode_status.emergency_cause |= ULTRASSOUND_FRONT;
+    ultrasonicSensorsStruct* ultrasonic_sensors;
+    if (mpmc_read_start(&ultrasonic_sensors_mpmc, ultrasonic_sensors_mpmc_bitfield, 10,
+                        (void**)&ultrasonic_sensors) == MPMC_OK) {
+      if (ultrasonic_sensors->ultrasonicSensors[0] < ULTRASOUND_THRESHOLD)
+        system_mode_status.emergency_cause |= ULTRASOUND_FRONT;
       else
-        system_mode_status.emergency_cause &= ~ULTRASSOUND_FRONT;
+        system_mode_status.emergency_cause &= ~ULTRASOUND_FRONT;
 
-      if (ultrassonic_sensors->ultrassonicSensors[1] < ULTRASSOUND_THRESHOLD)
-        system_mode_status.emergency_cause |= ULTRASSOUND_LEFT;
+      if (ultrasonic_sensors->ultrasonicSensors[1] < ULTRASOUND_THRESHOLD)
+        system_mode_status.emergency_cause |= ULTRASOUND_LEFT;
       else
-        system_mode_status.emergency_cause &= ~ULTRASSOUND_LEFT;
+        system_mode_status.emergency_cause &= ~ULTRASOUND_LEFT;
 
-      if (ultrassonic_sensors->ultrassonicSensors[2] < ULTRASSOUND_THRESHOLD)
-        system_mode_status.emergency_cause |= ULTRASSOUND_RIGHT;
+      if (ultrasonic_sensors->ultrasonicSensors[2] < ULTRASOUND_THRESHOLD)
+        system_mode_status.emergency_cause |= ULTRASOUND_RIGHT;
       else
-        system_mode_status.emergency_cause &= ~ULTRASSOUND_RIGHT;
+        system_mode_status.emergency_cause &= ~ULTRASOUND_RIGHT;
 
-      if (ultrassonic_sensors->ultrassonicSensors[3] < ULTRASSOUND_THRESHOLD)
-        system_mode_status.emergency_cause |= ULTRASSOUND_BACK;
+      if (ultrasonic_sensors->ultrasonicSensors[3] < ULTRASOUND_THRESHOLD)
+        system_mode_status.emergency_cause |= ULTRASOUND_BACK;
       else
-        system_mode_status.emergency_cause &= ~ULTRASSOUND_BACK;
-      mpmc_read_end(&ultrassonic_sensors_mpmc);
+        system_mode_status.emergency_cause &= ~ULTRASOUND_BACK;
+      mpmc_read_end(&ultrasonic_sensors_mpmc);
     }
 
-    // Check if the system will enter in pre emergency mode due laser obtacle
+    // Check if the system will enter in pre emergency mode due laser obstacle
     // identification Check if lasers are being updated
     laserSensorsStruct* laser_sensors_struct;
     if (mpmc_read_start(&laser_mpmc, laser_mpmc_bitfield, 10, (void**)&laser_sensors_struct) == MPMC_OK) {
@@ -345,7 +345,7 @@ local_cmd.rightWheel = 0;*/
       mpmc_write_end(&laser_mpmc);
     }
 
-    // If the system is not in EMERGENCY put the system in SAFE or PRE_EMERGECY
+    // If the system is not in EMERGENCY put the system in SAFE or PRE_EMERGENCY
     // Mode
     if (system_mode_status.emergency_status != EMERGENCY) {
       if (system_mode_status.emergency_cause & PRE_EMERGENCY_MASK)
@@ -396,7 +396,7 @@ local_cmd.rightWheel = 0;*/
       }
       //}
     }
-    // Gets the callibration commands
+    // Gets the calibration commands
     else if (system_mode_status.mode == CALIBRATING) {
       // TODO: get the command from calibration functions (to be implemented in
       // a state machine)

@@ -46,7 +46,7 @@ void lcd_and_led_controller_task(void *argument) {
     if (cInitBat) {
       // Update battery charge on the IHM
       sprintf((char *)ucTemp, "j0.val=%d   ",
-              (unsigned int)(battery_sctruct.dPercentage + 0.5));
+              (unsigned int)(battery_struct.dPercentage + 0.5));
       unsigned char ucLen = strlen((char *)ucTemp);
       ucTemp[ucLen - 3] = 0xFF;
       ucTemp[ucLen - 2] = 0xFF;
@@ -140,7 +140,7 @@ if(system_mode_status.emergency_status == EMERGENCY) sprintf((char *)ucLCD2Msg,
 "Status:EME:%d", (system_mode_status.emergency_cause & EMERGENCY_MASK));
 
      sprintf((char *)ucLCD3Msg, "Battery: %3d %%", (unsigned
-int)battery_sctruct.dPercentage);
+int)battery_struct.dPercentage);
 
       // Set cursor at zero position of line 0
       lcdSetCursorPosition(0, 0);

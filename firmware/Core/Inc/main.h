@@ -169,10 +169,10 @@ void Error_Handler(void);
 /* USER CODE BEGIN Private defines */
 
 /*************************************************************************************************/
-/* Timer periodos definitions                                                                    */
+/* Timer periods definitions                                                                    */
 /*************************************************************************************************/
 
-// TODO remove this eventualy
+// TODO remove this eventually
 #define MILISECONDS_TO_TICKS(MS)			(MS*configTICK_RATE_HZ/1000)
 
 /*************************************************************************************************/
@@ -244,10 +244,10 @@ void Error_Handler(void);
 #define EMERGENCY_MASK          		(STOP_BUTTON | BUMPER | FLOOR | OVERHEAT_BATTERY | OVERHEAT_LEFT_MOTOR | OVERHEAT_RIGHT_MOTOR | OVERCURRENT_LEFT_MOTOR | OVERCURRENT_RIGHT_MOTOR)// | COMMUNICATION_TIMEOUT)
 
 //Pre-emergency causes
-#define ULTRASSOUND_FRONT   			0x00001000
-#define ULTRASSOUND_BACK    			0x00002000
-#define ULTRASSOUND_LEFT    			0x00004000
-#define ULTRASSOUND_RIGHT   			0x00008000
+#define ULTRASOUND_FRONT   			0x00001000
+#define ULTRASOUND_BACK    			0x00002000
+#define ULTRASOUND_LEFT    			0x00004000
+#define ULTRASOUND_RIGHT   			0x00008000
 #define LASER_FRONT_LEFT    			0x00010000
 #define LASER_FRONT_RIGHT   			0x00020000
 #define LASER_LEFT_LEFT     			0x00040000
@@ -256,7 +256,7 @@ void Error_Handler(void);
 #define LASER_RIGHT_RIGHT   			0x00200000
 #define LASER_BACK_LEFT     			0x00400000
 #define LASER_BACK_RIGHT    			0x00800000
-#define PRE_EMERGENCY_MASK 				(ULTRASSOUND_FRONT | ULTRASSOUND_BACK | ULTRASSOUND_LEFT | ULTRASSOUND_RIGHT | LASER_FRONT_LEFT | LASER_FRONT_RIGHT | LASER_LEFT_LEFT | LASER_LEFT_RIGHT | LASER_RIGHT_LEFT | LASER_RIGHT_RIGHT | LASER_BACK_LEFT | LASER_BACK_RIGHT)
+#define PRE_EMERGENCY_MASK 				(ULTRASOUND_FRONT | ULTRASOUND_BACK | ULTRASOUND_LEFT | ULTRASOUND_RIGHT | LASER_FRONT_LEFT | LASER_FRONT_RIGHT | LASER_LEFT_LEFT | LASER_LEFT_RIGHT | LASER_RIGHT_LEFT | LASER_RIGHT_RIGHT | LASER_BACK_LEFT | LASER_BACK_RIGHT)
 
 
 // Local inputs (Buttons, joystick, IHM) input controller flags
@@ -304,7 +304,7 @@ void Error_Handler(void);
 /*************************************************************************************************/
 
 // Thresholds of pre-emergency status
-#define ULTRASSOUND_THRESHOLD				0.05
+#define ULTRASOUND_THRESHOLD				0.05
 #define LASER_THRESHOLD						0.05
 #define BATTERY_TEMP_THRESHOLD				60.0
 #define MOTORS_TEMP_THRESHOLD				60.0
