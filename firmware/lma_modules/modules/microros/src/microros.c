@@ -12,10 +12,13 @@
 #include "cmsis_os.h"
 #include "main.h"
 
+// TODO update path so include is in the form microros/msg_helper.h
+
 // LMA sources
 #include "error_handling.h"
-#include "microros.h"
-#include "microros/msg_helper.h"
+#include "microros/inc/microros.h"
+#include "microros/inc/microros_msgs.h"
+#include "microros/inc/msg_helper.h"
 #include "monitor.h"
 #include "mpmc.h"
 #include "rcl/types.h"
@@ -25,6 +28,7 @@
 #include "utils.h"
 
 // C standard library
+#include <inttypes.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -150,35 +154,12 @@ rcl_subscription_t cmd_vel_sub;
 /* ROS timer declaration */
 rcl_timer_t timer;
 
-/* Messages declaration */
-sensor_msgs__msg__JointState joint_state_msg;
-sensor_msgs__msg__Imu imu_msg;
-sensor_msgs__msg__Range range_front_msg;
-sensor_msgs__msg__Range range_left_msg;
-sensor_msgs__msg__Range range_right_msg;
-sensor_msgs__msg__Range range_back_msg;
-// sensor_msgs__msg__LaserScan  laser_scan_msg;
-sensor_msgs__msg__Range range_front_left_msg;
-sensor_msgs__msg__Range range_front_right_msg;
-sensor_msgs__msg__Range range_left_left_msg;
-sensor_msgs__msg__Range range_left_right_msg;
-sensor_msgs__msg__Range range_right_left_msg;
-sensor_msgs__msg__Range range_right_right_msg;
-sensor_msgs__msg__Range range_back_left_msg;
-sensor_msgs__msg__Range range_back_right_msg;
-sensor_msgs__msg__BatteryState battery_state_msg;
-sensor_msgs__msg__Temperature__Sequence temperature_msg;
-diagnostic_msgs__msg__DiagnosticArray diagnostic_array_msg;
-geometry_msgs__msg__Twist cmd_vel_msg;
-rosgraph_msgs__msg__Clock clock_msg;
-nav_msgs__msg__Odometry odometry_msg;
-
-/* Message ID */
-long seq_no = 0;
-
 /* Global structs for data exchange */
 extern commandStruct ROS_cmd;
 extern statusMessageStruct status_message[4];
+
+// Messages struct
+extern struct microros_msgs msgs;
 
 // extern encoderStruct encoder_struct;
 // extern odometryStruct odometry_struct;
@@ -197,337 +178,6 @@ extern osThreadId_t SystemControllerTaskHandle;
 extern unsigned char ucJetsonConnectedFlag;
 
 extern float TEST_LEFT_MOTOR_CURRENT, TEST_RIGHT_MOTOR_CURRENT;
-
-/* Function to allocate the messages */
-void configure_msgs() {
-  // Messages alocation area described in https://micro.ros.org/docs/tutorials/advanced/handling_type_memory/
-
-  joint_state_msg.header.frame_id.capacity = 20;
-  joint_state_msg.header.frame_id.data =
-      (char *)pvPortMalloc(joint_state_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(joint_state_msg.header.frame_id.data, "%ld", seq_no);
-  joint_state_msg.header.frame_id.size = strlen(joint_state_msg.header.frame_id.data);
-
-  joint_state_msg.name.capacity = 2;
-  joint_state_msg.name.data = (rosidl_runtime_c__String *)pvPortMalloc(joint_state_msg.name.capacity *
-                                                                       sizeof(rosidl_runtime_c__String));
-  joint_state_msg.name.size = 2;
-
-  joint_state_msg.name.data[0].capacity = 20;
-  joint_state_msg.name.data[0].data =
-      (char *)pvPortMalloc(joint_state_msg.name.data[0].capacity * sizeof(char));
-  strcpy(joint_state_msg.name.data[0].data, "Right_Motor_Whell_Joint");
-  joint_state_msg.name.data[0].size = strlen(joint_state_msg.name.data[0].data);
-  joint_state_msg.name.data[1].capacity = 20;
-  joint_state_msg.name.data[1].data =
-      (char *)pvPortMalloc(joint_state_msg.name.data[1].capacity * sizeof(char));
-  strcpy(joint_state_msg.name.data[1].data, "Left_Motor_Whell_Joint");
-  joint_state_msg.name.data[1].size = strlen(joint_state_msg.name.data[1].data);
-  joint_state_msg.name.size = 2;
-
-  joint_state_msg.position.capacity = 2;
-  joint_state_msg.position.data = (double *)pvPortMalloc(joint_state_msg.position.capacity * sizeof(double));
-  joint_state_msg.position.data[0] = 0;
-  joint_state_msg.position.data[1] = 0;
-  joint_state_msg.position.size = 2;
-
-  joint_state_msg.velocity.capacity = 2;
-  joint_state_msg.velocity.data = (double *)pvPortMalloc(joint_state_msg.velocity.capacity * sizeof(double));
-  joint_state_msg.velocity.data[0] = 0;
-  joint_state_msg.velocity.data[1] = 0;
-  joint_state_msg.velocity.size = 2;
-
-  // NOT USED: not requiring allocation
-  // joint_state_msg.effort.capacity = 2;
-  // joint_state_msg.effort.data = (double*) pvPortMalloc(joint_state_msg.effort.capacity * sizeof(double));
-  // joint_state_msg.effort.data[0]=-1;
-  // joint_state_msg.effort.data[1]=-1;
-  // joint_state_msg.effort.size = 2;
-
-  imu_msg.header.frame_id.capacity = 20;
-  imu_msg.header.frame_id.data = (char *)pvPortMalloc(imu_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(imu_msg.header.frame_id.data, "%ld", seq_no);
-  imu_msg.header.frame_id.size = strlen(imu_msg.header.frame_id.data);
-
-  imu_msg.linear_acceleration_covariance[0] = IMU_LINEAR_ACCELARATION_COVARIANCE_0;
-  imu_msg.linear_acceleration_covariance[1] = IMU_LINEAR_ACCELARATION_COVARIANCE_1;
-  imu_msg.linear_acceleration_covariance[2] = IMU_LINEAR_ACCELARATION_COVARIANCE_2;
-  imu_msg.linear_acceleration_covariance[3] = IMU_LINEAR_ACCELARATION_COVARIANCE_3;
-  imu_msg.linear_acceleration_covariance[4] = IMU_LINEAR_ACCELARATION_COVARIANCE_4;
-  imu_msg.linear_acceleration_covariance[5] = IMU_LINEAR_ACCELARATION_COVARIANCE_5;
-  imu_msg.linear_acceleration_covariance[6] = IMU_LINEAR_ACCELARATION_COVARIANCE_6;
-  imu_msg.linear_acceleration_covariance[7] = IMU_LINEAR_ACCELARATION_COVARIANCE_7;
-  imu_msg.linear_acceleration_covariance[8] = IMU_LINEAR_ACCELARATION_COVARIANCE_8;
-
-  imu_msg.angular_velocity_covariance[0] = IMU_ANGULAR_VELOCITY_COVARIANCE_0;
-  imu_msg.angular_velocity_covariance[1] = IMU_ANGULAR_VELOCITY_COVARIANCE_1;
-  imu_msg.angular_velocity_covariance[2] = IMU_ANGULAR_VELOCITY_COVARIANCE_2;
-  imu_msg.angular_velocity_covariance[3] = IMU_ANGULAR_VELOCITY_COVARIANCE_3;
-  imu_msg.angular_velocity_covariance[4] = IMU_ANGULAR_VELOCITY_COVARIANCE_4;
-  imu_msg.angular_velocity_covariance[5] = IMU_ANGULAR_VELOCITY_COVARIANCE_5;
-  imu_msg.angular_velocity_covariance[6] = IMU_ANGULAR_VELOCITY_COVARIANCE_6;
-  imu_msg.angular_velocity_covariance[7] = IMU_ANGULAR_VELOCITY_COVARIANCE_7;
-  imu_msg.angular_velocity_covariance[8] = IMU_ANGULAR_VELOCITY_COVARIANCE_8;
-
-  imu_msg.orientation_covariance[0] = IMU_ORIENTATION_COVARIANCE_0;
-  imu_msg.orientation_covariance[1] = IMU_ORIENTATION_COVARIANCE_1;
-  imu_msg.orientation_covariance[2] = IMU_ORIENTATION_COVARIANCE_2;
-  imu_msg.orientation_covariance[3] = IMU_ORIENTATION_COVARIANCE_3;
-  imu_msg.orientation_covariance[4] = IMU_ORIENTATION_COVARIANCE_4;
-  imu_msg.orientation_covariance[5] = IMU_ORIENTATION_COVARIANCE_5;
-  imu_msg.orientation_covariance[6] = IMU_ORIENTATION_COVARIANCE_6;
-  imu_msg.orientation_covariance[7] = IMU_ORIENTATION_COVARIANCE_7;
-  imu_msg.orientation_covariance[8] = IMU_ORIENTATION_COVARIANCE_8;
-
-  range_front_msg.header.frame_id.capacity = 40;
-  range_front_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_front_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_front_msg.header.frame_id.data, "Front_Ultrasonic_Sensor_Link");
-  range_front_msg.header.frame_id.size = strlen(range_front_msg.header.frame_id.data);
-
-  range_front_msg.field_of_view = ULTRASSOUND_FIELD_OF_VIEW;
-  range_front_msg.min_range = ULTRASSOUND_MIN_RANGE;
-  range_front_msg.max_range = ULTRASSOUND_MAX_RANGE;
-  range_front_msg.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
-
-  range_left_msg.header.frame_id.capacity = 40;
-  range_left_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_left_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_left_msg.header.frame_id.data, "Left_Side_Ultrasonic_Sensor_Link");
-  range_left_msg.header.frame_id.size = strlen(range_left_msg.header.frame_id.data);
-
-  range_left_msg.field_of_view = ULTRASSOUND_FIELD_OF_VIEW;
-  range_left_msg.min_range = ULTRASSOUND_MIN_RANGE;
-  range_left_msg.max_range = ULTRASSOUND_MAX_RANGE;
-  range_left_msg.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
-
-  range_right_msg.header.frame_id.capacity = 40;
-  range_right_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_right_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_right_msg.header.frame_id.data, "Right_Side_Ultrasonic_Sensor_Link");
-  range_right_msg.header.frame_id.size = strlen(range_right_msg.header.frame_id.data);
-
-  range_right_msg.field_of_view = ULTRASSOUND_FIELD_OF_VIEW;
-  range_right_msg.min_range = ULTRASSOUND_MIN_RANGE;
-  range_right_msg.max_range = ULTRASSOUND_MAX_RANGE;
-  range_right_msg.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
-
-  range_back_msg.header.frame_id.capacity = 40;
-  range_back_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_back_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_back_msg.header.frame_id.data, "Botton_Ultrasonic_Sensor_Link");
-  range_back_msg.header.frame_id.size = strlen(range_back_msg.header.frame_id.data);
-
-  range_back_msg.field_of_view = ULTRASSOUND_FIELD_OF_VIEW;
-  range_back_msg.min_range = ULTRASSOUND_MIN_RANGE;
-  range_back_msg.max_range = ULTRASSOUND_MAX_RANGE;
-  range_back_msg.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
-
-  /*laser_scan_msg.header.frame_id.capacity = 20;
-  laser_scan_msg.header.frame_id.data = (char*) pvPortMalloc(laser_scan_msg.header.frame_id.capacity  *
-  sizeof(char)); sprintf(laser_scan_msg.header.frame_id.data, "%ld", seq_no);
-  laser_scan_msg.header.frame_id.size = strlen(laser_scan_msg.header.frame_id.data);
-
-          laser_scan_msg.ranges.capacity = 8;
-          laser_scan_msg.ranges.data = (float*) pvPortMalloc(laser_scan_msg.ranges.capacity * sizeof(float));
-          laser_scan_msg.ranges.data[0]=0.0;
-          laser_scan_msg.ranges.data[1]=0.0;
-          laser_scan_msg.ranges.data[2]=0.0;
-          laser_scan_msg.ranges.data[3]=0.0;
-          laser_scan_msg.ranges.data[4]=0.0;
-          laser_scan_msg.ranges.data[5]=0.0;
-          laser_scan_msg.ranges.data[6]=0.0;
-          laser_scan_msg.ranges.data[7]=0.0;
-          laser_scan_msg.ranges.size = 8;
-
-          laser_scan_msg.intensities.capacity = 8;
-          laser_scan_msg.intensities.data = (float*) pvPortMalloc(laser_scan_msg.intensities.capacity *
-  sizeof(float)); laser_scan_msg.intensities.data[0]=0.0; laser_scan_msg.intensities.data[1]=0.0;
-          laser_scan_msg.intensities.data[2]=0.0;
-          laser_scan_msg.intensities.data[3]=0.0;
-          laser_scan_msg.intensities.data[4]=0.0;
-          laser_scan_msg.intensities.data[5]=0.0;
-          laser_scan_msg.intensities.data[6]=0.0;
-          laser_scan_msg.intensities.data[7]=0.0;
-          laser_scan_msg.intensities.size = 8;*/
-
-  range_front_left_msg.header.frame_id.capacity = 20;
-  range_front_left_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_front_left_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_front_left_msg.header.frame_id.data, "%ld", seq_no);
-  range_front_left_msg.header.frame_id.size = strlen(range_front_left_msg.header.frame_id.data);
-
-  range_front_left_msg.field_of_view = LASER_FIELD_OF_VIEW;
-  range_front_left_msg.min_range = LASER_MIN_RANGE;
-  range_front_left_msg.max_range = LASER_MAX_RANGE;
-  range_front_left_msg.radiation_type = sensor_msgs__msg__Range__INFRARED;
-
-  range_front_right_msg.header.frame_id.capacity = 20;
-  range_front_right_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_front_right_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_front_right_msg.header.frame_id.data, "%ld", seq_no);
-  range_front_right_msg.header.frame_id.size = strlen(range_front_right_msg.header.frame_id.data);
-
-  range_front_right_msg.field_of_view = LASER_FIELD_OF_VIEW;
-  range_front_right_msg.min_range = LASER_MIN_RANGE;
-  range_front_right_msg.max_range = LASER_MAX_RANGE;
-  range_front_right_msg.radiation_type = sensor_msgs__msg__Range__INFRARED;
-
-  range_left_left_msg.header.frame_id.capacity = 20;
-  range_left_left_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_left_left_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_left_left_msg.header.frame_id.data, "%ld", seq_no);
-  range_left_left_msg.header.frame_id.size = strlen(range_left_left_msg.header.frame_id.data);
-
-  range_left_left_msg.field_of_view = LASER_FIELD_OF_VIEW;
-  range_left_left_msg.min_range = LASER_MIN_RANGE;
-  range_left_left_msg.max_range = LASER_MAX_RANGE;
-  range_left_left_msg.radiation_type = sensor_msgs__msg__Range__INFRARED;
-
-  range_left_right_msg.header.frame_id.capacity = 20;
-  range_left_right_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_left_right_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_left_right_msg.header.frame_id.data, "%ld", seq_no);
-  range_left_right_msg.header.frame_id.size = strlen(range_left_right_msg.header.frame_id.data);
-
-  range_left_right_msg.field_of_view = LASER_FIELD_OF_VIEW;
-  range_left_right_msg.min_range = LASER_MIN_RANGE;
-  range_left_right_msg.max_range = LASER_MAX_RANGE;
-  range_left_right_msg.radiation_type = sensor_msgs__msg__Range__INFRARED;
-
-  range_right_left_msg.header.frame_id.capacity = 20;
-  range_right_left_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_right_left_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_right_left_msg.header.frame_id.data, "%ld", seq_no);
-  range_right_left_msg.header.frame_id.size = strlen(range_right_left_msg.header.frame_id.data);
-
-  range_right_left_msg.field_of_view = LASER_FIELD_OF_VIEW;
-  range_right_left_msg.min_range = LASER_MIN_RANGE;
-  range_right_left_msg.max_range = LASER_MAX_RANGE;
-  range_right_left_msg.radiation_type = sensor_msgs__msg__Range__INFRARED;
-
-  range_right_right_msg.header.frame_id.capacity = 20;
-  range_right_right_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_right_right_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_right_right_msg.header.frame_id.data, "%ld", seq_no);
-  range_right_right_msg.header.frame_id.size = strlen(range_right_right_msg.header.frame_id.data);
-
-  range_right_right_msg.field_of_view = LASER_FIELD_OF_VIEW;
-  range_right_right_msg.min_range = LASER_MIN_RANGE;
-  range_right_right_msg.max_range = LASER_MAX_RANGE;
-  range_right_right_msg.radiation_type = sensor_msgs__msg__Range__INFRARED;
-
-  range_back_left_msg.header.frame_id.capacity = 20;
-  range_back_left_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_back_left_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_back_left_msg.header.frame_id.data, "%ld", seq_no);
-  range_back_left_msg.header.frame_id.size = strlen(range_back_left_msg.header.frame_id.data);
-
-  range_back_left_msg.field_of_view = LASER_FIELD_OF_VIEW;
-  range_back_left_msg.min_range = LASER_MIN_RANGE;
-  range_back_left_msg.max_range = LASER_MAX_RANGE;
-  range_back_left_msg.radiation_type = sensor_msgs__msg__Range__INFRARED;
-
-  range_back_right_msg.header.frame_id.capacity = 20;
-  range_back_right_msg.header.frame_id.data =
-      (char *)pvPortMalloc(range_back_right_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(range_back_right_msg.header.frame_id.data, "%ld", seq_no);
-  range_back_right_msg.header.frame_id.size = strlen(range_back_right_msg.header.frame_id.data);
-
-  range_back_right_msg.field_of_view = LASER_FIELD_OF_VIEW;
-  range_back_right_msg.min_range = LASER_MIN_RANGE;
-  range_back_right_msg.max_range = LASER_MAX_RANGE;
-  range_back_right_msg.radiation_type = sensor_msgs__msg__Range__INFRARED;
-
-  battery_state_msg.header.frame_id.capacity = 20;
-  battery_state_msg.header.frame_id.data =
-      (char *)pvPortMalloc(battery_state_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(battery_state_msg.header.frame_id.data, "%ld", seq_no);
-  battery_state_msg.header.frame_id.size = strlen(battery_state_msg.header.frame_id.data);
-
-  battery_state_msg.capacity = BATTERY_CAPACITY;
-
-  temperature_msg.capacity = 4;
-  temperature_msg.data = (sensor_msgs__msg__Temperature *)pvPortMalloc(temperature_msg.capacity *
-                                                                       sizeof(sensor_msgs__msg__Temperature));
-  temperature_msg.size = 4;
-
-  temperature_msg.data[0].header.frame_id.capacity = 20;
-  temperature_msg.data[0].header.frame_id.data =
-      (char *)pvPortMalloc(temperature_msg.data[0].header.frame_id.capacity * sizeof(char));
-  sprintf(temperature_msg.data[0].header.frame_id.data, "%ld", seq_no);
-  temperature_msg.data[0].header.frame_id.size = strlen(temperature_msg.data[0].header.frame_id.data);
-
-  temperature_msg.data[1].header.frame_id.capacity = 20;
-  temperature_msg.data[1].header.frame_id.data =
-      (char *)pvPortMalloc(temperature_msg.data[1].header.frame_id.capacity * sizeof(char));
-  sprintf(temperature_msg.data[1].header.frame_id.data, "%ld", seq_no);
-  temperature_msg.data[1].header.frame_id.size = strlen(temperature_msg.data[1].header.frame_id.data);
-
-  temperature_msg.data[2].header.frame_id.capacity = 20;
-  temperature_msg.data[2].header.frame_id.data =
-      (char *)pvPortMalloc(temperature_msg.data[2].header.frame_id.capacity * sizeof(char));
-  sprintf(temperature_msg.data[2].header.frame_id.data, "%ld", seq_no);
-  temperature_msg.data[2].header.frame_id.size = strlen(temperature_msg.data[2].header.frame_id.data);
-
-  temperature_msg.data[3].header.frame_id.capacity = 20;
-  temperature_msg.data[3].header.frame_id.data =
-      (char *)pvPortMalloc(temperature_msg.data[3].header.frame_id.capacity * sizeof(char));
-  sprintf(temperature_msg.data[3].header.frame_id.data, "%ld", seq_no);
-  temperature_msg.data[3].header.frame_id.size = strlen(temperature_msg.data[3].header.frame_id.data);
-
-  diagnostic_array_msg.header.frame_id.capacity = 20;
-  diagnostic_array_msg.header.frame_id.data =
-      (char *)pvPortMalloc(diagnostic_array_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(diagnostic_array_msg.header.frame_id.data, "%ld", seq_no);
-  diagnostic_array_msg.header.frame_id.size = strlen(diagnostic_array_msg.header.frame_id.data);
-
-  INIT_BUFFER_LIKE(diagnostic_array_msg.status, 4);
-  diagnostic_array_msg.status.size = 4;
-  // diagnostic_array_msg.status.capacity = 4;
-  // diagnostic_array_msg.status.data = pvPortMalloc(sizeof(*diagnostic_array_msg.status.data) *
-  // diagnostic_array_msg.status.capacity);
-
-  // TODO These are not actualy being used for now
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].name, 23, "Sistema de Aquisição");
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].message, 45,
-                   "Sistema de Aquisição iniciado corretamente");
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].hardware_id, 3, "00");
-  INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[0].values, 16);
-
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[1].name, 8, "Motores");
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[1].message, 31, "Motores iniciados corretamente");
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[1].hardware_id, 3, "01");
-  INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[1].values, 8);
-
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[2].name, 9, "Sensores");
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[2].message, 32, "Sensores iniciados corretamente");
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[2].hardware_id, 3, "02");
-  INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[2].values, 8);
-
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[3].name, 8, "Bateria");
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[3].message, 30, "Bateria iniciada corretamente");
-  INIT_STRING_LIKE(diagnostic_array_msg.status.data[3].hardware_id, 3, "03");
-  INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[3].values, 8);
-
-  clock_msg.clock.nanosec = 0.0;
-  clock_msg.clock.sec = 0.0;
-
-  // This represents an estimate of a position and velocity in free space.
-  // The pose in this message should be specified in the coordinate frame given by header.frame_id.
-  // The twist in this message should be specified in the coordinate frame given by the child_frame_id
-  odometry_msg.header.frame_id.capacity = 20;
-  odometry_msg.header.frame_id.data =
-      (char *)pvPortMalloc(odometry_msg.header.frame_id.capacity * sizeof(char));
-  sprintf(odometry_msg.header.frame_id.data, "CORDINATE FRAME ID");
-  odometry_msg.header.frame_id.size = strlen(odometry_msg.header.frame_id.data);
-
-  odometry_msg.child_frame_id.capacity = 20;
-  odometry_msg.child_frame_id.data =
-      (char *)pvPortMalloc(odometry_msg.child_frame_id.capacity * sizeof(char));
-  sprintf(odometry_msg.child_frame_id.data, "CORDINATE FRAME ID");
-  odometry_msg.child_frame_id.size = strlen(odometry_msg.child_frame_id.data);
-}
 
 static bool first_time = true;
 static monitor_id_t monitor_id;
@@ -572,11 +222,11 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
     UTILS_NanosecondsToTimespec(time_ns, &ts);
     // clock_gettime(CLOCK_REALTIME, &ts);
 
-    clock_msg.clock.sec = ts.tv_sec;
-    clock_msg.clock.nanosec = ts.tv_nsec;
+    msgs.clock.clock.sec = ts.tv_sec;
+    msgs.clock.clock.nanosec = ts.tv_nsec;
 
     // Publish clock
-    rcl_ret_t ret_clock = rcl_publish(&clock_pub, &clock_msg, NULL);
+    rcl_ret_t ret_clock = rcl_publish(&clock_pub, &msgs.clock, NULL);
     if (ret_clock != RCL_RET_OK) {
       printf("Error publishing clock (line %d)\n", __LINE__);
       temp_break();
@@ -588,21 +238,21 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
     mpmc_error = mpmc_read_start(&encoder_mpmc, encoder_mpmc_bitfield, 0, (void **)&encoders);
     if (mpmc_error == MPMC_OK) {
       // Create the Header
-      joint_state_msg.header.stamp.sec = ts.tv_sec;
-      joint_state_msg.header.stamp.nanosec = ts.tv_nsec;
+      msgs.joint_state.header.stamp.sec = ts.tv_sec;
+      msgs.joint_state.header.stamp.nanosec = ts.tv_nsec;
 
-      // sprintf(joint_state_msg.header.frame_id.data, "%ld", seq_no);
-      // joint_state_msg.header.frame_id.size = strlen(joint_state_msg.header.frame_id.data);
+      // sprintf(msgs.joint_state.header.frame_id.data, "%ld", seq_no);
+      // msgs.joint_state.header.frame_id.size = strlen(msgs.joint_state.header.frame_id.data);
 
-      joint_state_msg.position.data[1] = encoders->positionLeft;
-      joint_state_msg.position.data[0] = encoders->positionRight;
-      joint_state_msg.velocity.data[1] = encoders->velocityLeft;
-      joint_state_msg.velocity.data[0] = encoders->velocityRight;
-      // joint_state_msg.effort.data[0] = -1;
-      // joint_state_msg.effort.data[1] = -1;
+      msgs.joint_state.position.data[1] = encoders->positionLeft;
+      msgs.joint_state.position.data[0] = encoders->positionRight;
+      msgs.joint_state.velocity.data[1] = encoders->velocityLeft;
+      msgs.joint_state.velocity.data[0] = encoders->velocityRight;
+      // msgs.joint_state.effort.data[0] = -1;
+      // msgs.joint_state.effort.data[1] = -1;
 
       // Publish the message
-      rcl_ret_t ret = rcl_publish(&joint_state_pub, &joint_state_msg, NULL);
+      rcl_ret_t ret = rcl_publish(&joint_state_pub, &msgs.joint_state, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
@@ -618,25 +268,25 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
       odometry_struct.sent = 1;
 
       // Create the Header
-      odometry_msg.header.stamp.sec = ts.tv_sec;
-      odometry_msg.header.stamp.nanosec = ts.tv_nsec;
+      msgs.odometry.header.stamp.sec = ts.tv_sec;
+      msgs.odometry.header.stamp.nanosec = ts.tv_nsec;
 
-      // sprintf(odometry_msg.header.frame_id.data, "%ld", seq_no);
-      // odometry_msg.header.frame_id.size = strlen(odometry_msg.header.frame_id.data);
+      // sprintf(msgs.odometry.header.frame_id.data, "%ld", seq_no);
+      // msgs.odometry.header.frame_id.size = strlen(msgs.odometry.header.frame_id.data);
 
-      odometry_msg.pose.pose.position.x = odometry_struct.position[0];
-      odometry_msg.pose.pose.position.y = odometry_struct.position[1];
-      odometry_msg.pose.pose.position.z = odometry_struct.position[2];
-      odometry_msg.pose.pose.orientation.x = odometry_struct.orientation[0];
-      odometry_msg.pose.pose.orientation.y = odometry_struct.orientation[1];
-      odometry_msg.pose.pose.orientation.z = odometry_struct.orientation[2];
-      odometry_msg.pose.pose.orientation.w = odometry_struct.orientation[3];
-      odometry_msg.twist.twist.linear.x = odometry_struct.velocityPosition[0];
-      odometry_msg.twist.twist.linear.y = odometry_struct.velocityPosition[1];
-      odometry_msg.twist.twist.linear.z = odometry_struct.velocityPosition[2];
-      odometry_msg.twist.twist.angular.x = odometry_struct.velocityOrientation[0];
-      odometry_msg.twist.twist.angular.y = odometry_struct.velocityOrientation[1];
-      odometry_msg.twist.twist.angular.z = odometry_struct.velocityOrientation[2];
+      msgs.odometry.pose.pose.position.x = odometry_struct.position[0];
+      msgs.odometry.pose.pose.position.y = odometry_struct.position[1];
+      msgs.odometry.pose.pose.position.z = odometry_struct.position[2];
+      msgs.odometry.pose.pose.orientation.x = odometry_struct.orientation[0];
+      msgs.odometry.pose.pose.orientation.y = odometry_struct.orientation[1];
+      msgs.odometry.pose.pose.orientation.z = odometry_struct.orientation[2];
+      msgs.odometry.pose.pose.orientation.w = odometry_struct.orientation[3];
+      msgs.odometry.twist.twist.linear.x = odometry_struct.velocityPosition[0];
+      msgs.odometry.twist.twist.linear.y = odometry_struct.velocityPosition[1];
+      msgs.odometry.twist.twist.linear.z = odometry_struct.velocityPosition[2];
+      msgs.odometry.twist.twist.angular.x = odometry_struct.velocityOrientation[0];
+      msgs.odometry.twist.twist.angular.y = odometry_struct.velocityOrientation[1];
+      msgs.odometry.twist.twist.angular.z = odometry_struct.velocityOrientation[2];
 
       // Release mutex
       osSemaphoreRelease(odometryMutexHandle);
@@ -660,29 +310,29 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
       imu_struct.sent = 1;
 
       // Create the Header
-      imu_msg.header.stamp.sec = ts.tv_sec;
-      imu_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(imu_msg.header.frame_id.data, "%ld", seq_no);
-      // imu_msg.header.frame_id.size = strlen(imu_msg.header.frame_id.data);
+      msgs.imu.header.stamp.sec = ts.tv_sec;
+      msgs.imu.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.imu.header.frame_id.data, "%ld", seq_no);
+      // msgs.imu.header.frame_id.size = strlen(msgs.imu.header.frame_id.data);
 
-      imu_msg.linear_acceleration.x = imu_struct.linearAcceleration[0];
-      imu_msg.linear_acceleration.y = imu_struct.linearAcceleration[1];
-      imu_msg.linear_acceleration.z = imu_struct.linearAcceleration[2];
+      msgs.imu.linear_acceleration.x = imu_struct.linearAcceleration[0];
+      msgs.imu.linear_acceleration.y = imu_struct.linearAcceleration[1];
+      msgs.imu.linear_acceleration.z = imu_struct.linearAcceleration[2];
 
-      imu_msg.angular_velocity.x = imu_struct.angularVelocity[0];
-      imu_msg.angular_velocity.y = imu_struct.angularVelocity[1];
-      imu_msg.angular_velocity.z = imu_struct.angularVelocity[2];
+      msgs.imu.angular_velocity.x = imu_struct.angularVelocity[0];
+      msgs.imu.angular_velocity.y = imu_struct.angularVelocity[1];
+      msgs.imu.angular_velocity.z = imu_struct.angularVelocity[2];
 
-      imu_msg.orientation.w = imu_struct.orientation[0];
-      imu_msg.orientation.x = imu_struct.orientation[1];
-      imu_msg.orientation.y = imu_struct.orientation[2];
-      imu_msg.orientation.z = imu_struct.orientation[3];
+      msgs.imu.orientation.w = imu_struct.orientation[0];
+      msgs.imu.orientation.x = imu_struct.orientation[1];
+      msgs.imu.orientation.y = imu_struct.orientation[2];
+      msgs.imu.orientation.z = imu_struct.orientation[3];
 
       // Release mutex
       osMutexRelease(imuMutexHandle);
 
       // Publish the message
-      rcl_ret_t ret = rcl_publish(&imu_pub, &imu_msg, NULL);
+      rcl_ret_t ret = rcl_publish(&imu_pub, &msgs.imu, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
@@ -697,50 +347,50 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
     if (mpmc_read_start(&ultrassonic_sensors_mpmc, ultrassonic_sensors_mpmc_bitfield, 0,
                         (void **)&ultrassonic_sensors) == MPMC_OK) {
       // Create the Header
-      range_front_msg.header.stamp.sec = ts.tv_sec;
-      range_front_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_front_msg.header.frame_id.data, "%ld", seq_no);
-      // range_front_msg.header.frame_id.size = strlen(range_front_msg.header.frame_id.data);
-      range_front_msg.range = ultrassonic_sensors->ultrassonicSensors[0];
+      msgs.range_front.header.stamp.sec = ts.tv_sec;
+      msgs.range_front.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_front.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_front.header.frame_id.size = strlen(msgs.range_front.header.frame_id.data);
+      msgs.range_front.range = ultrassonic_sensors->ultrassonicSensors[0];
 
       // Create the Header
-      range_left_msg.header.stamp.sec = ts.tv_sec;
-      range_left_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_left_msg.header.frame_id.data, "%ld", seq_no);
-      // range_left_msg.header.frame_id.size = strlen(range_left_msg.header.frame_id.data);
-      range_left_msg.range = ultrassonic_sensors->ultrassonicSensors[1];
+      msgs.range_left.header.stamp.sec = ts.tv_sec;
+      msgs.range_left.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_left.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_left.header.frame_id.size = strlen(msgs.range_left.header.frame_id.data);
+      msgs.range_left.range = ultrassonic_sensors->ultrassonicSensors[1];
 
       // Create the Header
-      range_right_msg.header.stamp.sec = ts.tv_sec;
-      range_right_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_right_msg.header.frame_id.data, "%ld", seq_no);
-      // range_right_msg.header.frame_id.size = strlen(range_right_msg.header.frame_id.data);
-      range_right_msg.range = ultrassonic_sensors->ultrassonicSensors[2];
+      msgs.range_right.header.stamp.sec = ts.tv_sec;
+      msgs.range_right.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_right.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_right.header.frame_id.size = strlen(msgs.range_right.header.frame_id.data);
+      msgs.range_right.range = ultrassonic_sensors->ultrassonicSensors[2];
 
       // Create the Header
-      range_back_msg.header.stamp.sec = ts.tv_sec;
-      range_back_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_back_msg.header.frame_id.data, "%ld", seq_no);
-      // range_back_msg.header.frame_id.size = strlen(range_back_msg.header.frame_id.data);
-      range_back_msg.range = ultrassonic_sensors->ultrassonicSensors[3];
+      msgs.range_back.header.stamp.sec = ts.tv_sec;
+      msgs.range_back.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_back.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_back.header.frame_id.size = strlen(msgs.range_back.header.frame_id.data);
+      msgs.range_back.range = ultrassonic_sensors->ultrassonicSensors[3];
 
       // Publish the message
-      rcl_ret_t ret = rcl_publish(&range_front_pub, &range_front_msg, NULL);
+      rcl_ret_t ret = rcl_publish(&range_front_pub, &msgs.range_front, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_left_pub, &range_left_msg, NULL);
+      ret = rcl_publish(&range_left_pub, &msgs.range_left, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_right_pub, &range_right_msg, NULL);
+      ret = rcl_publish(&range_right_pub, &msgs.range_right, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_back_pub, &range_back_msg, NULL);
+      ret = rcl_publish(&range_back_pub, &msgs.range_back, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
@@ -755,104 +405,104 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
       laser_sensors->sent = 1;
 
       // Create the Header
-      // laser_scan_msg.header.stamp.sec = ts.tv_sec;
-      // laser_scan_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(laser_scan_msg.header.frame_id.data, "%ld", seq_no);
-      // laser_scan_msg.header.frame_id.size = strlen(laser_scan_msg.header.frame_id.data);
+      // msgs.laser_scan.header.stamp.sec = ts.tv_sec;
+      // msgs.laser_scan.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.laser_scan.header.frame_id.data, "%ld", seq_no);
+      // msgs.laser_scan.header.frame_id.size = strlen(msgs.laser_scan.header.frame_id.data);
 
       // Create the Header
-      range_front_left_msg.header.stamp.sec = ts.tv_sec;
-      range_front_left_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_front_left_msg.header.frame_id.data, "%ld", seq_no);
-      // range_front_left_msg.header.frame_id.size = strlen(range_front_left_msg.header.frame_id.data);
-      range_front_left_msg.range = laser_sensors->laserSensors[0];
+      msgs.range_front_left.header.stamp.sec = ts.tv_sec;
+      msgs.range_front_left.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_front_left.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_front_left.header.frame_id.size = strlen(msgs.range_front_left.header.frame_id.data);
+      msgs.range_front_left.range = laser_sensors->laserSensors[0];
 
       // Create the Header
-      range_front_right_msg.header.stamp.sec = ts.tv_sec;
-      range_front_right_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_front_right_msg.header.frame_id.data, "%ld", seq_no);
-      // range_front_right_msg.header.frame_id.size = strlen(range_front_right_msg.header.frame_id.data);
-      range_front_right_msg.range = laser_sensors->laserSensors[1];
+      msgs.range_front_right.header.stamp.sec = ts.tv_sec;
+      msgs.range_front_right.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_front_right.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_front_right.header.frame_id.size = strlen(msgs.range_front_right.header.frame_id.data);
+      msgs.range_front_right.range = laser_sensors->laserSensors[1];
 
       // Create the Header
-      range_left_left_msg.header.stamp.sec = ts.tv_sec;
-      range_left_left_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_left_left_msg.header.frame_id.data, "%ld", seq_no);
-      // range_left_left_msg.header.frame_id.size = strlen(range_left_left_msg.header.frame_id.data);
-      range_left_left_msg.range = laser_sensors->laserSensors[2];
+      msgs.range_left_left.header.stamp.sec = ts.tv_sec;
+      msgs.range_left_left.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_left_left.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_left_left.header.frame_id.size = strlen(msgs.range_left_left.header.frame_id.data);
+      msgs.range_left_left.range = laser_sensors->laserSensors[2];
 
       // Create the Header
-      range_left_right_msg.header.stamp.sec = ts.tv_sec;
-      range_left_right_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_left_right_msg.header.frame_id.data, "%ld", seq_no);
-      // range_left_right_msg.header.frame_id.size = strlen(range_left_right_msg.header.frame_id.data);
-      range_left_right_msg.range = laser_sensors->laserSensors[3];
+      msgs.range_left_right.header.stamp.sec = ts.tv_sec;
+      msgs.range_left_right.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_left_right.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_left_right.header.frame_id.size = strlen(msgs.range_left_right.header.frame_id.data);
+      msgs.range_left_right.range = laser_sensors->laserSensors[3];
 
       // Create the Header
-      range_right_left_msg.header.stamp.sec = ts.tv_sec;
-      range_right_left_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_right_left_msg.header.frame_id.data, "%ld", seq_no);
-      // range_right_left_msg.header.frame_id.size = strlen(range_front_right_msg.header.frame_id.data);
-      range_right_left_msg.range = laser_sensors->laserSensors[4];
+      msgs.range_right_left.header.stamp.sec = ts.tv_sec;
+      msgs.range_right_left.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_right_left.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_right_left.header.frame_id.size = strlen(msgs.range_front_right.header.frame_id.data);
+      msgs.range_right_left.range = laser_sensors->laserSensors[4];
 
       // Create the Header
-      range_right_right_msg.header.stamp.sec = ts.tv_sec;
-      range_right_right_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_right_right_msg.header.frame_id.data, "%ld", seq_no);
-      // range_right_right_msg.header.frame_id.size = strlen(range_right_right_msg.header.frame_id.data);
-      range_right_right_msg.range = laser_sensors->laserSensors[5];
+      msgs.range_right_right.header.stamp.sec = ts.tv_sec;
+      msgs.range_right_right.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_right_right.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_right_right.header.frame_id.size = strlen(msgs.range_right_right.header.frame_id.data);
+      msgs.range_right_right.range = laser_sensors->laserSensors[5];
 
       // Create the Header
-      range_back_left_msg.header.stamp.sec = ts.tv_sec;
-      range_back_left_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_back_left_msg.header.frame_id.data, "%ld", seq_no);
-      // range_back_left_msg.header.frame_id.size = strlen(range_back_left_msg.header.frame_id.data);
-      range_back_left_msg.range = laser_sensors->laserSensors[6];
+      msgs.range_back_left.header.stamp.sec = ts.tv_sec;
+      msgs.range_back_left.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_back_left.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_back_left.header.frame_id.size = strlen(msgs.range_back_left.header.frame_id.data);
+      msgs.range_back_left.range = laser_sensors->laserSensors[6];
 
       // Create the Header
-      range_back_right_msg.header.stamp.sec = ts.tv_sec;
-      range_back_right_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(range_back_right_msg.header.frame_id.data, "%ld", seq_no);
-      // range_back_right_msg.header.frame_id.size = strlen(range_back_right_msg.header.frame_id.data);
-      range_back_right_msg.range = laser_sensors->laserSensors[7];
+      msgs.range_back_right.header.stamp.sec = ts.tv_sec;
+      msgs.range_back_right.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.range_back_right.header.frame_id.data, "%ld", seq_no);
+      // msgs.range_back_right.header.frame_id.size = strlen(msgs.range_back_right.header.frame_id.data);
+      msgs.range_back_right.range = laser_sensors->laserSensors[7];
 
       // Publish the message
-      rcl_ret_t ret = rcl_publish(&range_front_left_pub, &range_front_left_msg, NULL);
+      rcl_ret_t ret = rcl_publish(&range_front_left_pub, &msgs.range_front_left, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_front_right_pub, &range_front_right_msg, NULL);
+      ret = rcl_publish(&range_front_right_pub, &msgs.range_front_right, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_left_left_pub, &range_left_left_msg, NULL);
+      ret = rcl_publish(&range_left_left_pub, &msgs.range_left_left, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_left_right_pub, &range_left_right_msg, NULL);
+      ret = rcl_publish(&range_left_right_pub, &msgs.range_left_right, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_right_left_pub, &range_right_left_msg, NULL);
+      ret = rcl_publish(&range_right_left_pub, &msgs.range_right_left, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_right_right_pub, &range_right_right_msg, NULL);
+      ret = rcl_publish(&range_right_right_pub, &msgs.range_right_right, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_back_left_pub, &range_back_left_msg, NULL);
+      ret = rcl_publish(&range_back_left_pub, &msgs.range_back_left, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&range_back_right_pub, &range_back_right_msg, NULL);
+      ret = rcl_publish(&range_back_right_pub, &msgs.range_back_right, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing joint_state (line %d)\n", __LINE__);
         temp_break();
@@ -867,21 +517,21 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
       battery_sctruct.sent = 1;
 
       // Create the Header
-      battery_state_msg.header.stamp.sec = ts.tv_sec;
-      battery_state_msg.header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(battery_state_msg.header.frame_id.data, "%ld", seq_no);
-      // battery_state_msg.header.frame_id.size = strlen(battery_state_msg.header.frame_id.data);
+      msgs.battery_state.header.stamp.sec = ts.tv_sec;
+      msgs.battery_state.header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.battery_state.header.frame_id.data, "%ld", seq_no);
+      // msgs.battery_state.header.frame_id.size = strlen(msgs.battery_state.header.frame_id.data);
 
-      battery_state_msg.current = battery_sctruct.dCurrent;
-      battery_state_msg.voltage = battery_sctruct.dVoltage;
-      battery_state_msg.charge = battery_sctruct.dCharge;
-      battery_state_msg.percentage = battery_sctruct.dPercentage;
+      msgs.battery_state.current = battery_sctruct.dCurrent;
+      msgs.battery_state.voltage = battery_sctruct.dVoltage;
+      msgs.battery_state.charge = battery_sctruct.dCharge;
+      msgs.battery_state.percentage = battery_sctruct.dPercentage;
 
       // Release mutex
       osMutexRelease(batteryStatusMutexHandle);
 
       // Publish the message
-      rcl_ret_t ret = rcl_publish(&battery_state_pub, &battery_state_msg, NULL);
+      rcl_ret_t ret = rcl_publish(&battery_state_pub, &msgs.battery_state, NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing battery state(line %d)\n", __LINE__);
         temp_break();
@@ -895,56 +545,56 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
     if (mpmc_read_start(&temp_sensors_mpmc, temp_sensors_mpmc_bitfield, 0, (void **)&temp_sensors) ==
         MPMC_OK) {
       // Create the Header
-      temperature_msg.data[0].header.stamp.sec = ts.tv_sec;
-      temperature_msg.data[0].header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(temperature_msg.data[0].header.frame_id.data, "%ld", seq_no);
-      // temperature_msg.data[0].header.frame_id.size = strlen(temperature_msg.header.frame_id.data);
+      msgs.temperature.data[0].header.stamp.sec = ts.tv_sec;
+      msgs.temperature.data[0].header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.temperature.data[0].header.frame_id.data, "%ld", seq_no);
+      // msgs.temperature.data[0].header.frame_id.size = strlen(msgs.temperature.header.frame_id.data);
 
-      temperature_msg.data[0].temperature = temp_sensors->tempAir;
-
-      // Create the Header
-      temperature_msg.data[1].header.stamp.sec = ts.tv_sec;
-      temperature_msg.data[1].header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(temperature_msg.data[1].header.frame_id.data, "%ld", seq_no);
-      // temperature_msg.data[1].header.frame_id.size = strlen(temperature_msg.header.frame_id.data);
-
-      temperature_msg.data[1].temperature = temp_sensors->tempBattery;
+      msgs.temperature.data[0].temperature = temp_sensors->tempAir;
 
       // Create the Header
-      temperature_msg.data[2].header.stamp.sec = ts.tv_sec;
-      temperature_msg.data[2].header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(temperature_msg.data[2].header.frame_id.data, "%ld", seq_no);
-      // temperature_msg.data[2].header.frame_id.size = strlen(temperature_msg.header.frame_id.data);
+      msgs.temperature.data[1].header.stamp.sec = ts.tv_sec;
+      msgs.temperature.data[1].header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.temperature.data[1].header.frame_id.data, "%ld", seq_no);
+      // msgs.temperature.data[1].header.frame_id.size = strlen(msgs.temperature.header.frame_id.data);
 
-      // temperature_msg.data[2].temperature = temp_sensors->tempLeftMotor;
-      temperature_msg.data[2].temperature = TEST_LEFT_MOTOR_CURRENT;
+      msgs.temperature.data[1].temperature = temp_sensors->tempBattery;
 
       // Create the Header
-      temperature_msg.data[3].header.stamp.sec = ts.tv_sec;
-      temperature_msg.data[3].header.stamp.nanosec = ts.tv_nsec;
-      // sprintf(temperature_msg.data[3].header.frame_id.data, "%ld", seq_no);
-      // temperature_msg.data[3].header.frame_id.size = strlen(temperature_msg.header.frame_id.data);
+      msgs.temperature.data[2].header.stamp.sec = ts.tv_sec;
+      msgs.temperature.data[2].header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.temperature.data[2].header.frame_id.data, "%ld", seq_no);
+      // msgs.temperature.data[2].header.frame_id.size = strlen(msgs.temperature.header.frame_id.data);
 
-      // temperature_msg.data[3].temperature = temp_sensors->tempRightMotor;
-      temperature_msg.data[3].temperature = TEST_RIGHT_MOTOR_CURRENT;
+      // msgs.temperature.data[2].temperature = temp_sensors->tempLeftMotor;
+      msgs.temperature.data[2].temperature = TEST_LEFT_MOTOR_CURRENT;
+
+      // Create the Header
+      msgs.temperature.data[3].header.stamp.sec = ts.tv_sec;
+      msgs.temperature.data[3].header.stamp.nanosec = ts.tv_nsec;
+      // sprintf(msgs.temperature.data[3].header.frame_id.data, "%ld", seq_no);
+      // msgs.temperature.data[3].header.frame_id.size = strlen(msgs.temperature.header.frame_id.data);
+
+      // msgs.temperature.data[3].temperature = temp_sensors->tempRightMotor;
+      msgs.temperature.data[3].temperature = TEST_RIGHT_MOTOR_CURRENT;
 
       // Publish the message
-      rcl_ret_t ret = rcl_publish(&temperature_air_pub, &temperature_msg.data[0], NULL);
+      rcl_ret_t ret = rcl_publish(&temperature_air_pub, &msgs.temperature.data[0], NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing air temperature (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&temperature_battery_pub, &temperature_msg.data[1], NULL);
+      ret = rcl_publish(&temperature_battery_pub, &msgs.temperature.data[1], NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing battery temperature (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&temperature_left_motor_pub, &temperature_msg.data[2], NULL);
+      ret = rcl_publish(&temperature_left_motor_pub, &msgs.temperature.data[2], NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing left motor temperature (line %d)\n", __LINE__);
         temp_break();
       }
-      ret = rcl_publish(&temperature_right_motor_pub, &temperature_msg.data[3], NULL);
+      ret = rcl_publish(&temperature_right_motor_pub, &msgs.temperature.data[3], NULL);
       if (ret != RCL_RET_OK) {
         printf("Error publishing right motor temperature (line %d)\n", __LINE__);
         temp_break();
@@ -1280,7 +930,7 @@ void microrosInit(void) {
 
   // Create executor
   RCCHECK(rclc_executor_init(&executor, &support.context, 2, &allocator));
-  RCCHECK(rclc_executor_add_subscription(&executor, &cmd_vel_sub, &cmd_vel_msg, &cmd_vel_callback,
+  RCCHECK(rclc_executor_add_subscription(&executor, &cmd_vel_sub, &msgs.cmd_vel, &cmd_vel_callback,
                                          ON_NEW_DATA));  // ON_NEW_DATA does not work properly
   RCCHECK(rclc_executor_add_timer(&executor, &timer));
 
@@ -1292,35 +942,35 @@ rcl_ret_t send_diagnostic(struct timespec *ts) {
   static bool first = true;
   if (first) {
     // TODO temporary for testing
-    diagnostic_array_msg.status.size = 1;
-    ros2_strcpy(&diagnostic_array_msg.status.data[0].name, "Task deadline");
-    ros2_strcpy(&diagnostic_array_msg.status.data[0].message, "The following tasks missed the deadline");
-    INIT_BUFFER_LIKE(diagnostic_array_msg.status.data[0].values, kMaxNumberOfTasks);
+    msgs.diagnostic_array.status.size = 1;
+    ros2_strcpy(&msgs.diagnostic_array.status.data[0].name, "Task deadline");
+    ros2_strcpy(&msgs.diagnostic_array.status.data[0].message, "The following tasks missed the deadline");
+    INIT_BUFFER_LIKE(msgs.diagnostic_array.status.data[0].values, kMaxNumberOfTasks);
     for (uint32_t i = 0; i < kMaxNumberOfTasks; i++) {
-      INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].values.data[i].key, 32, "");
-      INIT_STRING_LIKE(diagnostic_array_msg.status.data[0].values.data[i].value, 32, "");
+      INIT_STRING_LIKE(msgs.diagnostic_array.status.data[0].values.data[i].key, 32, "");
+      INIT_STRING_LIKE(msgs.diagnostic_array.status.data[0].values.data[i].value, 32, "");
     }
     first = false;
   }
   rcl_ret_t ret;
 
-  diagnostic_array_msg.header.stamp.sec = ts->tv_sec;
-  diagnostic_array_msg.header.stamp.nanosec = ts->tv_nsec;
+  msgs.diagnostic_array.header.stamp.sec = ts->tv_sec;
+  msgs.diagnostic_array.header.stamp.nanosec = ts->tv_nsec;
 
   if (!task_missed_deadline_sent) {
-    diagnostic_array_msg.status.data[0].values.size = 1;
-    ros2_strcpy(&diagnostic_array_msg.status.data[0].values.data[0].key, task_missed_deadline_name);
-    sprintf(diagnostic_array_msg.status.data[0].values.data[0].value.data, "%lu",
+    msgs.diagnostic_array.status.data[0].values.size = 1;
+    ros2_strcpy(&msgs.diagnostic_array.status.data[0].values.data[0].key, task_missed_deadline_name);
+    sprintf(msgs.diagnostic_array.status.data[0].values.data[0].value.data, "%" PRIu32,
             task_missed_deadline_amount);
-    diagnostic_array_msg.status.data[0].values.data[0].value.size =
-        strlen(diagnostic_array_msg.status.data[0].values.data[0].value.data);
+    msgs.diagnostic_array.status.data[0].values.data[0].value.size =
+        strlen(msgs.diagnostic_array.status.data[0].values.data[0].value.data);
 
-    diagnostic_array_msg.status.size = 1;
+    msgs.diagnostic_array.status.size = 1;
     task_missed_deadline_sent = true;
-    ret = rcl_publish(&diagnostic_array_pub, &diagnostic_array_msg, NULL);
+    ret = rcl_publish(&diagnostic_array_pub, &msgs.diagnostic_array, NULL);
     expect(ret == RCL_RET_OK, ret);
   } else {
-    diagnostic_array_msg.status.size = 0;
+    msgs.diagnostic_array.status.size = 0;
   }
 
   return RCL_RET_OK;

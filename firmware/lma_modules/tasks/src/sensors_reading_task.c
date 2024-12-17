@@ -20,6 +20,7 @@
 #include "mpmc.h"
 #include "os_flags.h"
 #include "os_handles.h"
+#include "parameters.h"
 #include "shared_data.h"
 #include "tasks_parameters.h"
 

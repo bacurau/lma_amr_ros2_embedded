@@ -4,7 +4,7 @@
 #include "cmsis_os2.h"
 
 // ROS
-#include "microros.h"
+#include "microros/inc/microros.h"
 
 // STM32
 #include "main.h"

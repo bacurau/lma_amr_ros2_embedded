@@ -211,7 +211,7 @@ extern callibrationVariables callibration_variables;
 
 extern odometryStruct odometry_struct;
 extern imuStruct imu_struct;
-extern voltageCurrentStruct voltage_current_sctruct[12];
+extern voltageCurrentStruct voltage_current_struct[12];
 
 extern char EMERGENCY_ENABLE;
 
