@@ -106,9 +106,9 @@ void configure_msgs() {
   sprintf(msgs.range_front.header.frame_id.data, "Front_Ultrasonic_Sensor_Link");
   msgs.range_front.header.frame_id.size = strlen(msgs.range_front.header.frame_id.data);
 
-  msgs.range_front.field_of_view = ULTRASSOUND_FIELD_OF_VIEW;
-  msgs.range_front.min_range = ULTRASSOUND_MIN_RANGE;
-  msgs.range_front.max_range = ULTRASSOUND_MAX_RANGE;
+  msgs.range_front.field_of_view = kUltrassoundFieldOfView;
+  msgs.range_front.min_range = kUltrassoundMinRange;
+  msgs.range_front.max_range = kUltrassoundMaxRange;
   msgs.range_front.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
 
   msgs.range_left.header.frame_id.capacity = 40;
@@ -117,9 +117,9 @@ void configure_msgs() {
   sprintf(msgs.range_left.header.frame_id.data, "Left_Side_Ultrasonic_Sensor_Link");
   msgs.range_left.header.frame_id.size = strlen(msgs.range_left.header.frame_id.data);
 
-  msgs.range_left.field_of_view = ULTRASSOUND_FIELD_OF_VIEW;
-  msgs.range_left.min_range = ULTRASSOUND_MIN_RANGE;
-  msgs.range_left.max_range = ULTRASSOUND_MAX_RANGE;
+  msgs.range_left.field_of_view = kUltrassoundFieldOfView;
+  msgs.range_left.min_range = kUltrassoundMinRange;
+  msgs.range_left.max_range = kUltrassoundMaxRange;
   msgs.range_left.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
 
   msgs.range_right.header.frame_id.capacity = 40;
@@ -128,9 +128,9 @@ void configure_msgs() {
   sprintf(msgs.range_right.header.frame_id.data, "Right_Side_Ultrasonic_Sensor_Link");
   msgs.range_right.header.frame_id.size = strlen(msgs.range_right.header.frame_id.data);
 
-  msgs.range_right.field_of_view = ULTRASSOUND_FIELD_OF_VIEW;
-  msgs.range_right.min_range = ULTRASSOUND_MIN_RANGE;
-  msgs.range_right.max_range = ULTRASSOUND_MAX_RANGE;
+  msgs.range_right.field_of_view = kUltrassoundFieldOfView;
+  msgs.range_right.min_range = kUltrassoundMinRange;
+  msgs.range_right.max_range = kUltrassoundMaxRange;
   msgs.range_right.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
 
   msgs.range_back.header.frame_id.capacity = 40;
@@ -139,9 +139,9 @@ void configure_msgs() {
   sprintf(msgs.range_back.header.frame_id.data, "Botton_Ultrasonic_Sensor_Link");
   msgs.range_back.header.frame_id.size = strlen(msgs.range_back.header.frame_id.data);
 
-  msgs.range_back.field_of_view = ULTRASSOUND_FIELD_OF_VIEW;
-  msgs.range_back.min_range = ULTRASSOUND_MIN_RANGE;
-  msgs.range_back.max_range = ULTRASSOUND_MAX_RANGE;
+  msgs.range_back.field_of_view = kUltrassoundFieldOfView;
+  msgs.range_back.min_range = kUltrassoundMinRange;
+  msgs.range_back.max_range = kUltrassoundMaxRange;
   msgs.range_back.radiation_type = sensor_msgs__msg__Range__ULTRASOUND;
 
   /*msgs.laser_scan.header.frame_id.capacity = 20;
@@ -177,9 +177,9 @@ void configure_msgs() {
   sprintf(msgs.range_front_left.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.range_front_left.header.frame_id.size = strlen(msgs.range_front_left.header.frame_id.data);
 
-  msgs.range_front_left.field_of_view = LASER_FIELD_OF_VIEW;
-  msgs.range_front_left.min_range = LASER_MIN_RANGE;
-  msgs.range_front_left.max_range = LASER_MAX_RANGE;
+  msgs.range_front_left.field_of_view = kLaserFieldOfView;
+  msgs.range_front_left.min_range = kLaserMinRange;
+  msgs.range_front_left.max_range = kLaserMaxRange;
   msgs.range_front_left.radiation_type = sensor_msgs__msg__Range__INFRARED;
 
   msgs.range_front_right.header.frame_id.capacity = 20;
@@ -188,9 +188,9 @@ void configure_msgs() {
   sprintf(msgs.range_front_right.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.range_front_right.header.frame_id.size = strlen(msgs.range_front_right.header.frame_id.data);
 
-  msgs.range_front_right.field_of_view = LASER_FIELD_OF_VIEW;
-  msgs.range_front_right.min_range = LASER_MIN_RANGE;
-  msgs.range_front_right.max_range = LASER_MAX_RANGE;
+  msgs.range_front_right.field_of_view = kLaserFieldOfView;
+  msgs.range_front_right.min_range = kLaserMinRange;
+  msgs.range_front_right.max_range = kLaserMaxRange;
   msgs.range_front_right.radiation_type = sensor_msgs__msg__Range__INFRARED;
 
   msgs.range_left_left.header.frame_id.capacity = 20;
@@ -199,9 +199,9 @@ void configure_msgs() {
   sprintf(msgs.range_left_left.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.range_left_left.header.frame_id.size = strlen(msgs.range_left_left.header.frame_id.data);
 
-  msgs.range_left_left.field_of_view = LASER_FIELD_OF_VIEW;
-  msgs.range_left_left.min_range = LASER_MIN_RANGE;
-  msgs.range_left_left.max_range = LASER_MAX_RANGE;
+  msgs.range_left_left.field_of_view = kLaserFieldOfView;
+  msgs.range_left_left.min_range = kLaserMinRange;
+  msgs.range_left_left.max_range = kLaserMaxRange;
   msgs.range_left_left.radiation_type = sensor_msgs__msg__Range__INFRARED;
 
   msgs.range_left_right.header.frame_id.capacity = 20;
@@ -210,9 +210,9 @@ void configure_msgs() {
   sprintf(msgs.range_left_right.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.range_left_right.header.frame_id.size = strlen(msgs.range_left_right.header.frame_id.data);
 
-  msgs.range_left_right.field_of_view = LASER_FIELD_OF_VIEW;
-  msgs.range_left_right.min_range = LASER_MIN_RANGE;
-  msgs.range_left_right.max_range = LASER_MAX_RANGE;
+  msgs.range_left_right.field_of_view = kLaserFieldOfView;
+  msgs.range_left_right.min_range = kLaserMinRange;
+  msgs.range_left_right.max_range = kLaserMaxRange;
   msgs.range_left_right.radiation_type = sensor_msgs__msg__Range__INFRARED;
 
   msgs.range_right_left.header.frame_id.capacity = 20;
@@ -221,9 +221,9 @@ void configure_msgs() {
   sprintf(msgs.range_right_left.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.range_right_left.header.frame_id.size = strlen(msgs.range_right_left.header.frame_id.data);
 
-  msgs.range_right_left.field_of_view = LASER_FIELD_OF_VIEW;
-  msgs.range_right_left.min_range = LASER_MIN_RANGE;
-  msgs.range_right_left.max_range = LASER_MAX_RANGE;
+  msgs.range_right_left.field_of_view = kLaserFieldOfView;
+  msgs.range_right_left.min_range = kLaserMinRange;
+  msgs.range_right_left.max_range = kLaserMaxRange;
   msgs.range_right_left.radiation_type = sensor_msgs__msg__Range__INFRARED;
 
   msgs.range_right_right.header.frame_id.capacity = 20;
@@ -232,9 +232,9 @@ void configure_msgs() {
   sprintf(msgs.range_right_right.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.range_right_right.header.frame_id.size = strlen(msgs.range_right_right.header.frame_id.data);
 
-  msgs.range_right_right.field_of_view = LASER_FIELD_OF_VIEW;
-  msgs.range_right_right.min_range = LASER_MIN_RANGE;
-  msgs.range_right_right.max_range = LASER_MAX_RANGE;
+  msgs.range_right_right.field_of_view = kLaserFieldOfView;
+  msgs.range_right_right.min_range = kLaserMinRange;
+  msgs.range_right_right.max_range = kLaserMaxRange;
   msgs.range_right_right.radiation_type = sensor_msgs__msg__Range__INFRARED;
 
   msgs.range_back_left.header.frame_id.capacity = 20;
@@ -243,9 +243,9 @@ void configure_msgs() {
   sprintf(msgs.range_back_left.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.range_back_left.header.frame_id.size = strlen(msgs.range_back_left.header.frame_id.data);
 
-  msgs.range_back_left.field_of_view = LASER_FIELD_OF_VIEW;
-  msgs.range_back_left.min_range = LASER_MIN_RANGE;
-  msgs.range_back_left.max_range = LASER_MAX_RANGE;
+  msgs.range_back_left.field_of_view = kLaserFieldOfView;
+  msgs.range_back_left.min_range = kLaserMinRange;
+  msgs.range_back_left.max_range = kLaserMaxRange;
   msgs.range_back_left.radiation_type = sensor_msgs__msg__Range__INFRARED;
 
   msgs.range_back_right.header.frame_id.capacity = 20;
@@ -254,9 +254,9 @@ void configure_msgs() {
   sprintf(msgs.range_back_right.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.range_back_right.header.frame_id.size = strlen(msgs.range_back_right.header.frame_id.data);
 
-  msgs.range_back_right.field_of_view = LASER_FIELD_OF_VIEW;
-  msgs.range_back_right.min_range = LASER_MIN_RANGE;
-  msgs.range_back_right.max_range = LASER_MAX_RANGE;
+  msgs.range_back_right.field_of_view = kLaserFieldOfView;
+  msgs.range_back_right.min_range = kLaserMinRange;
+  msgs.range_back_right.max_range = kLaserMaxRange;
   msgs.range_back_right.radiation_type = sensor_msgs__msg__Range__INFRARED;
 
   msgs.battery_state.header.frame_id.capacity = 20;
@@ -265,7 +265,7 @@ void configure_msgs() {
   sprintf(msgs.battery_state.header.frame_id.data, "%" PRIu32, seq_no);
   msgs.battery_state.header.frame_id.size = strlen(msgs.battery_state.header.frame_id.data);
 
-  msgs.battery_state.capacity = BATTERY_CAPACITY;
+  msgs.battery_state.capacity = kBatteryCapacity;
 
   msgs.temperature.capacity = 4;
   msgs.temperature.data = (sensor_msgs__msg__Temperature *)pvPortMalloc(

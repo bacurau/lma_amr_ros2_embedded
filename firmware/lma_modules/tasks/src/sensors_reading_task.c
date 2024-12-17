@@ -268,13 +268,13 @@ LM75readAll(fTemperatures);
     if (mpmc_write_start(&ultrassonic_sensors_mpmc, 10, (void **)&ultrassonic_sensors) == MPMC_OK) {
       ultrassonic_sensors->sent = NO;
       ultrassonic_sensors->ultrassonicSensors[0] =
-          (sADC1[0] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
+          (sADC1[0] * kUltrassonicAngularCoef + kUltrassonicLinearCoef) / 100;
       ultrassonic_sensors->ultrassonicSensors[1] =
-          (sADC2[0] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
+          (sADC2[0] * kUltrassonicAngularCoef + kUltrassonicLinearCoef) / 100;
       ultrassonic_sensors->ultrassonicSensors[2] =
-          (sADC3[0] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
+          (sADC3[0] * kUltrassonicAngularCoef + kUltrassonicLinearCoef) / 100;
       ultrassonic_sensors->ultrassonicSensors[3] =
-          (sADC1[1] * ULTRASSONIC_ANGULAR_COEF + ULTRASSONIC_LINEAR_COEF) / 100;
+          (sADC1[1] * kUltrassonicAngularCoef + kUltrassonicLinearCoef) / 100;
       mpmc_write_end(&ultrassonic_sensors_mpmc);
     }
 
@@ -298,7 +298,7 @@ LM75readAll(fTemperatures);
       uiContAvgStopped++;
     }
 
-    if (uiContAvg >= BATTERY_UPDATE_PERIOD_IN_SAMPLES || cInitBat == 0) {
+    if (uiContAvg >= kBatteryUpdatePeriodInSamples || cInitBat == 0) {
       cInitBat = 1;
       // Calculate the averages
       dVolAvg /= uiContAvg;
@@ -306,21 +306,21 @@ LM75readAll(fTemperatures);
 
       osMutexAcquire(batteryStatusMutexHandle, osWaitForever);
       battery_sctruct.sent = NO;
-      battery_sctruct.dVoltage = dVolAvg * BATTERY_VOLTAGE_ANGULAR_COEF + BATTERY_VOLTAGE_LINEAR_COEF;
-      battery_sctruct.dCurrent = dCurAvg * BATTERY_CURRENT_ANGULAR_COEF + BATTERY_CURRENT_LINEAR_COEF;
+      battery_sctruct.dVoltage = dVolAvg * kBatteryVoltageAngularCoef + kBatteryVoltageLinearCoef;
+      battery_sctruct.dCurrent = dCurAvg * kBatteryCurrentAngularCoef + kBatteryCurrentLinearCoef;
       // Check if there was any voltage sample of when the vehicle was
       // stopped (uiContAvgStopped != 0)
       if (uiContAvgStopped) {
         // Calculate the battery voltage when stoped
         dVolAvgStopped =
-            (dVolAvgStopped / uiContAvgStopped) * BATTERY_VOLTAGE_ANGULAR_COEF + BATTERY_VOLTAGE_LINEAR_COEF;
+            (dVolAvgStopped / uiContAvgStopped) * kBatteryVoltageAngularCoef + kBatteryVoltageLinearCoef;
         // Estimate the battery charge based on battery when vehicle is
         // stopped
         battery_sctruct.dPercentage =
-            (100 * (dVolAvgStopped - BATTERY_MIN_VOLTAGE)) / (BATTERY_MAX_VOLTAGE - BATTERY_MIN_VOLTAGE);
+            (100 * (dVolAvgStopped - kBatteryMinVoltage)) / (kBatteryMaxVoltage - kBatteryMinVoltage);
         if (battery_sctruct.dPercentage > 100) battery_sctruct.dPercentage = 100;
         if (battery_sctruct.dPercentage < 0) battery_sctruct.dPercentage = 0;
-        battery_sctruct.dCharge = battery_sctruct.dPercentage * BATTERY_CAPACITY / 100;
+        battery_sctruct.dCharge = battery_sctruct.dPercentage * kBatteryCapacity / 100;
       }
       osMutexRelease(batteryStatusMutexHandle);
 
