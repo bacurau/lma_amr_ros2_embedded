@@ -292,12 +292,11 @@ void timer_callback(rcl_timer_t *timer, int64_t last_call_time) {
       osSemaphoreRelease(odometryMutexHandle);
 
       // Publish the message
-      //			rcl_ret_t ret = rcl_publish(&odometry_pub, &odometry_msg,
-      // NULL); 			if (ret != RCL_RET_OK)
-      //			{
-      //			  printf("Error publishing odometry (line %d)\n", __LINE__);
-      //                          temp_break();
-      //                        }
+      rcl_ret_t ret = rcl_publish(&odometry_pub, &msgs.odometry, NULL);
+      if (ret != RCL_RET_OK) {
+        printf("Error publishing odometry (line %d)\n", __LINE__);
+        temp_break();
+      }
     } else {
       // Release mutex
       osSemaphoreRelease(odometryMutexHandle);

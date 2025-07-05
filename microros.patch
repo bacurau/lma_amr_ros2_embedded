@@ -1,0 +1,35 @@
+diff --git a/microros_static_library_ide/library_generation/colcon.meta b/microros_static_library_ide/library_generation/colcon.meta
+index dd24e96..d055bef 100644
+--- a/microros_static_library_ide/library_generation/colcon.meta
++++ b/microros_static_library_ide/library_generation/colcon.meta
+@@ -35,13 +35,17 @@
+                 "-DUCLIENT_PROFILE_DISCOVERY=OFF",
+                 "-DUCLIENT_PROFILE_SERIAL=OFF",
+                 "-UCLIENT_PROFILE_STREAM_FRAMING=ON",
+-                "-DUCLIENT_PROFILE_CUSTOM_TRANSPORT=ON"
++                "-DUCLIENT_PROFILE_CUSTOM_TRANSPORT=ON",
++                "-DUCLIENT_CUSTOM_TRANSPORT_MTU=1024",
++                "-DUCLIENT_SERIAL_TRANSPORT_MTU=1024",
++                "-DUCLIENT_TCP_TRANSPORT_MTU=1024",
++                "-DUCLIENT_UDP_TRANSPORT_MTU=1024"
+             ]
+         },
+         "rmw_microxrcedds": {
+             "cmake-args": [
+                 "-DRMW_UXRCE_MAX_NODES=1",
+-                "-DRMW_UXRCE_MAX_PUBLISHERS=10",
++                "-DRMW_UXRCE_MAX_PUBLISHERS=25",
+                 "-DRMW_UXRCE_MAX_SUBSCRIPTIONS=5",
+                 "-DRMW_UXRCE_MAX_SERVICES=1",
+                 "-DRMW_UXRCE_MAX_CLIENTS=1",
+diff --git a/microros_static_library_ide/library_generation/library_generation.sh b/microros_static_library_ide/library_generation/library_generation.sh
+index af33e8c..ed1d732 100755
+--- a/microros_static_library_ide/library_generation/library_generation.sh
++++ b/microros_static_library_ide/library_generation/library_generation.sh
+@@ -105,3 +105,5 @@ for f in $(find $(pwd) -name .git -type d); do pushd $f > /dev/null; echo $(git
+ sudo chmod -R 777 $BASE_PATH/libmicroros/
+ sudo chmod -R 777 $BASE_PATH/libmicroros/include/
+ sudo chmod -R 777 $BASE_PATH/libmicroros/libmicroros.a
++
++mv /uros_ws $BASE_PATH/libmicroros/horse
+\ No newline at end of file
