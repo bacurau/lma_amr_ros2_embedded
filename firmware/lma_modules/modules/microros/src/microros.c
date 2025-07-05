@@ -17,8 +17,8 @@
 // LMA sources
 #include "error_handling.h"
 #include "microros/inc/microros.h"
+#include "microros/inc/microros_msg_helper.h"
 #include "microros/inc/microros_msgs.h"
-#include "microros/inc/msg_helper.h"
 #include "monitor.h"
 #include "mpmc.h"
 #include "rcl/types.h"
@@ -776,11 +776,11 @@ void microrosInit(void) {
   rcl_init_options_t init_options;
 
   // wait for Jetson connection
-  while (rmw_uros_ping_agent(500, 1) != RMW_RET_OK) {
-    // Toggle the LED3 (red)
-    // HAL_GPIO_TogglePin(LD3_GPIO_Port , LD3_Pin);
-    osDelay(500);
-  }
+  // while (rmw_uros_ping_agent(500, 1) != RMW_RET_OK) {
+  //   // Toggle the LED3 (red)
+  //   // HAL_GPIO_TogglePin(LD3_GPIO_Port , LD3_Pin);
+  //   osDelay(500);
+  // }
   // Turn off the LED3 (red)
   // HAL_GPIO_WritePin(LD3_GPIO_Port , LD3_Pin, 0);
 
@@ -942,12 +942,16 @@ rcl_ret_t send_diagnostic(struct timespec *ts) {
   if (first) {
     // TODO temporary for testing
     msgs.diagnostic_array.status.size = 1;
-    ros2_strcpy(&msgs.diagnostic_array.status.data[0].name, "Task deadline");
-    ros2_strcpy(&msgs.diagnostic_array.status.data[0].message, "The following tasks missed the deadline");
-    INIT_BUFFER_LIKE(msgs.diagnostic_array.status.data[0].values, kMaxNumberOfTasks);
+    ENSURE_OK(ros2_strcpy(&msgs.diagnostic_array.status.data[0].name, "Task deadline", false));
+    ENSURE_OK(ros2_strcpy(&msgs.diagnostic_array.status.data[0].message,
+                          "The following tasks missed the deadline", false));
+    ENSURE_OK(ros2_init_sequence(&msgs.diagnostic_array.status.data[0].values,
+                                 sizeof(*msgs.diagnostic_array.status.data[0].values.data), kMaxNumberOfTasks,
+                                 kMaxNumberOfTasks));
+
     for (uint32_t i = 0; i < kMaxNumberOfTasks; i++) {
-      INIT_STRING_LIKE(msgs.diagnostic_array.status.data[0].values.data[i].key, 32, "");
-      INIT_STRING_LIKE(msgs.diagnostic_array.status.data[0].values.data[i].value, 32, "");
+      ENSURE_OK(ros2_str_init_with_capacity(&msgs.diagnostic_array.status.data[0].values.data[i].key, 32));
+      ENSURE_OK(ros2_str_init_with_capacity(&msgs.diagnostic_array.status.data[0].values.data[i].value, 32));
     }
     first = false;
   }
@@ -958,7 +962,7 @@ rcl_ret_t send_diagnostic(struct timespec *ts) {
 
   if (!task_missed_deadline_sent) {
     msgs.diagnostic_array.status.data[0].values.size = 1;
-    ros2_strcpy(&msgs.diagnostic_array.status.data[0].values.data[0].key, task_missed_deadline_name);
+    ros2_strcpy(&msgs.diagnostic_array.status.data[0].values.data[0].key, task_missed_deadline_name, false);
     sprintf(msgs.diagnostic_array.status.data[0].values.data[0].value.data, "%" PRIu32,
             task_missed_deadline_amount);
     msgs.diagnostic_array.status.data[0].values.data[0].value.size =

@@ -1,3 +1,5 @@
+#pragma once
+
 // Battery
 #define kBatteryCapacity              20  // Ah
 #define kBatteryMaxVoltage            41.50
@@ -19,35 +21,9 @@
 // Sensor definitions
 
 // IMU
-#define kImuLinearAccelerationCovariance_0 (0)
-#define kImuLinearAccelerationCovariance_1 (0)
-#define kImuLinearAccelerationCovariance_2 (0)
-#define kImuLinearAccelerationCovariance_3 (0)
-#define kImuLinearAccelerationCovariance_4 (0)
-#define kImuLinearAccelerationCovariance_5 (0)
-#define kImuLinearAccelerationCovariance_6 (0)
-#define kImuLinearAccelerationCovariance_7 (0)
-#define kImuLinearAccelerationCovariance_8 (0)
-
-#define kImuAngularVelocityCovariance_0 (0)
-#define kImuAngularVelocityCovariance_1 (0)
-#define kImuAngularVelocityCovariance_2 (0)
-#define kImuAngularVelocityCovariance_3 (0)
-#define kImuAngularVelocityCovariance_4 (0)
-#define kImuAngularVelocityCovariance_5 (0)
-#define kImuAngularVelocityCovariance_6 (0)
-#define kImuAngularVelocityCovariance_7 (0)
-#define kImuAngularVelocityCovariance_8 (0)
-
-#define kImuOrientationCovariance_0 (0)
-#define kImuOrientationCovariance_1 (0)
-#define kImuOrientationCovariance_2 (0)
-#define kImuOrientationCovariance_3 (0)
-#define kImuOrientationCovariance_4 (0)
-#define kImuOrientationCovariance_5 (0)
-#define kImuOrientationCovariance_6 (0)
-#define kImuOrientationCovariance_7 (0)
-#define kImuOrientationCovariance_8 (0)
+extern const double kImuLinearAccelerationCovariance[9];
+extern const double kImuAngularVelocityCovariance[9];
+extern const double kImuOrientationCovariance[9];
 
 // Ultrasonic sensors
 #define kUltrasoundFieldOfView 0.139626  // 8 degrees
