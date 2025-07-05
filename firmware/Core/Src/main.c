@@ -27,7 +27,6 @@
 #include "eth.h"
 #include "i2c.h"
 #include "spi.h"
-#include "stm32h7xx_hal_flash.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
