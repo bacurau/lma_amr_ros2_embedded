@@ -5,7 +5,12 @@ O primeiro commit deste repositório, representa o estado total do projeto
 `README.md`, o `.gitignore` que foram adicionados, e a remoção da pasta `.git`
 e `.gitignore` do micro_ros_stm32cubemx_utils (O que força tudo dela a ser
 versionado). (Atualização 16/12/2024: Agora este repositório está sendo
-versionado como um submódulo).
+versionado como um submódulo). Portanto após o primeiro clone, é necessário
+rodar o script apply_patch.sh da seguinte forma
+```bash
+sh dev_scripts/apply_patch.sh
+```
+
 
 Isso está sendo feito para manter um histórico completo do projeto, pelo menos
 desde quando se tem certeza de que ele funciona.
