@@ -20,7 +20,11 @@
                 "/usr/share/openocd/scripts/interface/",
                 "/usr/share/openocd/scripts/target/"
             ],
-            "preLaunchTask": "build",
+            "preLaunchTask": "fast_build",
+
+            // Ubuntu 24 has gdb-multiarch instead of the arm-none-eabi-gdb, if
+            // using other OSs, comment this line
+            "gdbPath": "gdb-multiarch"
         }
     ]
 }

@@ -2,38 +2,69 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "build",
+			"label": "fast_build",
 			"type": "shell",
 			"options": {
-				"cwd": "${workspaceFolder}/firmware/Debug/"
+				"cwd": "${workspaceFolder}"
 			},
 			"command": [
-				"export PATH=$(${workspaceFolder}/dev_scripts/find_tool_chain.sh)/bin:${PATH};",
-				"bear -- make all"
+				"flatpak_ide_folder=$(flatpak info com.st.STM32CubeIDE -l);",
+				"tool_chain_path=$(find \"${flatpak_ide_folder}/files/stm32cubeide/plugins\" -type d -name \"*gnu-tools-for-stm32*\" -print -quit);",
+				"export PATH=${tool_chain_path}/tools/bin:${PATH};",
+				"(cd firmware/Debug && make all) || ",
+				"(echo 'cd failed, no previous build exists, falling back to dev_scripts/build.sh build...' && bash \"${workspaceFolder}\"/dev_scripts/build.sh build);",
 			],
 			"problemMatcher": [],
 			"group": {
 				"kind": "build",
 				"isDefault": true
-			}
+			},
+			"detail": "Builds the firmware using the toolchain bundled with STM32CubeIDE (installed via Flatpak) without running external scripts. This might not work if there are modification on the project structure, for that the IDE launch will be necessary"
+		},
+		{
+			"label": "ide_build",
+			"type": "shell",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"command": [
+				"bash dev_scripts/build.sh build"
+			],
+			"problemMatcher": [],
+			"group": {
+				"kind": "build"
+			},
+			"detail": "Builds the project using the script that invokes the Stm32CubeIDE (build.sh)."
+		},
+		{
+			"label": "clean_build",
+			"type": "shell",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"command": [
+				"bash dev_scripts/build.sh cleanBuild"
+			],
+			"problemMatcher": [],
+			"group": {
+				"kind": "build"
+			},
+			"detail": "Performs a full clean build using the script that invokes the Stm32CubeIDE (build.sh)."
 		},
 		{
 			"label": "make compile_commands",
 			"type": "shell",
 			"options": {
-				"cwd": "${workspaceFolder}/firmware/Debug/"
+				"cwd": "${workspaceFolder}"
 			},
 			"command": [
-				"mv compile_commands.json ${workspaceFolder} &&",
-				"cd ${workspaceFolder} &&",
-				"${workspaceFolder}/dev_scripts/update_compile_commands.sh compile_commands.json"
+				"bash dev_scripts/make_compile_commands.sh"
 			],
 			"problemMatcher": [],
-			"dependsOn": [
-				"clean",
-				"build"
-			],
-			"dependsOrder": "sequence"
+			"group": {
+				"kind": "build"
+			},
+			"detail": "Generates compile_commands.json for tools like clangd or language servers."
 		},
 		{
 			"label": "clean",
@@ -42,10 +73,13 @@
 				"cwd": "${workspaceFolder}/firmware/Debug/"
 			},
 			"command": [
-				"export PATH=$(${workspaceFolder}/find_tool_chain.sh)/bin:${PATH} &&",
 				"make clean"
 			],
-			"problemMatcher": []
+			"problemMatcher": [],
+			"group": {
+				"kind": "build"
+			},
+			"detail": "Cleans the build artifacts in the firmware Debug folder."
 		}
 	]
 }
