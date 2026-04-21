@@ -1,3 +1,6 @@
+# Doxygen
+docs/doxygen
+
 # clangd
 .cache
 compile_commands.json

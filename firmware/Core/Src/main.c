@@ -33,9 +33,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "error_handling.h"
-#include "tasks_init.h"
 #include "assert.h"
+#include "error_handling.h"
+#include "lma_main.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -162,8 +162,7 @@ int main(void)
   MX_TIM13_Init();
   MX_TIM16_Init();
   /* USER CODE BEGIN 2 */
-  tasks_init();
-
+  lma_main_init();
   /* USER CODE END 2 */
 
   /* Init scheduler */
