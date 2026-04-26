@@ -2,3 +2,6 @@
 	path = firmware/micro_ros_stm32cubemx_utils
 	url = https://github.com/micro-ROS/micro_ros_stm32cubemx_utils.git
 	branch = jazzy
+[submodule "firmware/lma_third_party/RTT"]
+	path = firmware/lma_third_party/RTT
+	url = https://github.com/SEGGERMicro/RTT.git
