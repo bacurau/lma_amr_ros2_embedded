@@ -8,6 +8,7 @@ compile_commands.json
 # Custom added for STM32:
 *.cyclo
 Debug/
+Release/
 
 # Taken from: https://github.com/github/gitignore/blob/main/C.gitignore
 

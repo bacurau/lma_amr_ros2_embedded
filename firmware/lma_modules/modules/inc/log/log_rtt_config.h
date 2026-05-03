@@ -12,7 +12,7 @@
 
 // This is to get access to the interrupt level that FreeRTOS uses, so we can
 // estimate a good level for the RTT as well.
-#include "FreeRTOS.h"  // IWYU pragma: keep
+#include "FreeRTOSConfig.h"
 
 // We only use it for logging, so no need to add unnecessary buffers.
 #define SEGGER_RTT_MAX_NUM_UP_BUFFERS   (1)  // The buffer for logging.
@@ -26,8 +26,8 @@
 // won't be cited here.
 
 // Using the same max interrupt level as the one defined for FreeRTOS seems
-// like a good default, as it won't have it shouldn't have any conflict with
-// FreeRTOS APIs.
+// like a good default, as it shouldn't have any conflict with any FreeRTOS
+// APIs.
 #define SEGGER_RTT_MAX_INTERRUPT_PRIORITY configMAX_SYSCALL_INTERRUPT_PRIORITY
 
 // Not implementing SEGGER_RTT_LOCK nor SEGGER_RTT_UNLOCK as the default
