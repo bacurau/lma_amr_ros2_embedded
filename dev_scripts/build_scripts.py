@@ -256,7 +256,9 @@ def fast_build(build_profile: str = "Debug") -> bool:
     env = set_stm_toolchain(os.environ)  # ty:ignore[invalid-argument-type]
 
     process_result = subprocess.run(
-        ["make", f"--directory=firmware/{build_profile}"], capture_output=True, env=env
+        ["make", "all", f"--directory=firmware/{build_profile}"],
+        capture_output=True,
+        env=env,
     )
     logger.info(
         f"make was called\nstdout:\n{process_result.stdout.decode()}\n\nstderr:\n{process_result.stderr.decode()}\n\n"
