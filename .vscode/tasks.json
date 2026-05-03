@@ -8,18 +8,14 @@
 				"cwd": "${workspaceFolder}"
 			},
 			"command": [
-				"flatpak_ide_folder=$(flatpak info com.st.STM32CubeIDE -l);",
-				"tool_chain_path=$(find \"${flatpak_ide_folder}/files/stm32cubeide/plugins\" -type d -name \"*gnu-tools-for-stm32*\" -print -quit);",
-				"export PATH=${tool_chain_path}/tools/bin:${PATH};",
-				"(cd firmware/Debug && make all) || ",
-				"(echo 'cd failed, no previous build exists, falling back to dev_scripts/build.sh build...' && bash \"${workspaceFolder}\"/dev_scripts/build.sh build);",
+				"python3 dev_scripts/build_scripts.py fast_build_with_fallback"
 			],
 			"problemMatcher": [],
 			"group": {
 				"kind": "build",
 				"isDefault": true
 			},
-			"detail": "Builds the firmware using the toolchain bundled with STM32CubeIDE (installed via Flatpak) without running external scripts. This might not work if there are modification on the project structure, for that the IDE launch will be necessary"
+			"detail": "Builds the firmware using the toolchain bundled with STM32CubeIDE. This might not work if there are modification on the project structure, for that the IDE launch will be necessary"
 		},
 		{
 			"label": "ide_build",
@@ -28,13 +24,13 @@
 				"cwd": "${workspaceFolder}"
 			},
 			"command": [
-				"bash dev_scripts/build.sh build"
+				"python3 dev_scripts/build_scripts.py ide_build"
 			],
 			"problemMatcher": [],
 			"group": {
 				"kind": "build"
 			},
-			"detail": "Builds the project using the script that invokes the Stm32CubeIDE (build.sh)."
+			"detail": "Builds the project using the script that invokes the Stm32CubeIDE."
 		},
 		{
 			"label": "clean_build",
@@ -43,13 +39,13 @@
 				"cwd": "${workspaceFolder}"
 			},
 			"command": [
-				"bash dev_scripts/build.sh cleanBuild"
+				"python3 dev_scripts/build_scripts.py ide_build --build_type cleanBuild"
 			],
 			"problemMatcher": [],
 			"group": {
 				"kind": "build"
 			},
-			"detail": "Performs a full clean build using the script that invokes the Stm32CubeIDE (build.sh)."
+			"detail": "Performs a full clean build using Stm32CubeIDE."
 		},
 		{
 			"label": "make compile_commands",
@@ -58,7 +54,7 @@
 				"cwd": "${workspaceFolder}"
 			},
 			"command": [
-				"bash dev_scripts/make_compile_commands.sh"
+				"python3 dev_scripts/build_scripts.py compile_commands --build_profile \".*/Debug\""
 			],
 			"problemMatcher": [],
 			"group": {
