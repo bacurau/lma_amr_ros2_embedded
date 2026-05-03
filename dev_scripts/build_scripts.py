@@ -411,19 +411,33 @@ def make_compile_commands(build_profile: VALID_BUILD_PROFILE = ".*/Debug") -> bo
 
 
 def apply_build_patch() -> bool:
-    process_result = subprocess.run(
-        ["git", "apply", f"{repository_root / 'microros.patch'}"],
-        cwd=repository_root / "firmware/micro_ros_stm32cubemx_utils",
-        capture_output=True,
-    )
-    logger.info(
-        f"Patch applied.\nstdout:\n{process_result.stdout.decode()}\n\nstderr:\n{process_result.stderr.decode()}\n\n"
-    )
+    patches_to_apply = [
+        ("microros", "micro_ros_stm32cubemx_utils"),
+        ("rtt", "lma_third_party/RTT"),
+    ]
 
-    if process_result.returncode != 0:
-        logger.error(f"git failed with return code: {process_result.returncode}")
+    all_ok = True
 
-    return process_result.returncode == 0
+    for patch_name, patch_directory in patches_to_apply:
+        process_result = subprocess.run(
+            ["git", "apply", f"{repository_root / f'patches/{patch_name}.patch'}"],
+            cwd=repository_root / f"firmware/{patch_directory}",
+            capture_output=True,
+        )
+        if process_result.stdout:
+            logger.info(f"stdout:\n{process_result.stdout.decode()}")
+        if process_result.stderr:
+            logger.info(f"stderr:\n{process_result.stderr.decode()}")
+
+        if process_result.returncode == 0:
+            logger.info(f'Patch "{patch_name}" applied.')
+        else:
+            logger.error(
+                f'Git patch "{patch_name}" failed with return code: {process_result.returncode}'
+            )
+            all_ok = False
+
+    return all_ok
 
 
 def build_libmicroros() -> bool:
