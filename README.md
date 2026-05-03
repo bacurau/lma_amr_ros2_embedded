@@ -25,7 +25,7 @@ git submodule update --init --recursive --remote
 The configuration of the uros is made by applying changes to files in its repository, so to allow us to make these changes without having to fork it (so its easier to update if needed and less maintenance), we apply a patch after it has been pulled. To do this run the following command from the root of this repository.
 
 ```bash
-sh dev_scripts/apply_patch.sh
+python3 dev_scripts/build_scripts.py apply_build_patch
 ```
 
 ### 3. Build the microros library
