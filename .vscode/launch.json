@@ -5,6 +5,54 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "type": "probe-rs-debug",
+            "request": "launch",
+            "name": "probe-rs launch",
+            "cwd": "",
+            "connectUnderReset": false,
+            "chip": "STM32H753ZI",
+            "flashingConfig": {
+                "flashingEnabled": true,
+                "haltAfterReset": true
+            },
+            "preLaunchTask": "fast_build",
+            "coreConfigs": [
+                {
+                    "coreIndex": 0,
+                    "programBinary": "./firmware/Debug/firmware.elf",
+                    "rttEnabled": true,
+                    "rttChannelFormats": [
+                        {
+                            "channelNumber": 0,
+                            "dataFormat": "String",
+                            "showTimestamps": true
+                        },
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "probe-rs-debug",
+            "request": "attach",
+            "name": "probe-rs attach",
+            "connectUnderReset": false,
+            "chip": "STM32H753ZI",
+            "coreConfigs": [
+                {
+                    "coreIndex": 0,
+                    "programBinary": "./firmware/Debug/firmware.elf",
+                    "rttEnabled": true,
+                    "rttChannelFormats": [
+                        {
+                            "channelNumber": 0,
+                            "dataFormat": "String",
+                            "showTimestamps": true
+                        },
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Cortex Debug",
             "cwd": "${workspaceFolder}",
             "executable": "./firmware/Debug/firmware.elf",
