@@ -116,7 +116,8 @@
 #include <stdint.h>
 
 // STM HAL
-#include "stm32h7xx_hal.h"
+// For time-stamping:
+#include "stm32h7xx_hal.h"  // IWYU pragma: export
 
 /**
  * @brief This define represents the GLOBAL LOG LEVEL, and can be locally
@@ -283,13 +284,13 @@ void log_init(void);
 
 // I whish this was an enum, but for the comparisons in the macro it needs to be
 // defines.
-#define LOG_LEVEL_ALL     0
-#define LOG_LEVEL_VERBOSE 1
-#define LOG_LEVEL_DEBUG   2
+#define LOG_LEVEL_NONE    0
+#define LOG_LEVEL_ERROR   1
+#define LOG_LEVEL_WARNING 2
 #define LOG_LEVEL_INFO    3
-#define LOG_LEVEL_WARNING 4
-#define LOG_LEVEL_ERROR   5
-#define LOG_LEVEL_NONE    6
+#define LOG_LEVEL_DEBUG   4
+#define LOG_LEVEL_VERBOSE 5
+#define LOG_LEVEL_ALL     6
 
 /**
  * @brief Just a MACRO to signal that this LOG_LEVEL is not being compiled.
@@ -299,35 +300,35 @@ void log_init(void);
 
 // The MACROS bellow all follow the same pattern, its a LOG_X, where X is the
 // LOG_LEVEL, and they are either "wired" to call LOG_COMMON_FUNCTION, or
-// NO_LOG if the CURRENT_LOG_LEVEL is smaller than the function level.
+// NO_LOG if the CURRENT_LOG_LEVEL is bigger than the function level.
 // All of them follow a simillar calling convention to printf, with a added
 // argument as the first parameter for displaying where the log came from.
 
-#if (CURRENT_LOG_LEVEL <= LOG_LEVEL_VERBOSE)
+#if (CURRENT_LOG_LEVEL >= LOG_LEVEL_VERBOSE)
 #define LOG_VERBOSE(TAG, string, ...) LOG_COMMON_FUNCTION("V", ANSI_RESET, TAG, string, __VA_ARGS__)
 #else
 #define LOG_VERBOSE(TAG, string, ...) NO_LOG
 #endif
 
-#if (CURRENT_LOG_LEVEL <= LOG_LEVEL_DEBUG)
+#if (CURRENT_LOG_LEVEL >= LOG_LEVEL_DEBUG)
 #define LOG_DEBUG(TAG, string, ...) LOG_COMMON_FUNCTION("D", ANSI_RESET, TAG, string, __VA_ARGS__)
 #else
 #define LOG_DEBUG(TAG, string, ...) NO_LOG
 #endif
 
-#if (CURRENT_LOG_LEVEL <= LOG_LEVEL_INFO)
+#if (CURRENT_LOG_LEVEL >= LOG_LEVEL_INFO)
 #define LOG_INFO(TAG, string, ...) LOG_COMMON_FUNCTION("I", ANSI_COLOR_GREEN, TAG, string, __VA_ARGS__)
 #else
 #define LOG_INFO(TAG, string, ...) NO_LOG
 #endif
 
-#if (CURRENT_LOG_LEVEL <= LOG_LEVEL_WARNING)
+#if (CURRENT_LOG_LEVEL >= LOG_LEVEL_WARNING)
 #define LOG_WARNING(TAG, string, ...) LOG_COMMON_FUNCTION("W", ANSI_COLOR_YELLOW, TAG, string, __VA_ARGS__)
 #else
 #define LOG_WARNING(TAG, string, ...) NO_LOG
 #endif
 
-#if (CURRENT_LOG_LEVEL <= LOG_LEVEL_ERROR)
+#if (CURRENT_LOG_LEVEL >= LOG_LEVEL_ERROR)
 #define LOG_ERROR(TAG, string, ...) LOG_COMMON_FUNCTION("E", ANSI_COLOR_RED, TAG, string, __VA_ARGS__)
 #else
 #define LOG_ERROR(TAG, string, ...) NO_LOG
