@@ -53,6 +53,7 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/lma_modules/tasks/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/lma_third_party}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/lma_third_party/RTT/Config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/lma_third_party/tinyusb/src}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/micro_ros_stm32cubemx_utils/microros_static_library_ide/libmicroros/include}&quot;"/>
 									<listOptionValue builtIn="false" value="../Middlewares/Third_Party/FreeRTOS/Source/include"/>
 									<listOptionValue builtIn="false" value="../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"/>
@@ -96,8 +97,8 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
+						<entry excluding="tinyusb/hw|tinyusb/lib|tinyusb/examples|tinyusb/test|RTT/RTT/SEGGER_RTT_ASM_ARMv7M.S|RTT/Syscalls|RTT/Examples" flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="lma_third_party"/>
 						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="lma_modules"/>
-						<entry excluding="RTT/RTT/SEGGER_RTT_ASM_ARMv7M.S|RTT/Syscalls|RTT/Examples" flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="lma_third_party"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Core"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Middlewares"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Drivers"/>
@@ -153,6 +154,7 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/lma_modules/tasks/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/lma_third_party}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/lma_third_party/RTT/Config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/lma_third_party/tinyusb/src}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/micro_ros_stm32cubemx_utils/microros_static_library_ide/libmicroros/include}&quot;"/>
 									<listOptionValue builtIn="false" value="../Middlewares/Third_Party/FreeRTOS/Source/include"/>
 									<listOptionValue builtIn="false" value="../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"/>
@@ -190,8 +192,8 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
+						<entry excluding="tinyusb/hw|tinyusb/lib|tinyusb/examples|tinyusb/test|RTT/RTT/SEGGER_RTT_ASM_ARMv7M.S|RTT/Syscalls|RTT/Examples" flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="lma_third_party"/>
 						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="lma_modules"/>
-						<entry excluding="RTT/RTT/SEGGER_RTT_ASM_ARMv7M.S|RTT/Syscalls|RTT/Examples" flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="lma_third_party"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Core"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Middlewares"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Drivers"/>

@@ -161,7 +161,7 @@ const osThreadAttr_t MonitorTask_attributes = {
 };
 /* Definitions for tusbTask */
 osThreadId_t tusbTaskHandle;
-uint32_t tusbTaskBuffer[ 128 ];
+uint32_t tusbTaskBuffer[ 2048 ];
 osStaticThreadDef_t tusbTaskControlBlock;
 const osThreadAttr_t tusbTask_attributes = {
   .name = "tusbTask",
