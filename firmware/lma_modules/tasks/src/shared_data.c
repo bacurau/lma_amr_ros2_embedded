@@ -1,6 +1,7 @@
 #include "shared_data.h"
 
 // Synchronization objects.
+// MPMC
 struct mpmc_t battery_mpmc;
 struct mpmc_t motors_mpmc;
 struct mpmc_t laser_mpmc;
@@ -8,6 +9,8 @@ struct mpmc_t ultrasonic_sensors_mpmc;
 struct mpmc_t temp_sensors_mpmc;
 struct mpmc_t encoder_mpmc;
 struct mpmc_t emergency_sensors_mpmc;
+// Mailboxes
+osMessageQueueId_t g_joystick_driver_queue_handle = NULL;
 
 // Sensors
 batteryStruct battery_struct;

@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+#include "joystick_driver.h"
 #include "mpmc.h"
 
 /*************************************************************************************************/
@@ -11,19 +12,19 @@
 
 // Definitions for connection
 #define DISCONNECTED 0
-#define CONNECTED 1
+#define CONNECTED    1
 
 // Definitions for read
 #define NOT_READ 0
-#define READ 1
+#define READ     1
 
 // Definitions for sent
 #define NOT_SENT 0
-#define SENT 1
+#define SENT     1
 
 // Definitions for ON/OFF
 #define OFF 0
-#define ON 1
+#define ON  1
 
 // Sensors
 typedef struct batteryStruct {
@@ -223,14 +224,19 @@ extern unsigned char ucNewCommand;
 extern unsigned char ucIHMReceiveBuff[16];
 extern unsigned char ucRXBuff;
 
+// Inter thread queues:
 // Mpmc
-
 extern struct mpmc_t battery_mpmc;
 extern struct mpmc_t motors_mpmc;
 extern struct mpmc_t laser_mpmc;
 extern struct mpmc_t ultrasonic_sensors_mpmc;
 extern struct mpmc_t temp_sensors_mpmc;
 extern struct mpmc_t encoder_mpmc;
+
+// Mailboxes
+typedef controller_report_t kJoystickDriverQueueMessageType;
+#define kJoystickDriverQueueNumberOfItems UINT32_C(1)
+extern osMessageQueueId_t g_joystick_driver_queue_handle;
 
 // TODO used for testing will be removed
 extern bool task_missed_deadline_sent;

@@ -29,6 +29,7 @@
 #include "spi.h"
 #include "tim.h"
 #include "usart.h"
+#include "usb_otg.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -161,6 +162,7 @@ int main(void)
   MX_TIM12_Init();
   MX_TIM13_Init();
   MX_TIM16_Init();
+  MX_USB_OTG_FS_HCD_Init();
   /* USER CODE BEGIN 2 */
   lma_main_init();
   /* USER CODE END 2 */
