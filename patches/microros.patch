@@ -23,13 +23,17 @@ index dd24e96..d055bef 100644
                  "-DRMW_UXRCE_MAX_SERVICES=1",
                  "-DRMW_UXRCE_MAX_CLIENTS=1",
 diff --git a/microros_static_library_ide/library_generation/library_generation.sh b/microros_static_library_ide/library_generation/library_generation.sh
-index af33e8c..ed1d732 100755
+index af33e8c..e60848f 100755
 --- a/microros_static_library_ide/library_generation/library_generation.sh
 +++ b/microros_static_library_ide/library_generation/library_generation.sh
-@@ -105,3 +105,5 @@ for f in $(find $(pwd) -name .git -type d); do pushd $f > /dev/null; echo $(git
- sudo chmod -R 777 $BASE_PATH/libmicroros/
- sudo chmod -R 777 $BASE_PATH/libmicroros/include/
- sudo chmod -R 777 $BASE_PATH/libmicroros/libmicroros.a
-+
-+mv /uros_ws $BASE_PATH/libmicroros/horse
-\ No newline at end of file
+@@ -10,7 +10,9 @@ if [ -f "$BASE_PATH/libmicroros/libmicroros.a" ]; then
+     exit 0
+ fi
+ ######## Trying to retrieve CFLAGS ########
+-export RET_CFLAGS=$(find /project -type f -name *.mk -exec cat {} \; | python3 $BASE_PATH/library_generation/extract_flags.py)
++# Removing any search from lma_third_party, otherwise any flags inside a
++# example .mk from a library may affect the microros build.
++export RET_CFLAGS=$(find /project -type f -name *.mk  -not -path "*/lma_third_party/*" -exec cat {} \; | python3 $BASE_PATH/library_generation/extract_flags.py)
+ RET_CODE=$?
+ 
+ if [ $RET_CODE = "0" ]; then
