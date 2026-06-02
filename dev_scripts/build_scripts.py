@@ -108,7 +108,7 @@ def find_stm() -> Path:
 
     # TODO try accessing our cache first
 
-    def find_in_linux():
+    def find_in_linux() -> Path | None:
         # Trying flatpak first
         process_result = subprocess.run(
             ["flatpak", "info", "com.st.STM32CubeIDE", "-l"], capture_output=True
@@ -131,15 +131,17 @@ def find_stm() -> Path:
 
         ide_path = list()
         # Trying the same path as in windows
-        ide_path.append(list(Path.home().glob("ST/STM32CubeIDE_1*/STM32CubeIDE")))
+        ide_path += list(Path.home().glob("ST/STM32CubeIDE_1*/STM32CubeIDE"))
         # Trying the default installation path of the deb installer:
-        ide_path.append(list(Path("/").glob("opt/st/stm32cubeide_1.*")))
+        ide_path += list(Path("/").glob("opt/st/stm32cubeide_1.*"))
 
         if len(ide_path) > 0:
             chosen_ide = ide_path[0]
             return chosen_ide
+        else:
+            return None
 
-    def find_in_windows():
+    def find_in_windows() -> Path:
         # Windows default path: "C:\ST\STM32CubeIDE_1.12.0"
         st_root = Path("C:/ST")
         # Looking for any IDE, should it be limited to only one version?
