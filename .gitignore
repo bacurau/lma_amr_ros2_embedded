@@ -6,7 +6,13 @@ docs/doxygen
 compile_commands.json
 
 # Custom added for STM32:
+.settings
 *.cyclo
+
+# This is apparently a legacy file that can be a source of headaches.
+# https://community.st.com/t5/stm32cubemx-mcus/what-is-the-mxproject-used-for/td-p/584042
+.mxproject
+
 Debug/
 Release/
 
