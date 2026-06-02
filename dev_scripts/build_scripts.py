@@ -477,7 +477,7 @@ def build_libmicroros() -> bool:
 
     if process_result.returncode != 0:
         logger.error(f"docker run failed with return code: {process_result.returncode}")
-    return process_result == 0
+    return process_result.returncode == 0
 
 
 def parse_args():
@@ -557,7 +557,7 @@ def parse_args():
     # Build libmicroros with docker
 
     compile_commands_parser = subparser.add_parser("build_libmicroros")
-    compile_commands_parser.set_defaults(func=build_libmicroros)
+    compile_commands_parser.set_defaults(func=build_libmicroros_func)
 
     return parser.parse_args()
 
