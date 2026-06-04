@@ -17,7 +17,7 @@ Or by calling the following command after having cloned normally (only needs to
 be done once).
 
 ```bash
-git submodule update --init --recursive --remote
+git submodule update --init --recursive
 ```
 
 ### 2. Apply our patch
