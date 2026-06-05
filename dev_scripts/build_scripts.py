@@ -10,6 +10,7 @@ Requirements:
 
 import argparse
 import logging
+import multiprocessing
 import os
 import platform
 import subprocess
@@ -258,7 +259,12 @@ def fast_build(build_profile: str = "Debug") -> bool:
     env = set_stm_toolchain(os.environ)  # ty:ignore[invalid-argument-type]
 
     process_result = subprocess.run(
-        ["make", "all", f"--directory=firmware/{build_profile}"],
+        [
+            "make",
+            "all",
+            f"-j{multiprocessing.cpu_count()}",
+            f"--directory=firmware/{build_profile}",
+        ],
         capture_output=True,
         env=env,
     )
