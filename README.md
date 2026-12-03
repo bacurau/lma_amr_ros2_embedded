@@ -25,12 +25,27 @@ git submodule update --init --recursive
 The configuration of the uros is made by applying changes to files in its repository, so to allow us to make these changes without having to fork it (so its easier to update if needed and less maintenance), we apply a patch after it has been pulled. To do this run the following command from the root of this repository.
 
 ```bash
-python3 dev_scripts/build_scripts.py apply_build_patch
+python3 -m dev_scripts.build_scripts apply_build_patch
 ```
 
 ### 3. Build the microros library
 
-Now that the uros has the correct configuration, we need to build it (only once). Note that this might not be intuitive, see [docker instructions](docs/docker.md) on how to do this.
+```bash
+python3 -m dev_scripts.build_scripts build_libmicroros
+```
+
+### 4. Build the project
+
+You can build your project in the IDE or with the terminal:
+
+```bash
+python3 -m dev_scripts.build_scripts ide_build
+```
+
+### 5. Run it in the ide
+
+Open the Stm32CubeIde and run the project.
+
 
 ## Old context (To be removed)
 
